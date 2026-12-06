@@ -105,7 +105,7 @@ class ValidateDataTest(unittest.TestCase):
             rels.append(f"dishes/{r['id']}.webp")
         for f in json.loads((self.data / "flowers.json").read_text(encoding="utf-8")):
             rels.append(f"flowers/{f['id']}.webp")
-            rels += [f"flowers/{f['id']}-{c['id']}.webp" for c in f["colors"]]
+            rels += [f"items/{c['name']}.webp" for c in f["colors"]]
         for x in json.loads((self.data / "items.json").read_text(encoding="utf-8")):
             if x.get("has_icon"):
                 rels.append(f"items/{x['id']}.webp")
@@ -122,8 +122,36 @@ class ValidateDataTest(unittest.TestCase):
 
     def test_assets_missing_icon(self):
         assets = self.make_assets()
-        (assets / "flowers" / "月季-黑绒.webp").unlink()
-        self.assert_fails("flowers.json（id=月季）花色 黑绒", "缺图标文件 assets/flowers/月季-黑绒.webp",
+        (assets / "items" / "黑绒月季.webp").unlink()
+        self.assert_fails("flowers.json（id=月季）花色 黑绒", "缺图标文件 assets/items/黑绒月季.webp",
+                          extra=("--check-assets", "--assets-dir", str(assets)))
+
+    def test_assets_missing_variety_icon(self):
+        assets = self.make_assets()
+        (assets / "flowers" / "月季.webp").unlink()
+        self.assert_fails("flowers.json（id=月季）", "缺图标文件 assets/flowers/月季.webp",
+                          extra=("--check-assets", "--assets-dir", str(assets)))
+
+    def test_assets_old_color_path_rejected(self):
+        # 旧约定 flowers/<品种>-<花色>.webp 不再认：花色图标只在 items/ 下
+        assets = self.make_assets()
+        (assets / "items" / "黑绒月季.webp").replace(assets / "flowers" / "月季-黑绒.webp")
+        self.assert_fails("缺图标文件 assets/items/黑绒月季.webp", extra=("--check-assets", "--assets-dir", str(assets)))
+
+    def test_assets_item_without_icon_ok(self):
+        # 其他物品没有图标不算错（has_icon 不为 true 时）
+        assets = self.make_assets()
+        self.edit("items", lambda d: [x.pop("has_icon", None) for x in d])
+        for x in ("番茄", "苹果"):
+            (assets / "items" / f"{x}.webp").unlink()
+        self.edit("sources", lambda d: d.update(assets=[a for a in d["assets"] if a["path"] not in ("items/番茄.webp", "items/苹果.webp")]))
+        code, out = run(self.data, "--check-assets", "--assets-dir", str(assets))
+        self.assertEqual(code, 0, out)
+
+    def test_assets_has_icon_without_file(self):
+        assets = self.make_assets()
+        (assets / "items" / "番茄.webp").unlink()
+        self.assert_fails("items.json（id=番茄）", "has_icon 为 true，但缺图标文件 assets/items/番茄.webp",
                           extra=("--check-assets", "--assets-dir", str(assets)))
 
     def test_assets_unlisted_file(self):

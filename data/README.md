@@ -46,9 +46,9 @@
 | 图标 | 路径 | 什么时候必须有 |
 |---|---|---|
 | 菜品 | `assets/dishes/<菜谱 id>.webp` | 每道菜 |
-| 花种 | `assets/flowers/<花 id>.webp` | 每种花 |
-| 花色 | `assets/flowers/<花 id>-<花色 id>.webp` | 每个花色 |
-| 物品 | `assets/items/<物品 id>.webp` | 只在 `has_icon` 为 `true` 时 |
+| 品种 | `assets/flowers/<品种 id>.webp`（`flowers.json` 的 `id`） | 每个品种。`flowers/` 下只放品种图标 |
+| 花色 | `assets/items/<花色全名>.webp`（`colors[].name`，也就是类别为“花”的物品 id） | 每个花色。和物品小卡共用这一个文件，花色物品的 `has_icon` 为 `true` |
+| 其他物品 | `assets/items/<物品 id>.webp` | 不要求；有文件时 `has_icon` 为 `true` |
 | 其他配图 | `assets/crops/`、`assets/starsea/`、`assets/guides/` | 不由 id 推出；只要求记进 `sources.json` |
 
 ---
@@ -352,7 +352,7 @@
 ```json
 { "path": "dishes/番茄龙虾汤.webp", "from": "wiki", "url": "https://wiki.biligame.com/xbgd/文件:番茄龙虾汤.png",
   "note": "文件页说明：菜谱立绘（pid.im 攻略百科）" }
-{ "path": "flowers/月季-黑绒.webp", "from": "wiki", "url": "https://wiki.biligame.com/xbgd/文件:黑绒月季.png",
+{ "path": "items/黑绒月季.webp", "from": "wiki", "url": "https://wiki.biligame.com/xbgd/文件:黑绒月季.png",
   "wiki_says_datamined": true, "note": "文件页说明：客户端解包图标（Texture2D/Sprite）" }
 ```
 
@@ -379,6 +379,6 @@ python tools/test_validate_data.py                  # 校验脚本自测
    - 花卉配方的亲本和产出 → 同一品种的花色。
    - 星屿 `output_notes` 的 `item` → 同一星屿的 `outputs`。
    - 被引用的文件还不存在时（数据分批合成），跳过这类检查并打印“提示”。
-4. `--check-assets`：菜品、花种、花色图标必须存在；物品图标和 `has_icon` 一致；`sources.json` 的 `assets` 和 `site/assets` 下的文件一一对应。
+4. `--check-assets`：每道菜、每个品种、每个花色的图标必须存在（路径见“图标路径”）；其他物品没有图标不算错，但 `has_icon` 为 `true` 的必须有文件、有文件的 `has_icon` 必须为 `true`；`sources.json` 的 `assets` 和 `site/assets` 下的文件一一对应。
 
 有错误时，每条错误打印一行（哪个文件、哪条记录、什么问题），退出码 1。

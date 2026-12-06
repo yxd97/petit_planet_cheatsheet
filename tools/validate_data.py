@@ -14,8 +14,9 @@
 3. 引用：菜谱槽位的可选食材和大类、物品的大类、星屿产出和生物、攻略提到的物品 → items.json；
    物品获取途径的区和星屿 → starsea.json；花卉配方的亲本和产出 → 同一品种的花色。
    被引用的文件不存在时，跳过这类检查并打印提示（数据分批合成时会出现）。
-4. --check-assets：菜谱、花种、花色的图标必须存在；has_icon 为 true 的物品必须有图标，
-   有图标的物品 has_icon 必须为 true；sources.json 的 assets 和 site/assets 下的文件一一对应。
+4. --check-assets：每道菜（dishes/<菜谱 id>）、每个品种（flowers/<品种 id>）、每个花色（items/<花色全名>）
+   的图标必须存在；其他物品没有图标不算错，但 has_icon 为 true 的物品必须有图标，有图标的物品 has_icon 必须为 true；
+   sources.json 的 assets 和 site/assets 下的文件一一对应。
 """
 import argparse
 import json
@@ -167,7 +168,8 @@ def check_assets(d, assets_dir, rep, notes):
     for f in d.get("flowers", []):
         need_file(f"flowers.json（id={f['id']}）", f"flowers/{f['id']}{ICON_EXT}")
         for c in f["colors"]:
-            need_file(f"flowers.json（id={f['id']}）花色 {c['id']}", f"flowers/{f['id']}-{c['id']}{ICON_EXT}")
+            # 花色图标和物品小卡共用一处：assets/items/<花色全名>.webp
+            need_file(f"flowers.json（id={f['id']}）花色 {c['id']}", f"items/{c['name']}{ICON_EXT}")
     for x in d.get("items", []):
         rel = f"items/{x['id']}{ICON_EXT}"
         exists = (assets_dir / rel).is_file()
