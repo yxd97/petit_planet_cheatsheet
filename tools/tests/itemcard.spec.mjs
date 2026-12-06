@@ -17,12 +17,12 @@ const card = (page) => page.locator('dialog.itemcard');
 const field = (page, name) => card(page).locator('dt', { hasText: name }).locator('xpath=following-sibling::dd[1]');
 const hash = (id) => `#item=${encodeURIComponent(id)}`;
 
-/** 记下对 assets/ 的响应：[{ path: 'assets/…'（已解码）, status }]。 */
+/** 记下对物品图标 assets/items/ 的响应：[{ path: 'assets/items/…'（已解码）, status }]。宿主页面自己的图片（如菜谱页的菜品图标）不算。 */
 function watchAssets(page) {
   const list = [];
   page.on('response', (r) => {
     const p = decodeURIComponent(new URL(r.url()).pathname);
-    const i = p.indexOf('/assets/');
+    const i = p.indexOf('/assets/items/');
     if (i >= 0) list.push({ path: p.slice(i + 1), status: r.status() });
   });
   return list;

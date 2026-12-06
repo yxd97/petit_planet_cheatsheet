@@ -1,0 +1,38 @@
+/* 菜谱页。公共部件见 css/site.css；这里只放本页的排列。间距取 4 的整数倍。 */
+.rcp-search{max-width:480px}
+.rcp-secs{display:flex;flex-direction:column;gap:72px;padding-top:24px}
+/* 横屏手机等矮屏幕：少留点顶部空白，让结论进第一屏 */
+@media (max-height:480px){.page{padding-top:24px}}
+@media (max-width:599px){.rcp-secs{gap:48px}}
+
+/* 菜谱列表：竖屏单列，横屏多列；展开的菜占满一整行 */
+.rcp-list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 48px;align-items:start}
+@media (orientation:landscape) and (min-width:720px){
+  .rcp-list{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .rcp[open]{grid-column:1/-1}
+}
+
+/* 一道菜：紧凑的一行是 summary，点开后下面接完整配方 */
+.rcp{min-width:0}
+.rcp > summary{list-style:none;cursor:pointer;border-radius:8px}
+.rcp > summary::-webkit-details-marker{display:none}
+.rcp h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:16px;font-weight:500}
+.rcp > summary:hover .nm{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.rcp .power{flex:none}
+.rcp .power.none{font-weight:400}
+
+/* 展开后：菜名加粗、压马克笔，体力换成马克笔黄 */
+.rcp[open]{padding:8px 0 24px;max-width:800px}
+.rcp[open] h3{font-size:18px;font-weight:700}
+.rcp[open] .nm{background:linear-gradient(transparent 58%,var(--mark) 58%);padding:0 4px;margin:0 -4px}
+.rcp[open] .power:not(.none){background:var(--mark);font-weight:600}
+
+.rcp-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;padding-top:16px}
+.rcp-body dt{font-size:14px;color:var(--sub);white-space:nowrap;line-height:44px}
+.rcp-body dd > p{padding:8px 0;line-height:28px}
+.rcp-body dd > p + p{padding-top:0}
+.rcp-body .slots li{gap:4px 8px}
+@media (min-width:600px){
+  /* 配方和菜名左对齐：图标 56px + 间距 16px */
+  .rcp-body{padding-left:72px}
+}

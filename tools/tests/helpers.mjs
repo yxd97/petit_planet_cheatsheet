@@ -18,6 +18,8 @@ export function watchErrors(page, allow = []) {
     if (r.status() >= 400 && !allowed(r.url())) errors.push(`HTTP ${r.status()}：${decodeURIComponent(r.url())}`);
   });
   page.on('requestfailed', (r) => {
+    // ERR_ABORTED：跳到别的页面时，旧页面还没加载完的请求被浏览器取消，不是加载失败
+    if (r.failure()?.errorText === 'net::ERR_ABORTED') return;
     if (!allowed(r.url())) errors.push(`请求失败：${decodeURIComponent(r.url())} ${r.failure()?.errorText}`);
   });
   return errors;

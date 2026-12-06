@@ -6,11 +6,17 @@
 <title>菜谱 · 星布谷地攻略</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/recipes.css">
 <script type="module" src="js/site.js"></script>
+<script type="module" src="js/recipes.js"></script>
 </head>
 <body>
 <main class="page" id="main">
-  <h1><span class="hl">菜谱</span></h1>
+  <div class="sec">
+    <h1><span class="hl">菜谱</span></h1>
+    <label class="search rcp-search"><span class="ic"><svg aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" id="rcp-q" autocomplete="off" enterkeyhint="search" placeholder="菜名" aria-label="搜索菜谱"></label>
+    <div id="rcp-out"></div>
+  </div>
 </main>
 </body>
 </html>
