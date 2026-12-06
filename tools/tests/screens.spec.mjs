@@ -5,7 +5,7 @@
 // 按 2 倍像素密度截图，看高分屏上图标糊不糊。
 import { test } from '@playwright/test';
 import path from 'node:path';
-import { PAGES, withSite } from './helpers.mjs';
+import { PAGES } from './helpers.mjs';
 
 const DIR = process.env.SHOTS_DIR;
 test.use({ deviceScaleFactor: 2 });
@@ -41,14 +41,18 @@ for (const [label, url] of SHOTS) {
   });
 }
 
-test('截图 搜索结果', async ({ page }, info) => {
+// 首页搜“紫罗兰”：看同名的结果（花色、花卉品种）分不分得清
+test('截图 首页搜索结果', async ({ page }, info) => {
   test.skip(!DIR, '没有设 SHOTS_DIR');
-  await page.goto('recipes.html');
-  await withSite(page, (m) => {
-    m.registerSearchSource({ group: '菜谱', load: () => [{ title: '番茄龙虾汤', sub: '煮锅 · 汤羹', href: 'recipes.html' }] });
-    m.registerSearchSource({ group: '物品', load: () => [{ title: '螯龙虾', item: '螯龙虾' }, { title: '蓝龙虾', item: '蓝龙虾' }] });
-  });
-  await page.getByRole('searchbox', { name: '全站搜索' }).fill('龙虾');
-  await page.locator('.site-search .res').first().waitFor();
-  await page.screenshot({ path: path.resolve(DIR, `${info.project.name}-搜索结果.png`) });
+  await page.goto('index.html');
+  await page.getByRole('searchbox', { name: '全站搜索' }).fill('紫罗兰');
+  await page.locator('.home-search .res').first().waitFor();
+  await page.screenshot({ path: path.resolve(DIR, `${info.project.name}-首页搜索结果.png`) });
+});
+
+test('截图 声明页第一屏', async ({ page }, info) => {
+  test.skip(!DIR, '没有设 SHOTS_DIR');
+  await page.goto('about.html');
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: path.resolve(DIR, `${info.project.name}-声明页第一屏.png`) });
 });

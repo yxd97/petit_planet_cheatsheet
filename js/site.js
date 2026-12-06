@@ -4,6 +4,7 @@
 import { SPRITE, icon } from './icons.js';
 import { createSearch } from './search.js';
 import { initItemCard } from './itemcard.js';
+import './search-sources.js'; // 登记全站搜索的内容（数据要搜时才加载）
 
 export { loadData } from './data.js';
 export { icon } from './icons.js';

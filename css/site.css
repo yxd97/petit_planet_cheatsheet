@@ -26,6 +26,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 img{display:block;max-width:100%}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 [hidden]{display:none!important}
+/* 只给读屏软件看的文字 */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ---------- 文字 ---------- */
 .hl{background:linear-gradient(transparent 58%,var(--mark) 58%);padding:0 4px;margin:0 -4px}
@@ -86,7 +88,10 @@ img{display:block;max-width:100%}
 .results h2{font-size:14px;font-weight:400;color:var(--sub)}
 .res{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-height:44px;font-weight:500}
 .res .lab{font-weight:400}
-.res:hover .t,.res:focus-visible .t{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.res:hover .t,.res:focus-visible .t,.res.on .t{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.res.on{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+.results .more{align-self:flex-start;min-height:44px;font-size:14px;color:var(--sub)}
+.results .more:hover{color:var(--ink)}
 @media (max-width:599px){
   /* 手机竖屏：结果框横跨整个顶栏 */
   .site-head .search-box{position:static}

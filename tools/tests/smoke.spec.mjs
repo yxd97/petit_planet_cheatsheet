@@ -36,7 +36,6 @@ for (const name of PAGES) {
       expect((await request.get(href)).status(), href).toBe(200);
     }
 
-    // 空壳页打开时不加载数据文件
     expect(errors).toEqual([]);
   });
 }
@@ -54,10 +53,11 @@ test('六个页面通过导航互相跳转', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-// 图片加载失败（如图标 404）也算报错：上面每页的“无报错”检查和小卡测试都靠 watchErrors 抓它。
+// 自证：watchErrors 不算 net::ERR_ABORTED（跳页时浏览器取消旧请求），但真的加载失败（如图标 404）仍算报错。
+// 上面每页的“无报错”检查和小卡测试都靠 watchErrors 抓它。宿主用只引入 site.js 的 tools/host.html。
 test('图片 404 会被记成报错', async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto('index.html');
+  await page.goto('tools/host.html');
   await page.waitForLoadState('networkidle');
   expect(errors).toEqual([]);
   await page.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend',

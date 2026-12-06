@@ -16,6 +16,8 @@ const card = (page) => page.locator('dialog.itemcard');
 /** 小卡里某一栏（dt 文字为 name）的内容 dd。按栏找，不靠位置，也不在整张小卡里按名字碰运气。 */
 const field = (page, name) => card(page).locator('dt', { hasText: name }).locator('xpath=following-sibling::dd[1]');
 const hash = (id) => `#item=${encodeURIComponent(id)}`;
+// 宿主页：只引入 site.js 的最小页面（tools/host.html），自己不加载数据、不放图片，不和正式页面的内容互相干扰
+const HOST = 'tools/host.html';
 
 /** 记下对物品图标 assets/items/ 的响应：[{ path: 'assets/items/…'（已解码）, status }]。宿主页面自己的图片（如菜谱页的菜品图标）不算。 */
 function watchAssets(page) {
@@ -66,7 +68,7 @@ async function expectNoteInViewport(page) {
 test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号', async ({ page }) => {
   const errors = watchErrors(page);
   const assets = watchAssets(page);
-  await page.goto(`index.html${hash('苹果')}`);
+  await page.goto(`${HOST}${hash('苹果')}`);
   await expect(card(page)).toBeVisible();
   await expect(card(page).locator('h2')).toHaveText('苹果');
   await expectThumb(page, '苹果');
@@ -92,7 +94,7 @@ test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号'
   expect(params(page)).toEqual({ region: 'H83', island: '11' });
 
   // 区内通用产出跳到区
-  await page.goto(`index.html${hash('树胶')}`);
+  await page.goto(`${HOST}${hash('树胶')}`);
   await field(page, '从哪获得').getByRole('link', { name: '禾夏‑H84区（沐雪季）' }).click();
   expect(params(page)).toEqual({ region: 'H84' });
   expectIconRequests(assets, ['苹果', '树胶']);
@@ -140,7 +142,7 @@ test('没有图标的物品显示占位格，不请求任何图标', async ({ pa
   expect(NO_ICON, '数据里应该有没有图标的树').toBeTruthy();
   const errors = watchErrors(page);
   const assets = watchAssets(page);
-  await page.goto(`index.html${hash(NO_ICON)}`);
+  await page.goto(`${HOST}${hash(NO_ICON)}`);
   await expect(card(page).locator('h2')).toHaveText(byId.get(NO_ICON).name);
   await expectThumb(page, NO_ICON);
   await page.waitForLoadState('networkidle');
@@ -161,7 +163,7 @@ test('能做的菜跳到菜谱页，网址参数正确编码', async ({ page }) 
 
 test('能做的菜看品质：品质不符的不列，靠品质要求对上的标出品质', async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto(`index.html${hash('瑰黄果王黄瓜')}`);
+  await page.goto(`${HOST}${hash('瑰黄果王黄瓜')}`);
   const dd = field(page, '能做的菜');
   await expect(dd.locator('a .lnk')).toHaveText(dishNames('瑰黄果王黄瓜'));
   for (const name of ['健康金玉沙拉', '时蔬烧烤派对', '冬虫夏草煲', '珍蔬麦饮']) {
@@ -182,7 +184,7 @@ test('能做的菜看品质：品质不符的不列，靠品质要求对上的�
 test('大类列出成员，点成员换成成员的小卡', async ({ page }) => {
   const errors = watchErrors(page);
   const assets = watchAssets(page);
-  await page.goto(`about.html${hash('蔬菜')}`); // 不用花卉页：它自己会加载一批花色图标，混进图标请求的核对
+  await page.goto(`${HOST}${hash('蔬菜')}`);
   await expect(card(page).locator('dt')).toHaveText(['包括', '能做的菜']);
   await expectThumb(page, '蔬菜');
   const members = items.filter((it) => it.groups.includes('蔬菜')).map((it) => it.name);
@@ -205,13 +207,13 @@ test('大类列出成员，点成员换成成员的小卡', async ({ page }) => 
 
 test('大类成员没列全时，在“包括”下面写出 wiki 自述的总数；维护说明不显示', async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto(`index.html${hash('海鲜')}`);
+  await page.goto(`${HOST}${hash('海鲜')}`);
   const note = byId.get('海鲜').notes.find((n) => n.startsWith('wiki 自述共'));
   expect(note).toBeTruthy();
   await expect(field(page, '包括').locator('p.lab')).toHaveText(note);
   await expect(card(page)).not.toContainText('成员依据');
   // 列全了的大类不写
-  await page.goto(`index.html${hash('蔬菜')}`);
+  await page.goto(`${HOST}${hash('蔬菜')}`);
   await expect(field(page, '包括').locator('p.lab')).toHaveCount(0);
   await expect(card(page)).not.toContainText('成员依据');
   expect(errors).toEqual([]);
@@ -220,7 +222,7 @@ test('大类成员没列全时，在“包括”下面写出 wiki 自述的总�
 test('花色和花卉品种的小卡能跳到花卉页', async ({ page }) => {
   const errors = watchErrors(page);
   for (const id of ['黑绒月季', '紫罗兰（品种）']) {
-    await page.goto(`index.html${hash(id)}`);
+    await page.goto(`${HOST}${hash(id)}`);
     await expect(card(page).locator('dt').first()).toHaveText('花卉');
     const link = field(page, '花卉').getByRole('link');
     await expect(link).toHaveText('配方与育种');
@@ -231,7 +233,7 @@ test('花色和花卉品种的小卡能跳到花卉页', async ({ page }) => {
     expect(params(page)).toEqual({ flower: id });
   }
   // 不是花的没有这一栏
-  await page.goto(`index.html${hash('番茄')}`);
+  await page.goto(`${HOST}${hash('番茄')}`);
   await expect(card(page).locator('dt')).toHaveText(['从哪获得', '包括', '能做的菜']);
   expect(errors).toEqual([]);
 });
@@ -240,12 +242,12 @@ test('特别的 id（含“或”、全角括号）能编码、解码、打开',
   const errors = watchErrors(page);
   for (const id of ['素菜或荤菜', '水果或鲜花', '紫罗兰（品种）']) {
     // 编码过的片段
-    await page.goto(`index.html${hash(id)}`);
+    await page.goto(`${HOST}${hash(id)}`);
     await expect(card(page).locator('h2')).toHaveText(byId.get(id).name);
     await expectHash(page, hash(id));
     // 没编码的片段（玩家手打或别处复制来的）
-    await page.goto('about.html');
-    await page.goto(`index.html#item=${id}`);
+    await page.goto('about:blank'); // 先离开，下一句是整页打开而不是只改片段
+    await page.goto(`${HOST}#item=${id}`);
     await expect(card(page).locator('h2')).toHaveText(byId.get(id).name);
     await expectHash(page, hash(id));
     // itemLink 生成的链接
@@ -266,7 +268,7 @@ test('内容很长时在小卡内部滚动，不撑破屏幕', async ({ page }) 
   const errors = watchErrors(page);
   // 石块：36 条获取途径；小麦：55 道菜；蔬菜：73 个成员
   for (const id of ['石块', '小麦', '蔬菜']) {
-    await page.goto(`index.html${hash(id)}`);
+    await page.goto(`${HOST}${hash(id)}`);
     await expect(card(page).locator('h2')).toHaveText(id);
     await expectNoteInViewport(page);
     const body = card(page).locator('.note-body');
@@ -283,10 +285,10 @@ test('内容很长时在小卡内部滚动，不撑破屏幕', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
-test('数据文件只请求一次；空壳页不加载数据', async ({ page }) => {
+test('数据文件只请求一次；宿主页不加载数据', async ({ page }) => {
   const dataRequests = [];
   page.on('request', (r) => { if (r.url().includes('/data/')) dataRequests.push(decodeURIComponent(r.url())); });
-  await page.goto('about.html');
+  await page.goto(HOST);
   await page.waitForLoadState('networkidle');
   expect(dataRequests).toEqual([]);
 

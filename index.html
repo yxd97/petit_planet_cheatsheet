@@ -6,11 +6,29 @@
 <title>星布谷地攻略</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/home.css">
 <script type="module" src="js/site.js"></script>
+<script type="module" src="js/home.js"></script>
 </head>
-<body>
+<body class="home">
 <main class="page" id="main">
-  <h1><span class="hl">星布谷地攻略</span></h1>
+  <h1 class="vh">星布谷地攻略</h1>
+  <div class="home-find">
+    <div class="home-search"></div>
+    <!-- 示例问题：点一下把 data-q 填进搜索框并搜。名字都是正式数据里有的，测试会核对 -->
+    <ul class="home-ask" aria-label="示例问题">
+      <li><button class="go" type="button" data-q="三色果米糕"><span class="lnk">三色果米糕怎么做</span></button></li>
+      <li><button class="go" type="button" data-q="黑绒月季"><span class="lnk">黑绒月季怎么种</span></button></li>
+      <li><button class="go" type="button" data-q="竹笋"><span class="lnk">竹笋哪里拿</span></button></li>
+      <li><button class="go" type="button" data-q="果王"><span class="lnk">果王怎么种</span></button></li>
+    </ul>
+  </div>
+  <nav class="home-go" aria-label="板块">
+    <a href="recipes.html"><span class="dish"><span class="ic"><svg aria-hidden="true"><use href="#i-pot"/></svg></span></span><span>菜谱</span></a>
+    <a href="flowers.html"><span class="dish"><span class="ic"><svg aria-hidden="true"><use href="#i-flower"/></svg></span></span><span>花卉</span></a>
+    <a href="crops.html"><span class="dish"><span class="ic"><svg aria-hidden="true"><use href="#i-sprout"/></svg></span></span><span>果王</span></a>
+    <a href="starsea.html"><span class="dish"><span class="ic"><svg aria-hidden="true"><use href="#i-map"/></svg></span></span><span>星海</span></a>
+  </nav>
 </main>
 </body>
 </html>

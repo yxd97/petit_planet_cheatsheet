@@ -56,7 +56,7 @@ export function params(page) {
 /** 在页面里调用公共接口 js/site.js。fn 收到模块对象。 */
 export function withSite(page, fn, arg) {
   return page.evaluate(async ([src, a]) => {
-    const m = await import(new URL('js/site.js', location.href).href);
+    const m = await import(new URL('js/site.js', document.baseURI).href); // baseURI：宿主页 tools/host.html 用 <base> 指回站点根目录
     return new Function('m', 'arg', `return (${src})(m, arg)`)(m, a);
   }, [fn.toString(), arg]);
 }

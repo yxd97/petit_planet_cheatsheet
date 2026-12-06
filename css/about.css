@@ -1,0 +1,20 @@
+/* 声明页：答案在前（第一屏是“是什么、数据哪来、许可”），细节往后放。 */
+.about{max-width:880px}
+.about p,.about dd{max-width:40em}
+.about code{font:inherit;font-size:14px;color:var(--sub)}
+.about b{font-weight:600}
+/* 第一屏：左栏名，右内容；手机竖屏上下排 */
+.ab-sum,.ab-icons,.ab-marks{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 32px;align-items:baseline;margin:0}
+.ab-sum dt,.ab-icons dt,.ab-marks dt{font-weight:600;white-space:nowrap}
+.ab-sum dd,.ab-icons dd,.ab-marks dd{margin:0}
+.ab-sum dt{font-size:18px}
+.ab-icons dd .lab{display:block;margin-top:4px}
+.ab-quotes,.ab-refs{display:flex;flex-direction:column;gap:16px}
+.ab-quotes li,.ab-refs li{display:flex;flex-direction:column;gap:4px}
+.ab-quotes q{quotes:"“" "”"}
+.ab-refs li{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:16px}
+.ab-who{font-weight:600}
+@media (max-width:599px){
+  .ab-sum,.ab-icons,.ab-marks{grid-template-columns:minmax(0,1fr);gap:4px}
+  .ab-sum dd,.ab-icons dd,.ab-marks dd{margin-bottom:16px}
+}

@@ -1,58 +1,210 @@
-// 全站搜索框外壳 + 登记接口。正式的搜索内容由 T16 登记，这里登记两组演示内容。
+// 全站搜索（js/search.js + js/search-sources.js）。对着正式数据，期望值都从 data/*.json 读。
+// 宿主用只引入 site.js 的 tools/host.html，顶栏的搜索框就是全站搜索框。
 import { test, expect } from '@playwright/test';
-import { watchErrors, expectNoHScroll, params, withSite } from './helpers.mjs';
+import { readFileSync } from 'node:fs';
+import { watchErrors, expectNoHScroll, params } from './helpers.mjs';
+import { visibleSections } from '../../js/crops-config.js';
 
-async function registerDemo(page) {
-  await withSite(page, (m) => {
-    m.registerSearchSource({
-      group: '菜谱',
-      load: () => [{ title: '番茄龙虾汤', keys: ['龙虾番茄汤'], sub: '煮锅 · 汤羹', href: m.pageHref('recipes', { q: '番茄龙虾汤' }) }],
-    });
-    m.registerSearchSource({
-      group: '物品',
-      load: async () => [{ title: '螯龙虾', item: '螯龙虾' }, { title: '蓝龙虾', item: '蓝龙虾' }, { title: '番茄', item: '番茄' }],
-    });
-  });
-}
+const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
+const recipes = read('recipes');
+const items = read('items');
+const flowers = read('flowers');
+const regions = read('starsea');
+const guides = read('flower-guides');
+const crops = read('crops');
+const names = read('names');
 
-test('搜索结果按登记的组显示，认别名；点物品结果弹小卡', async ({ page }) => {
+const HOST = 'tools/host.html';
+const SEARCH_DATA = ['crops.json', 'flower-guides.json', 'flowers.json', 'items.json', 'names.json', 'recipes.json', 'starsea.json'];
+const PER_GROUP = 5;
+
+const box = (page) => page.getByRole('searchbox', { name: '全站搜索' });
+const results = (page) => page.locator('.site-search .results');
+const group = (page, name) => results(page).locator('section', { has: page.locator('h2', { hasText: new RegExp(`^${name}$`) }) });
+/** 组里标题正好是 title 的结果。 */
+const hit = (page, g, title) => group(page, g).locator('.res', { has: page.locator('.t', { hasText: new RegExp(`^${title}$`) }) });
+
+const allTitles = new Set([
+  ...recipes.map((r) => r.name), ...items.map((i) => i.name), ...flowers.flatMap((s) => [s.name, ...s.colors.map((c) => c.name)]),
+  ...regions.flatMap((r) => [r.name, ...r.islands.map((i) => i.name)]), ...guides.map((g) => g.title), ...crops.map((c) => c.title),
+]);
+// 各组的标题（登记顺序），用来推“完全相同的那组排在最前”
+const GROUP_TITLES = [
+  ['菜谱', recipes.map((r) => r.name)],
+  ['花卉', flowers.flatMap((s) => [s.name, ...s.colors.map((c) => c.name)])],
+  ['物品', items.map((i) => i.name)],
+  ['星海', regions.flatMap((r) => [r.name, ...r.islands.map((i) => i.name)])],
+  ['攻略', [...guides.map((g) => g.title), ...visibleSections(crops).map((c) => c.title)]],
+];
+const firstGroup = (q) => GROUP_TITLES.find(([, ts]) => ts.includes(q))[0];
+/** 名字不是别的东西名字的一部分：搜它只会完全命中，便于断言。 */
+const alone = (name) => [...allTitles].every((t) => t === name || !t.includes(name));
+
+const RECIPE = recipes.find((r) => alone(r.name));
+const ITEM = items.find((it) => it.kind === '物品' && it.category === '作物' && alone(it.name) && items.filter((x) => x.name === it.name).length === 1);
+const GROUP = items.find((it) => it.kind === '大类' && alone(it.name));
+const [SPECIES, COLOR] = flowers.flatMap((s) => s.colors.map((c) => [s, c])).find(([, c]) => c.quality === '紫' && alone(c.name));
+const [REGION, ISLAND] = regions.flatMap((r) => r.islands.map((is) => [r, is])).find(([, is]) => alone(is.name));
+const GUIDE = guides.find((g) => alone(g.title));
+const CROP = visibleSections(crops).find((s) => alone(s.title));
+const ISLAND_ALIAS = names.find((n) => n.type === '星屿' && n.aliases.length);
+const SAME_NAME = items.filter((it) => it.name === '紫罗兰');
+
+test('选出的测试用条目都在数据里', () => {
+  for (const x of [RECIPE, ITEM, GROUP, SPECIES, COLOR, REGION, ISLAND, GUIDE, CROP, ISLAND_ALIAS]) expect(x).toBeTruthy();
+  expect(SAME_NAME.length, '数据里有两个叫“紫罗兰”的物品').toBe(2);
+});
+
+test('搜索数据在搜索框获得焦点时才加载，每个文件只取一次', async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto('about.html');
-  await registerDemo(page);
-  const box = page.getByRole('searchbox', { name: '全站搜索' });
-  const results = page.locator('.site-search .results');
-
-  await box.fill('龙虾');
-  await expect(results.locator('h2')).toHaveText(['菜谱', '物品']);
-  await expect(results.locator('section').nth(1).locator('.res')).toHaveText(['螯龙虾', '蓝龙虾']);
-  await expectNoHScroll(page);
-
-  await box.fill('番茄面');
-  await expect(results.locator('.res')).toHaveCount(0);
-  await expect(results).toHaveText('没有找到');
-
-  await box.fill('龙虾番茄');
-  await expect(results.locator('.res .t')).toHaveText(['番茄龙虾汤']);
-
-  await box.fill('蓝龙');
-  await results.getByRole('link', { name: '蓝龙虾' }).click();
-  await expect(page.locator('dialog.itemcard h2')).toHaveText('蓝龙虾');
-  await expect(results).toBeHidden();
+  const data = [];
+  page.on('request', (r) => { if (r.url().includes('/data/')) data.push(decodeURIComponent(r.url()).split('/').pop()); });
+  await page.goto(HOST);
+  await page.waitForLoadState('networkidle');
+  expect(data, '页面打开时不加载数据').toEqual([]);
+  await box(page).focus();
+  await expect.poll(() => [...data].sort()).toEqual(SEARCH_DATA);
+  await box(page).fill(RECIPE.name);
+  await expect(hit(page, '菜谱', RECIPE.name)).toHaveCount(1);
+  await box(page).fill(ITEM.name);
+  await expect(hit(page, '物品', ITEM.name)).toHaveCount(1);
+  await page.waitForLoadState('networkidle');
+  expect([...data].sort(), '每个文件只请求一次').toEqual(SEARCH_DATA);
   expect(errors).toEqual([]);
 });
 
-test('回车跳到第一条结果；Esc 收起结果', async ({ page }) => {
-  await page.goto('index.html');
-  await registerDemo(page);
-  const box = page.getByRole('searchbox', { name: '全站搜索' });
-  const results = page.locator('.site-search .results');
-  await box.fill('番茄龙虾');
-  await expect(results).toBeVisible();
-  await box.press('Escape');
-  await expect(results).toBeHidden();
-  await box.fill('番茄龙虾汤');
-  await expect(results.locator('.res')).toHaveCount(1);
-  await box.press('Enter');
+test('五组都搜得到，链接指向对应页面的网址参数', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(HOST);
+  const cases = [
+    ['菜谱', RECIPE.name, `recipes.html?q=${encodeURIComponent(RECIPE.name)}`],
+    ['物品', ITEM.name, `#item=${encodeURIComponent(ITEM.id)}`],
+    ['物品', GROUP.name, `#item=${encodeURIComponent(GROUP.id)}`],
+    ['花卉', COLOR.name, `flowers.html?species=${encodeURIComponent(SPECIES.id)}&color=${encodeURIComponent(COLOR.id)}`],
+    ['星海', ISLAND.name, `starsea.html?region=${encodeURIComponent(REGION.id)}&island=${ISLAND.no}`],
+    ['攻略', GUIDE.title, `flowers.html?section=${encodeURIComponent(GUIDE.id)}`],
+    ['攻略', CROP.title, `crops.html?section=${encodeURIComponent(CROP.id)}`],
+  ];
+  for (const [g, q, href] of cases) {
+    await box(page).fill(q);
+    const a = hit(page, g, q);
+    await expect(a, `${g}：${q}`).toHaveCount(1);
+    await expect(a).toHaveAttribute('href', href);
+    // 完全相同的那组排在最前
+    await expect(results(page).locator('h2').first()).toHaveText(firstGroup(q));
+  }
+  // 大类的次要文字写“食材大类”
+  await box(page).fill(GROUP.name);
+  await expect(hit(page, '物品', GROUP.name).locator('.lab')).toHaveText('食材大类');
+  await expectNoHScroll(page);
+  expect(errors).toEqual([]);
+});
+
+test('认别名：names.json 和数据自己的 aliases', async ({ page }) => {
+  await page.goto(HOST);
+  // 星屿的别名（names.json）
+  await box(page).fill(ISLAND_ALIAS.aliases[0]);
+  await expect(hit(page, '星海', ISLAND_ALIAS.name)).toHaveCount(1);
+  // 花卉品种的别名（flowers.json 的 aliases）
+  const sp = flowers.find((s) => s.aliases.length && !allTitles.has(s.aliases[0]));
+  await box(page).fill(sp.aliases[0]);
+  await expect(hit(page, '花卉', sp.name)).toHaveCount(1);
+  // 物品的别名（names.json 按物品名登记，如“虾类”→ 虾）
+  const n = names.find((x) => x.type === '物品' && items.some((it) => it.name === x.name || it.id === x.name));
+  const it = items.find((x) => x.name === n.name || x.id === n.name);
+  await box(page).fill(n.aliases[0]);
+  await expect(hit(page, '物品', it.name)).toHaveCount(1);
+});
+
+test('同名的结果靠次要文字分清：两个“紫罗兰”', async ({ page }) => {
+  await page.goto(HOST);
+  await box(page).fill('紫罗兰');
+  const both = hit(page, '物品', '紫罗兰');
+  await expect(both).toHaveCount(2);
+  const subs = await both.locator('.lab').allTextContents();
+  expect(new Set(subs).size, '两条的次要文字不一样').toBe(2);
+  expect(subs.some((s) => s.startsWith('花色'))).toBe(true);
+  expect(subs.some((s) => s.startsWith('花卉品种'))).toBe(true);
+  // 点花卉品种那条，打开的是品种的小卡
+  const id = SAME_NAME.find((x) => x.category === '花卉品种').id;
+  await both.filter({ hasText: '花卉品种' }).click();
+  await expect(page.locator('dialog.itemcard')).toBeVisible();
+  await expect.poll(() => decodeURIComponent(new URL(page.url()).hash)).toBe(`#item=${id}`);
+});
+
+test('排序：完全相同 > 开头相同 > 包含', async ({ page }) => {
+  await page.goto(HOST);
+  // 找一个物品名 q：另有物品名以它开头、也有物品名只是包含它（如“番茄”“番茄……”“瘦小番茄”）
+  const ns = items.map((it) => it.name);
+  const q = ns.find((n) => ns.some((x) => x !== n && x.startsWith(n)) && ns.some((x) => x.includes(n) && !x.startsWith(n)));
+  expect(q).toBeTruthy();
+  await box(page).fill(q);
+  const g = group(page, '物品');
+  await expect(g.locator('.res').first()).toBeVisible();
+  if (await g.locator('.more').count()) await g.locator('.more').click(); // 有“还有 N 条”就展开
+  const titles = await g.locator('.res .t').allTextContents();
+  const rank = (t) => (t === q ? 0 : t.startsWith(q) ? 1 : 2);
+  const ranks = titles.filter((t) => t.includes(q)).map(rank);
+  expect(ranks[0]).toBe(0);
+  expect(ranks, '按档位排好').toEqual([...ranks].sort((a, b) => a - b));
+});
+
+test('每组先列 5 条，“还有 N 条”展开其余的', async ({ page }) => {
+  await page.goto(HOST);
+  // 物品名里带“果王”的很多
+  const n = items.filter((it) => it.name.includes('果王')).length;
+  expect(n).toBeGreaterThan(PER_GROUP);
+  await box(page).fill('果王');
+  const g = group(page, '物品');
+  await expect(g.locator('.res')).toHaveCount(PER_GROUP);
+  await expect(g.locator('.more')).toHaveText(`还有 ${n - PER_GROUP} 条`);
+  await g.locator('.more').click();
+  await expect(g.locator('.res')).toHaveCount(n);
+  await expect(g.locator('.more')).toHaveCount(0);
+  await expect(results(page)).toBeVisible();
+  await expect(box(page)).toBeFocused();
+});
+
+test('键盘：上下选、回车打开、Esc 收起', async ({ page }) => {
+  await page.goto(HOST);
+  await box(page).fill(RECIPE.name);
+  await expect(hit(page, '菜谱', RECIPE.name)).toHaveCount(1);
+  await box(page).press('Escape');
+  await expect(results(page)).toBeHidden();
+  await box(page).fill('之屿');
+  await expect(results(page)).toBeVisible();
+  const links = results(page).locator('.res');
+  // 刚出结果时一条都不选，结果框停在最上面
+  await expect(results(page).locator('.res.on')).toHaveCount(0);
+  expect(await results(page).evaluate((el) => el.scrollTop)).toBe(0);
+  await box(page).press('ArrowDown');
+  await expect(links.nth(0)).toHaveClass(/\bon\b/);
+  await box(page).press('ArrowDown');
+  await expect(links.nth(1)).toHaveClass(/\bon\b/);
+  await expect(links.nth(0)).not.toHaveClass(/\bon\b/);
+  await box(page).press('ArrowUp');
+  await expect(links.nth(0)).toHaveClass(/\bon\b/);
+  await box(page).press('ArrowUp'); // 到顶后转到最后一条
+  await expect(links.last()).toHaveClass(/\bon\b/);
+  // 回车打开选中的那条
+  await box(page).fill(RECIPE.name);
+  await expect(hit(page, '菜谱', RECIPE.name)).toHaveCount(1);
+  await box(page).press('ArrowDown');
+  await box(page).press('Enter');
   await expect(page).toHaveURL(/\/recipes\.html\?q=/);
-  expect(params(page)).toEqual({ q: '番茄龙虾汤' });
+  expect(params(page)).toEqual({ q: RECIPE.name });
+});
+
+test('点物品结果弹物品小卡，结果框收起', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(HOST);
+  await box(page).fill(ITEM.name);
+  await hit(page, '物品', ITEM.name).click();
+  await expect(page.locator('dialog.itemcard h2')).toHaveText(ITEM.name);
+  await expect(results(page)).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.itemcard')).toBeHidden();
+  await box(page).fill('没有这种东西呀');
+  await expect(results(page)).toHaveText('没有找到');
+  expect(errors).toEqual([]);
 });
