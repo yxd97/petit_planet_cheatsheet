@@ -272,7 +272,8 @@
 | `islands[].id` | 是 | 用 wiki 星屿名，全局唯一，如 `海滨之屿`。编号变了 id 也不变 |
 | `islands[].no` | 是 | 区内编号，网址参数 `island=` 用它。用 refs 地图上的编号；没有地图资料的区按 wiki 表格顺序从 1 编 |
 | `islands[].name` / `aliases` | name | 星屿名 |
-| `islands[].outputs` | 是 | 产出（物品 id），照 wiki 顺序 |
+| `islands[].outputs` | 是 | 产出（物品 id），照 wiki 顺序；只有 refs 列了的产出接在后面。搜索和物品小卡只看这一项 |
+| `islands[].output_notes` | | 可选，给 `outputs` 里的个别产出加说明：`[{ "item", "qualifier", "only_refs" }]`。`item` 必须也在 `outputs` 里；`qualifier` 是限定词，照来源写（如 refs 的“紫罗兰三色”记成 `{"item": "紫罗兰", "qualifier": "三色"}`）；`only_refs: true` 表示只有 refs 列了、wiki 没列，页面显示“玩家攻略记载，wiki 未列” |
 | `islands[].creatures` | | 生物，照来源的文字写，如 `虫群`、`河鱼/海鱼群`。不指向物品 |
 | `islands[].stage` | | `基础` / `2阶段` / `null` |
 | `islands[].recommended` | | refs 标了“推荐先去” |
@@ -288,7 +289,9 @@
   "has_map": true,
   "islands": [
     { "id": "海岸小憩之屿", "no": 11, "name": "海岸小憩之屿", "aliases": ["滩岸小憩之屿"],
-      "outputs": ["苹果树", "紫罗兰", "苹果", "树胶", "石块"], "creatures": ["海岸生物群"], "stage": "2阶段", "recommended": false,
+      "outputs": ["苹果树", "紫罗兰", "苹果", "树胶", "石块", "雏菊"],
+      "output_notes": [ { "item": "紫罗兰", "qualifier": "三色" }, { "item": "雏菊", "only_refs": true } ],
+      "creatures": ["海岸生物群"], "stage": "2阶段", "recommended": false,
       "map_pos": { "x": 0.42, "y": 0.18 },
       "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出", "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg" } }
   ],
@@ -374,6 +377,7 @@ python tools/test_validate_data.py                  # 校验脚本自测
    - 菜谱槽位的 `group` 和 `options`、物品的 `groups`、星屿的 `outputs`、区域概览、攻略的 `related_items` → `items.json`。
    - 物品获取途径的 `region`、`island` → `starsea.json`。
    - 花卉配方的亲本和产出 → 同一品种的花色。
+   - 星屿 `output_notes` 的 `item` → 同一星屿的 `outputs`。
    - 被引用的文件还不存在时（数据分批合成），跳过这类检查并打印“提示”。
 4. `--check-assets`：菜品、花种、花色图标必须存在；物品图标和 `has_icon` 一致；`sources.json` 的 `assets` 和 `site/assets` 下的文件一一对应。
 

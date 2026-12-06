@@ -145,6 +145,9 @@ def check_refs(d, rep, notes):
             for i in r["islands"]:
                 for it in i["outputs"]:
                     need_item(f"starsea.json（id={i['id']}）", it)
+                for e in i.get("output_notes", []):
+                    if e["item"] not in i["outputs"]:
+                        rep.err(f"starsea.json（id={i['id']}）.output_notes", f"不在 outputs 里：{e['item']}")
 
     for g in ("flower-guides", "crops"):
         if g in d:

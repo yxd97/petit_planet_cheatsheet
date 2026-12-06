@@ -16,7 +16,11 @@
         "no": 11,
         "name": "海岸小憩之屿",
         "aliases": ["滩岸小憩之屿"],
-        "outputs": ["苹果树", "紫罗兰", "苹果", "树胶", "石块"],
+        "outputs": ["苹果树", "紫罗兰", "苹果", "树胶", "石块", "雏菊"],
+        "output_notes": [
+          { "item": "紫罗兰", "qualifier": "三色" },
+          { "item": "雏菊", "only_refs": true }
+        ],
         "creatures": ["海岸生物群"],
         "stage": "2阶段",
         "recommended": false,

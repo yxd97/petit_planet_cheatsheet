@@ -197,7 +197,9 @@
     }
    }
   ],
-  "notes": [],
+  "notes": [
+   "来源（玩家攻略图，两张总表一致）：塔法 T31"
+  ],
   "source": {
    "wiki": [
     "https://wiki.biligame.com/xbgd/大花马齿苋",
@@ -406,7 +408,8 @@
    }
   ],
   "notes": [
-   "wiki 没有紫罗兰的品种页：“紫罗兰”页是紫色花色本身，8 个花色取自花卉图鉴"
+   "wiki 没有紫罗兰的品种页：“紫罗兰”页是紫色花色本身，8 个花色取自花卉图鉴",
+   "来源（玩家攻略图，两张总表一致）：禾夏 H83"
   ],
   "source": {
    "wiki": [
@@ -589,7 +592,9 @@
     }
    }
   ],
-  "notes": [],
+  "notes": [
+   "来源（玩家攻略图，两张总表一致）：塔法 T31"
+  ],
   "source": {
    "wiki": [
     "https://wiki.biligame.com/xbgd/百子莲",
@@ -767,7 +772,10 @@
     }
    }
   ],
-  "notes": [],
+  "notes": [
+   "来源（玩家攻略图）：品质总表来源栏写“沐雪季 H84”；配方总表右上角写“12 月 11 日开季 · 季前参考”",
+   "玩家攻略图品质总表：沐雪季 12 月 11 日开启，冰凌花列作季前参考。"
+  ],
   "source": {
    "wiki": [
     "https://wiki.biligame.com/xbgd/冰凌花",
@@ -957,7 +965,12 @@
     }
    }
   ],
-  "notes": [],
+  "notes": [
+   "来源（玩家攻略图，两张总表一致）：禾夏 H83",
+   "玩家攻略图品质总表：浅粉风铃草是蓝品，紫色花瓣的星漫风铃草是金品。",
+   "玩家攻略图品质总表：每朵风铃草的售价：淡蓝 12、绯粉 48、星漫 240 碎钱。",
+   "玩家攻略图品质总表：换挑染道具看金色品质。星漫风铃草能换，花瓣是黄色的普通花不能换。"
+  ],
   "source": {
    "wiki": [
     "https://wiki.biligame.com/xbgd/风铃草",
@@ -1135,7 +1148,9 @@
     }
    }
   ],
-  "notes": [],
+  "notes": [
+   "来源（玩家攻略图，两张总表一致）：塔法 T31"
+  ],
   "source": {
    "wiki": [
     "https://wiki.biligame.com/xbgd/美人蕉",
@@ -1318,7 +1333,9 @@
     }
    }
   ],
-  "notes": [],
+  "notes": [
+   "来源（玩家攻略图，两张总表一致）：禾夏 H83"
+  ],
   "source": {
    "wiki": [
     "https://wiki.biligame.com/xbgd/小丽花",
@@ -1343,7 +1360,7 @@
    {
     "id": "白",
     "name": "白矮牵牛",
-    "quality": null,
+    "quality": "普通",
     "source": {
      "wiki": [
       "https://wiki.biligame.com/xbgd/白矮牵牛",
@@ -1353,14 +1370,12 @@
       "flowers/cb328321cc136b9de04277420e647752.jpg",
       "flowers/99837a560e23d7283fef9fb762b82679.jpg"
      ]
-    },
-    "uncertain": true,
-    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+    }
    },
    {
     "id": "朝颜",
     "name": "朝颜矮牵牛",
-    "quality": null,
+    "quality": "蓝",
     "source": {
      "wiki": [
       "https://wiki.biligame.com/xbgd/朝颜矮牵牛",
@@ -1370,14 +1385,12 @@
       "flowers/cb328321cc136b9de04277420e647752.jpg",
       "flowers/99837a560e23d7283fef9fb762b82679.jpg"
      ]
-    },
-    "uncertain": true,
-    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+    }
    },
    {
     "id": "红",
     "name": "红矮牵牛",
-    "quality": null,
+    "quality": "普通",
     "source": {
      "wiki": [
       "https://wiki.biligame.com/xbgd/红矮牵牛",
@@ -1387,14 +1400,12 @@
       "flowers/cb328321cc136b9de04277420e647752.jpg",
       "flowers/99837a560e23d7283fef9fb762b82679.jpg"
      ]
-    },
-    "uncertain": true,
-    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+    }
    },
    {
     "id": "浅蓝",
     "name": "浅蓝矮牵牛",
-    "quality": null,
+    "quality": "紫",
     "source": {
      "wiki": [
       "https://wiki.biligame.com/xbgd/浅蓝矮牵牛",
@@ -1404,14 +1415,12 @@
       "flowers/cb328321cc136b9de04277420e647752.jpg",
       "flowers/99837a560e23d7283fef9fb762b82679.jpg"
      ]
-    },
-    "uncertain": true,
-    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+    }
    },
    {
     "id": "浅紫",
     "name": "浅紫矮牵牛",
-    "quality": null,
+    "quality": "蓝",
     "source": {
      "wiki": [
       "https://wiki.biligame.com/xbgd/浅紫矮牵牛",
@@ -1421,14 +1430,12 @@
       "flowers/cb328321cc136b9de04277420e647752.jpg",
       "flowers/99837a560e23d7283fef9fb762b82679.jpg"
      ]
-    },
-    "uncertain": true,
-    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+    }
    },
    {
     "id": "紫",
     "name": "紫矮牵牛",
-    "quality": null,
+    "quality": "普通",
     "source": {
      "wiki": [
       "https://wiki.biligame.com/xbgd/紫矮牵牛",
@@ -1438,14 +1445,55 @@
       "flowers/cb328321cc136b9de04277420e647752.jpg",
       "flowers/99837a560e23d7283fef9fb762b82679.jpg"
      ]
-    },
-    "uncertain": true,
-    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+    }
    }
   ],
-  "recipes": [],
+  "recipes": [
+   {
+    "parents": [
+     null,
+     null
+    ],
+    "child": "浅紫",
+    "note": "玩家攻略图只列了这个花色和品质，写着“以上 3 个花色的亲本组合待确认。”",
+    "source": {
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    },
+    "uncertain": true,
+    "uncertain_note": "parents：玩家攻略图写“以上 3 个花色的亲本组合待确认”，wiki 杂交表没有矮牵牛"
+   },
+   {
+    "parents": [
+     null,
+     null
+    ],
+    "child": "朝颜",
+    "note": "玩家攻略图只列了这个花色和品质，写着“以上 3 个花色的亲本组合待确认。”",
+    "source": {
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    },
+    "uncertain": true,
+    "uncertain_note": "parents：玩家攻略图写“以上 3 个花色的亲本组合待确认”，wiki 杂交表没有矮牵牛"
+   },
+   {
+    "parents": [
+     null,
+     null
+    ],
+    "child": "浅蓝",
+    "note": "玩家攻略图只列了这个花色和品质，写着“以上 3 个花色的亲本组合待确认。”",
+    "source": {
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    },
+    "uncertain": true,
+    "uncertain_note": "parents：玩家攻略图写“以上 3 个花色的亲本组合待确认”，wiki 杂交表没有矮牵牛"
+   }
+  ],
   "notes": [
-   "wiki 杂交表没有矮牵牛：6 个花色都没有配方，品质也推不出"
+   "来源（玩家攻略图，两张总表一致）：友邻事件",
+   "玩家攻略图品质总表：矮牵牛的事件触发待确认。",
+   "玩家攻略图配方总表：以上 3 个花色的亲本组合待确认。",
+   "wiki 杂交表没有矮牵牛；6 个花色的品质取自玩家攻略图，wiki 暂无"
   ],
   "source": {
    "wiki": [
@@ -1458,7 +1506,7 @@
    ]
   },
   "uncertain": true,
-  "uncertain_note": "recipes、origin：wiki 杂交表没有矮牵牛，照实留空"
+  "uncertain_note": "recipes：3 个花色的亲本待确认（玩家攻略图原话），白、红、紫 3 个花色没有配方；origin：wiki 杂交表没有矮牵牛，来源只有玩家攻略图的“友邻事件”（见 notes）"
  },
  {
   "id": "百合",

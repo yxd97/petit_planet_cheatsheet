@@ -12708,5 +12708,68 @@
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/星屿产出"
   }
+ },
+ {
+  "id": "百子莲",
+  "name": "百子莲",
+  "aliases": [],
+  "kind": "物品",
+  "category": null,
+  "groups": [],
+  "obtain": [],
+  "notes": [
+   "花卉品种；玩家攻略图星海表写“百子莲三色”“三色百子莲”"
+  ],
+  "source": {
+   "refs": "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
+  }
+ },
+ {
+  "id": "龙血木",
+  "name": "龙血木",
+  "aliases": [],
+  "kind": "物品",
+  "category": null,
+  "groups": [],
+  "obtain": [],
+  "notes": [
+   "玩家攻略图星海表“特产”栏的写法；和 wiki 的“龙血树”“龙血树木”是不是同一个东西拿不准，没有合并"
+  ],
+  "source": {
+   "refs": "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
+  }
+ },
+ {
+  "id": "龙舌兰",
+  "name": "龙舌兰",
+  "aliases": [],
+  "kind": "物品",
+  "category": null,
+  "groups": [],
+  "obtain": [],
+  "notes": [
+   "玩家攻略图星海表“特产”栏的写法；和 wiki 的“绿植”“龙舌兰丛”是不是同一个东西拿不准，没有合并"
+  ],
+  "source": {
+   "refs": "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
+  }
+ },
+ {
+  "id": "矿石",
+  "name": "矿石",
+  "aliases": [],
+  "kind": "物品",
+  "category": null,
+  "groups": [],
+  "obtain": [],
+  "notes": [
+   "玩家攻略图星海表“特产”栏的写法；和 wiki 的“石块”、铁矿石等是不是同一个东西拿不准，没有合并"
+  ],
+  "source": {
+   "refs": [
+    "exploration/0e60372c5b0a51236bbcb78115466a72.jpg",
+    "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
+   ]
+  }
  }
 ]

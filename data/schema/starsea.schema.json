@@ -39,7 +39,21 @@
             "no": { "description": "区内编号，网址参数 island= 用它。用 refs 地图上的编号；没有地图资料的区按 wiki 表格顺序从 1 编。", "type": "integer", "minimum": 1 },
             "name": { "$ref": "common.schema.json#/$defs/name" },
             "aliases": { "$ref": "common.schema.json#/$defs/aliases" },
-            "outputs": { "description": "产出（物品 id），照 wiki 顺序。", "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+            "outputs": { "description": "产出（物品 id），照 wiki 顺序；只有 refs 列了的产出接在后面（见 output_notes）。", "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+            "output_notes": {
+              "description": "可选。给 outputs 里的个别产出加说明：限定词（如“三色”“白”），或标明只有 refs 列了、wiki 没列。item 必须也在 outputs 里。",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "item": { "description": "outputs 里的物品 id。", "$ref": "common.schema.json#/$defs/id" },
+                  "qualifier": { "description": "限定词，照来源写，如“三色”“白”“青色”。", "type": "string", "minLength": 1 },
+                  "only_refs": { "description": "true = 只有 refs 列了这项产出，wiki 没列。页面显示“玩家攻略记载，wiki 未列”。", "const": true }
+                },
+                "required": ["item"],
+                "additionalProperties": false
+              }
+            },
             "creatures": { "description": "生物，照来源写的文字，如“虫群”“河鱼/海鱼群”。不指向物品。没有资料写空数组。", "type": "array", "items": { "type": "string", "minLength": 1 } },
             "stage": { "description": "基础 / 2阶段。没有资料写 null。", "enum": ["基础", "2阶段", null] },
             "recommended": { "description": "refs 标了“推荐先去”。", "type": "boolean" },

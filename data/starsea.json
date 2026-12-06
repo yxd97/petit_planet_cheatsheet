@@ -2,7 +2,11 @@
  {
   "id": "T31",
   "name": "塔法‑T31区",
-  "neighbors": [],
+  "neighbors": [
+   "萨飞里",
+   "提卡",
+   "哈佩诺"
+  ],
   "overview": [
    {
     "label": "通用产出",
@@ -51,26 +55,70 @@
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出"
     }
+   },
+   {
+    "label": "特产植物",
+    "items": [
+     "美人蕉",
+     "大花马齿苋",
+     "百子莲",
+     "火龙果",
+     "龙血树",
+     "牛油果树",
+     "仙人掌"
+    ],
+    "note": "玩家攻略图总览页原文：美人蕉、马齿苋、百子莲、火龙果种子、龙血树种子、牛油果树、仙人掌。“种子”二字照图上写，这里指向对应的作物或树",
+    "source": {
+     "refs": "exploration/cee8f3ec9d3db864b692337686c60c14.jpg"
+    }
+   },
+   {
+    "label": "特产动物",
+    "items": [],
+    "note": "玩家攻略图原文：特产动物太多，主页搜塔法星海",
+    "source": {
+     "refs": "exploration/cee8f3ec9d3db864b692337686c60c14.jpg"
+    }
    }
   ],
-  "has_map": false,
+  "has_map": true,
   "islands": [
    {
-    "id": "港岸之屿",
+    "id": "望洋之屿",
     "no": 1,
-    "name": "港岸之屿",
+    "name": "望洋之屿",
     "outputs": [
-     "牛油果树",
-     "紫罗兰",
-     "牛油果",
+     "龙血树",
+     "雏菊",
      "树胶",
-     "石块"
+     "卷轴",
+     "石块",
+     "龙血木",
+     "大花马齿苋"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "output_notes": [
+     {
+      "item": "龙血木",
+      "only_refs": true
+     },
+     {
+      "item": "大花马齿苋",
+      "qualifier": "三色",
+      "only_refs": true
+     }
+    ],
+    "creatures": [
+     "河鱼/虫群"
+    ],
+    "stage": "基础",
+    "recommended": true,
+    "map_pos": {
+     "x": 0.553,
+     "y": 0.095
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "龙血木、大花马齿苋 只见于玩家攻略图的“特产”栏，wiki 星屿产出页没有列"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -89,13 +137,27 @@
      "芒果树",
      "向日葵",
      "绿植",
-     "石块"
+     "石块",
+     "龙舌兰"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "output_notes": [
+     {
+      "item": "龙舌兰",
+      "only_refs": true
+     }
+    ],
+    "creatures": [
+     "河鱼/虫群"
+    ],
+    "stage": "基础",
+    "recommended": true,
+    "map_pos": {
+     "x": 0.414,
+     "y": 0.127
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "龙舌兰 只见于玩家攻略图的“特产”栏，wiki 星屿产出页没有列"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -103,114 +165,36 @@
     }
    },
    {
-    "id": "望洋之屿",
+    "id": "港岸之屿",
     "no": 3,
-    "name": "望洋之屿",
+    "name": "港岸之屿",
     "outputs": [
-     "龙血树",
-     "雏菊",
-     "树胶",
-     "卷轴",
-     "石块"
-    ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
-    "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
-    ],
-    "source": {
-     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
-     "refs": "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
-    }
-   },
-   {
-    "id": "矿谷之屿",
-    "no": 4,
-    "name": "矿谷之屿",
-    "outputs": [
-     "芒果树",
-     "雏菊",
-     "芒果",
-     "树胶",
-     "石块"
-    ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
-    "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
-    ],
-    "source": {
-     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
-     "refs": "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
-    }
-   },
-   {
-    "id": "步梯向阳之屿",
-    "no": 5,
-    "name": "步梯向阳之屿",
-    "outputs": [
-     "芒果树",
+     "牛油果树",
      "紫罗兰",
-     "芒果",
-     "树胶",
-     "牛油果树",
-     "牛油果",
-     "石块"
-    ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
-    "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
-    ],
-    "source": {
-     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
-     "refs": "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
-    }
-   },
-   {
-    "id": "夜市之屿",
-    "no": 6,
-    "name": "夜市之屿",
-    "outputs": [
-     "牛油果树",
-     "美人蕉",
      "牛油果",
      "树胶",
-     "石块"
+     "石块",
+     "百子莲"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "output_notes": [
+     {
+      "item": "百子莲",
+      "qualifier": "三色",
+      "only_refs": true
+     }
+    ],
+    "creatures": [
+     "海鱼群"
+    ],
+    "stage": "基础",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.3,
+     "y": 0.392
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置",
-     "美人蕉：refs 特产栏写“美人蕉三色”"
-    ],
-    "source": {
-     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
-     "refs": "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
-    }
-   },
-   {
-    "id": "陶罐之屿",
-    "no": 7,
-    "name": "陶罐之屿",
-    "outputs": [
-     "牛油果树",
-     "雏菊",
-     "牛油果",
-     "树胶",
-     "龙血树",
-     "向日葵",
-     "石块"
-    ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
-    "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "百子莲 只见于玩家攻略图的“特产”栏，wiki 星屿产出页没有列"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -219,7 +203,7 @@
    },
    {
     "id": "流瀑之屿",
-    "no": 8,
+    "no": 4,
     "name": "流瀑之屿",
     "outputs": [
      "芒果树",
@@ -229,12 +213,179 @@
      "向日葵",
      "石块"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "output_notes": [
+     {
+      "item": "美人蕉",
+      "qualifier": "三色"
+     }
+    ],
+    "creatures": [
+     "河鱼群"
+    ],
+    "stage": "基础",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.363,
+     "y": 0.614
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置",
-     "美人蕉：refs 特产栏写“美人蕉三色”"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无"
+    ],
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
+     "refs": "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
+    }
+   },
+   {
+    "id": "陶罐之屿",
+    "no": 5,
+    "name": "陶罐之屿",
+    "outputs": [
+     "牛油果树",
+     "雏菊",
+     "牛油果",
+     "树胶",
+     "龙血树",
+     "向日葵",
+     "石块",
+     "大花马齿苋"
+    ],
+    "output_notes": [
+     {
+      "item": "大花马齿苋",
+      "qualifier": "三色",
+      "only_refs": true
+     }
+    ],
+    "creatures": [
+     "河鱼/海鱼群"
+    ],
+    "stage": "基础",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.274,
+     "y": 0.719
+    },
+    "notes": [
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "大花马齿苋 只见于玩家攻略图的“特产”栏，wiki 星屿产出页没有列"
+    ],
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
+     "refs": "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
+    }
+   },
+   {
+    "id": "栅栏小圈之屿",
+    "no": 6,
+    "name": "栅栏小圈之屿",
+    "aliases": [
+     "栅栏小圈露屿"
+    ],
+    "outputs": [
+     "芒果树",
+     "向日葵",
+     "芒果",
+     "树胶",
+     "牛油果树",
+     "牛油果",
+     "石块",
+     "鹤望兰丛"
+    ],
+    "output_notes": [
+     {
+      "item": "鹤望兰丛",
+      "only_refs": true
+     }
+    ],
+    "creatures": [
+     "河鱼群"
+    ],
+    "stage": "基础",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.55,
+     "y": 0.791
+    },
+    "notes": [
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "鹤望兰丛 只见于玩家攻略图的“特产”栏，wiki 星屿产出页没有列"
+    ],
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
+     "refs": "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
+    }
+   },
+   {
+    "id": "仙人忘星之屿",
+    "no": 7,
+    "name": "仙人忘星之屿",
+    "outputs": [
+     "仙人掌",
+     "美人蕉",
+     "仙人掌果",
+     "树胶",
+     "石块"
+    ],
+    "output_notes": [
+     {
+      "item": "美人蕉",
+      "qualifier": "三色"
+     }
+    ],
+    "creatures": [
+     "河鱼/虫群"
+    ],
+    "stage": "基础",
+    "recommended": true,
+    "map_pos": {
+     "x": 0.744,
+     "y": 0.555
+    },
+    "notes": [
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无"
+    ],
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
+     "refs": "exploration/68af46873cd5c7daa034552f0784c4de.jpg"
+    }
+   },
+   {
+    "id": "矿谷之屿",
+    "no": 8,
+    "name": "矿谷之屿",
+    "outputs": [
+     "芒果树",
+     "雏菊",
+     "芒果",
+     "树胶",
+     "石块",
+     "矿石",
+     "大花马齿苋"
+    ],
+    "output_notes": [
+     {
+      "item": "矿石",
+      "only_refs": true
+     },
+     {
+      "item": "大花马齿苋",
+      "qualifier": "三色",
+      "only_refs": true
+     }
+    ],
+    "creatures": [
+     "虫群"
+    ],
+    "stage": "基础",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.613,
+     "y": 0.422
+    },
+    "notes": [
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "矿石、大花马齿苋 只见于玩家攻略图的“特产”栏，wiki 星屿产出页没有列"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -250,13 +401,28 @@
      "紫罗兰",
      "牛油果",
      "树胶",
-     "石块"
+     "石块",
+     "百子莲"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "output_notes": [
+     {
+      "item": "百子莲",
+      "qualifier": "三色",
+      "only_refs": true
+     }
+    ],
+    "creatures": [
+     "海岸类群"
+    ],
+    "stage": "2阶段",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.496,
+     "y": 0.634
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "百子莲 只见于玩家攻略图的“特产”栏，wiki 星屿产出页没有列"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -264,26 +430,38 @@
     }
    },
    {
-    "id": "栅栏小圈之屿",
+    "id": "步梯向阳之屿",
     "no": 10,
-    "name": "栅栏小圈之屿",
-    "aliases": [
-     "栅栏小圈露屿"
-    ],
+    "name": "步梯向阳之屿",
     "outputs": [
      "芒果树",
-     "向日葵",
+     "紫罗兰",
      "芒果",
      "树胶",
      "牛油果树",
      "牛油果",
-     "石块"
+     "石块",
+     "百子莲"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "output_notes": [
+     {
+      "item": "百子莲",
+      "qualifier": "三色",
+      "only_refs": true
+     }
+    ],
+    "creatures": [
+     "昆虫群"
+    ],
+    "stage": "2阶段",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.722,
+     "y": 0.085
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "百子莲 只见于玩家攻略图的“特产”栏，wiki 星屿产出页没有列"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -291,22 +469,33 @@
     }
    },
    {
-    "id": "仙人忘星之屿",
+    "id": "夜市之屿",
     "no": 11,
-    "name": "仙人忘星之屿",
+    "name": "夜市之屿",
     "outputs": [
-     "仙人掌",
+     "牛油果树",
      "美人蕉",
-     "仙人掌果",
+     "牛油果",
      "树胶",
      "石块"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "output_notes": [
+     {
+      "item": "美人蕉",
+      "qualifier": "三色"
+     }
+    ],
+    "creatures": [
+     "海岸类群"
+    ],
+    "stage": "2阶段",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.759,
+     "y": 0.295
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置",
-     "美人蕉：refs 特产栏写“美人蕉三色”"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -328,14 +517,39 @@
      "牛油果",
      "美人蕉",
      "树胶",
-     "石块"
+     "石块",
+     "百子莲",
+     "大花马齿苋"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "output_notes": [
+     {
+      "item": "美人蕉",
+      "qualifier": "三色"
+     },
+     {
+      "item": "百子莲",
+      "qualifier": "三色",
+      "only_refs": true
+     },
+     {
+      "item": "大花马齿苋",
+      "qualifier": "三色",
+      "only_refs": true
+     }
+    ],
+    "creatures": [
+     "河鱼群"
+    ],
+    "stage": "2阶段",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.781,
+     "y": 0.932
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置",
-     "美人蕉：refs 特产栏写“三色美人蕉”"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "玩家攻略图“特产”栏原文：三色美人蕉/三色百子莲 三色马齿苋（必定三色）",
+     "百子莲、大花马齿苋 只见于玩家攻略图的“特产”栏，wiki 星屿产出页没有列"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -344,7 +558,9 @@
    }
   ],
   "notes": [
-   "wiki 自述数据来源：游侠网《星布谷地星屿产出物大全》（测试版本记录）"
+   "wiki 自述数据来源：游侠网《星布谷地星屿产出物大全》（测试版本记录）",
+   "玩家攻略图：地图下方说明：红色为基础星屿，全部探索完会解锁蓝色2阶段星屿",
+   "玩家攻略图：玩家星球在地图中心附近，图标中心约 (0.513, 0.409)"
   ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -360,7 +576,11 @@
  {
   "id": "H83",
   "name": "禾夏‑H83区",
-  "neighbors": [],
+  "neighbors": [
+   "伊佐奇",
+   "多杰朗",
+   "蛮蛮"
+  ],
   "overview": [
    {
     "label": "通用产出",
@@ -409,39 +629,37 @@
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出"
     }
-   }
-  ],
-  "has_map": false,
-  "islands": [
+   },
    {
-    "id": "海岸小憩之屿",
-    "no": 1,
-    "name": "海岸小憩之屿",
-    "aliases": [
-     "滩岸小憩之屿"
-    ],
-    "outputs": [
-     "苹果树",
+    "label": "特产植物",
+    "items": [
+     "风铃草",
+     "小丽花",
      "紫罗兰",
-     "苹果",
-     "树胶",
-     "石块"
+     "大蒜",
+     "银杏树",
+     "苹果树",
+     "竹子"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
-    "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置",
-     "紫罗兰：refs 特产栏写“紫罗兰三色”"
-    ],
+    "note": "玩家攻略图总览页原文：风铃草、黄小丽、紫罗兰、大蒜种子、银杏树种子、苹果树、竹子。“种子”二字照图上写，这里指向对应的作物或树",
     "source": {
-     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
-     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
+     "refs": "exploration/cee8f3ec9d3db864b692337686c60c14.jpg"
     }
    },
    {
+    "label": "特产动物",
+    "items": [],
+    "note": "玩家攻略图原文：特产动物太多，主页搜禾夏星海",
+    "source": {
+     "refs": "exploration/cee8f3ec9d3db864b692337686c60c14.jpg"
+    }
+   }
+  ],
+  "has_map": true,
+  "islands": [
+   {
     "id": "海滨之屿",
-    "no": 2,
+    "no": 1,
     "name": "海滨之屿",
     "outputs": [
      "苹果树",
@@ -451,105 +669,18 @@
      "雏菊",
      "石块"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "creatures": [
+     "虫群"
+    ],
+    "stage": "基础",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.401,
+     "y": 0.465
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
-    ],
-    "source": {
-     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
-     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
-    }
-   },
-   {
-    "id": "屏水小聚之屿",
-    "no": 3,
-    "name": "屏水小聚之屿",
-    "outputs": [
-     "苹果树",
-     "风铃草",
-     "苹果",
-     "树胶",
-     "雏菊",
-     "石块"
-    ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
-    "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置",
-     "风铃草：refs 特产栏写“风铃草三色”"
-    ],
-    "source": {
-     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
-     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
-    }
-   },
-   {
-    "id": "转角湖心露屿",
-    "no": 4,
-    "name": "转角湖心露屿",
-    "outputs": [
-     "苹果树",
-     "风铃草",
-     "苹果",
-     "树胶",
-     "雏菊",
-     "石块"
-    ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
-    "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
-    ],
-    "source": {
-     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
-     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
-    }
-   },
-   {
-    "id": "金秋麦浪之屿",
-    "no": 5,
-    "name": "金秋麦浪之屿",
-    "outputs": [
-     "银杏树",
-     "向日葵",
-     "树胶",
-     "原木",
-     "石块"
-    ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
-    "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
-    ],
-    "source": {
-     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
-     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
-    }
-   },
-   {
-    "id": "迷途小屋之屿",
-    "no": 6,
-    "name": "迷途小屋之屿",
-    "outputs": [
-     "苹果树",
-     "李树",
-     "风铃草",
-     "树胶",
-     "银杏树",
-     "紫罗兰",
-     "石块"
-    ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
-    "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置",
-     "紫罗兰：refs 特产栏写“紫罗兰三色”"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "玩家攻略图“特产”栏写“无”"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -558,7 +689,7 @@
    },
    {
     "id": "篝话之屿",
-    "no": 7,
+    "no": 2,
     "name": "篝话之屿",
     "outputs": [
      "苹果树",
@@ -568,12 +699,23 @@
      "紫罗兰",
      "石块"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "output_notes": [
+     {
+      "item": "紫罗兰",
+      "qualifier": "三色"
+     }
+    ],
+    "creatures": [
+     "海鱼群"
+    ],
+    "stage": "基础",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.341,
+     "y": 0.623
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置",
-     "紫罗兰：refs 特产栏写“紫罗兰三色”"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -582,7 +724,7 @@
    },
    {
     "id": "识蒜之屿",
-    "no": 8,
+    "no": 3,
     "name": "识蒜之屿",
     "outputs": [
      "苹果树",
@@ -593,12 +735,23 @@
      "苹果",
      "石块"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "output_notes": [
+     {
+      "item": "风铃草",
+      "qualifier": "白"
+     }
+    ],
+    "creatures": [
+     "河鱼群"
+    ],
+    "stage": "基础",
+    "recommended": true,
+    "map_pos": {
+     "x": 0.447,
+     "y": 0.868
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置",
-     "风铃草：refs 特产栏写“白风铃草”"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -607,7 +760,7 @@
    },
    {
     "id": "竹夜之屿",
-    "no": 9,
+    "no": 4,
     "name": "竹夜之屿",
     "aliases": [
      "竹叶之屿"
@@ -620,58 +773,17 @@
      "雏菊",
      "石块"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "creatures": [
+     "河鱼/虫群"
+    ],
+    "stage": "基础",
+    "recommended": true,
+    "map_pos": {
+     "x": 0.592,
+     "y": 0.878
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
-    ],
-    "source": {
-     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
-     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
-    }
-   },
-   {
-    "id": "灰矿之屿",
-    "no": 10,
-    "name": "灰矿之屿",
-    "outputs": [
-     "李树",
-     "风铃草",
-     "李子",
-     "树胶",
-     "雏菊",
-     "石块"
-    ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
-    "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置",
-     "风铃草：refs 特产栏写“白风铃草”"
-    ],
-    "source": {
-     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
-     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
-    }
-   },
-   {
-    "id": "花园灌木之屿",
-    "no": 11,
-    "name": "花园灌木之屿",
-    "outputs": [
-     "李树",
-     "风铃草",
-     "李子",
-     "树胶",
-     "雏菊",
-     "石块"
-    ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
-    "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -680,7 +792,7 @@
    },
    {
     "id": "心海之屿",
-    "no": 12,
+    "no": 5,
     "name": "心海之屿",
     "outputs": [
      "李树",
@@ -690,12 +802,268 @@
      "小丽花",
      "石块"
     ],
-    "creatures": [],
-    "stage": null,
-    "map_pos": null,
+    "output_notes": [
+     {
+      "item": "小丽花",
+      "qualifier": "三色"
+     }
+    ],
+    "creatures": [
+     "海岸生物群"
+    ],
+    "stage": "基础",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.789,
+     "y": 0.696
+    },
     "notes": [
-     "no 暂按 wiki 表格顺序编，不是游戏内编号；wiki 没有编号、生物、阶段、地图位置",
-     "小丽花：refs 特产栏写“小丽花三色”"
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无"
+    ],
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
+     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
+    }
+   },
+   {
+    "id": "灰矿之屿",
+    "no": 6,
+    "name": "灰矿之屿",
+    "outputs": [
+     "李树",
+     "风铃草",
+     "李子",
+     "树胶",
+     "雏菊",
+     "石块",
+     "矿石"
+    ],
+    "output_notes": [
+     {
+      "item": "矿石",
+      "only_refs": true
+     },
+     {
+      "item": "风铃草",
+      "qualifier": "白"
+     }
+    ],
+    "creatures": [
+     "虫群"
+    ],
+    "stage": "基础",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.651,
+     "y": 0.592
+    },
+    "notes": [
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "矿石 只见于玩家攻略图的“特产”栏，wiki 星屿产出页没有列"
+    ],
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
+     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
+    }
+   },
+   {
+    "id": "金秋麦浪之屿",
+    "no": 7,
+    "name": "金秋麦浪之屿",
+    "outputs": [
+     "银杏树",
+     "向日葵",
+     "树胶",
+     "原木",
+     "石块"
+    ],
+    "creatures": [
+     "虫群"
+    ],
+    "stage": "基础",
+    "recommended": true,
+    "map_pos": {
+     "x": 0.761,
+     "y": 0.431
+    },
+    "notes": [
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无"
+    ],
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
+     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
+    }
+   },
+   {
+    "id": "转角湖心露屿",
+    "no": 8,
+    "name": "转角湖心露屿",
+    "outputs": [
+     "苹果树",
+     "风铃草",
+     "苹果",
+     "树胶",
+     "雏菊",
+     "石块",
+     "小丽花"
+    ],
+    "output_notes": [
+     {
+      "item": "小丽花",
+      "qualifier": "青色",
+      "only_refs": true
+     }
+    ],
+    "creatures": [
+     "河鱼群"
+    ],
+    "stage": "基础",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.651,
+     "y": 0.31
+    },
+    "notes": [
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "小丽花 只见于玩家攻略图的“特产”栏，wiki 星屿产出页没有列"
+    ],
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
+     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
+    }
+   },
+   {
+    "id": "迷途小屋之屿",
+    "no": 9,
+    "name": "迷途小屋之屿",
+    "outputs": [
+     "苹果树",
+     "李树",
+     "风铃草",
+     "树胶",
+     "银杏树",
+     "紫罗兰",
+     "石块"
+    ],
+    "output_notes": [
+     {
+      "item": "紫罗兰",
+      "qualifier": "三色"
+     }
+    ],
+    "creatures": [
+     "虫群"
+    ],
+    "stage": "2阶段",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.797,
+     "y": 0.082
+    },
+    "notes": [
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无"
+    ],
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
+     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
+    }
+   },
+   {
+    "id": "屏水小聚之屿",
+    "no": 10,
+    "name": "屏水小聚之屿",
+    "outputs": [
+     "苹果树",
+     "风铃草",
+     "苹果",
+     "树胶",
+     "雏菊",
+     "石块"
+    ],
+    "output_notes": [
+     {
+      "item": "风铃草",
+      "qualifier": "三色"
+     }
+    ],
+    "creatures": [
+     "河鱼/海鱼群"
+    ],
+    "stage": "2阶段",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.534,
+     "y": 0.389
+    },
+    "notes": [
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无"
+    ],
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
+     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
+    }
+   },
+   {
+    "id": "海岸小憩之屿",
+    "no": 11,
+    "name": "海岸小憩之屿",
+    "aliases": [
+     "滩岸小憩之屿"
+    ],
+    "outputs": [
+     "苹果树",
+     "紫罗兰",
+     "苹果",
+     "树胶",
+     "石块"
+    ],
+    "output_notes": [
+     {
+      "item": "紫罗兰",
+      "qualifier": "三色"
+     }
+    ],
+    "creatures": [
+     "海岸生物群"
+    ],
+    "stage": "2阶段",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.393,
+     "y": 0.267
+    },
+    "notes": [
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无"
+    ],
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
+     "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"
+    }
+   },
+   {
+    "id": "花园灌木之屿",
+    "no": 12,
+    "name": "花园灌木之屿",
+    "outputs": [
+     "李树",
+     "风铃草",
+     "李子",
+     "树胶",
+     "雏菊",
+     "石块"
+    ],
+    "creatures": [
+     "虫群"
+    ],
+    "stage": "2阶段",
+    "recommended": false,
+    "map_pos": {
+     "x": 0.734,
+     "y": 0.943
+    },
+    "notes": [
+     "编号、生物、阶段、推荐先去、地图位置取自玩家攻略图，wiki 暂无",
+     "玩家攻略图“特产”栏写“无”"
     ],
     "source": {
      "wiki": "https://wiki.biligame.com/xbgd/星屿产出",
@@ -704,7 +1072,9 @@
    }
   ],
   "notes": [
-   "wiki 自述数据来源：游侠网《星布谷地星屿产出物大全》（测试版本记录）"
+   "wiki 自述数据来源：游侠网《星布谷地星屿产出物大全》（测试版本记录）",
+   "玩家攻略图：地图下方说明：红色为基础星屿，全部探索完会解锁蓝色2阶段星屿",
+   "玩家攻略图：玩家星球在地图中心附近，图标中心约 (0.545, 0.654)"
   ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/星屿产出",

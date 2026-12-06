@@ -365,8 +365,8 @@
   "cookware": "煮锅",
   "recipe_type": "常规",
   "dish_category": "主食",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 80,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -415,7 +415,10 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/健康金玉沙拉",
    "refs": "cooking/ScreenShot_2026-12-05_215047_569.png"
@@ -1194,7 +1197,7 @@
   "recipe_type": "常规",
   "dish_category": "主食",
   "difficulty": "简单",
-  "stamina": null,
+  "stamina": 35,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -1234,7 +1237,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/天然沙拉",
    "refs": "cooking/ScreenShot_2026-12-05_215011_484.png"
@@ -1791,7 +1796,7 @@
   "recipe_type": "常规",
   "dish_category": "饮品",
   "difficulty": "简单",
-  "stamina": null,
+  "stamina": 35,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -1842,7 +1847,9 @@
     "options_note": "wiki 只列出 14 种，自述共 27 种"
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/恬恬米果酿",
    "refs": "cooking/ScreenShot_2026-12-05_215028_168.png"
@@ -1855,8 +1862,8 @@
   "cookware": "煮锅",
   "recipe_type": "常规",
   "dish_category": "汤羹",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 80,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -1914,7 +1921,10 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/恰卡贝羹",
    "refs": "cooking/ScreenShot_2026-12-05_215047_569.png"
@@ -2232,8 +2242,8 @@
   "cookware": "煮锅",
   "recipe_type": "常规",
   "dish_category": "汤羹",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 70,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -2274,7 +2284,10 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/无限卷心暖汤锅",
    "refs": "cooking/ScreenShot_2026-12-05_215047_569.png"
@@ -2549,8 +2562,8 @@
   "cookware": "烤箱",
   "recipe_type": "常规",
   "dish_category": "甜点",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 50,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -2618,7 +2631,10 @@
     "options_note": "wiki 只列出 14 种，自述共 16 种"
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/果味爆米花",
    "refs": "cooking/ScreenShot_2026-12-05_215058_459.png"
@@ -2841,7 +2857,7 @@
   "recipe_type": "常规",
   "dish_category": "饮品",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 60,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -2882,7 +2898,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/树果一号派对",
    "refs": "cooking/ScreenShot_2026-12-05_215115_323.png"
@@ -3090,7 +3108,7 @@
   "recipe_type": "常规",
   "dish_category": "主食",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 180,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -3163,7 +3181,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻全家福塔可",
    "refs": "cooking/ScreenShot_2026-12-05_215115_323.png"
@@ -3177,7 +3197,7 @@
   "recipe_type": "常规",
   "dish_category": "甜点",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 180,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -3236,7 +3256,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻冲击土豆派",
    "refs": "cooking/ScreenShot_2026-12-05_215124_320.png"
@@ -3250,7 +3272,7 @@
   "recipe_type": "常规",
   "dish_category": "主食",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 160,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -3309,7 +3331,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻卷心仙春卷",
    "refs": "cooking/ScreenShot_2026-12-05_215115_323.png"
@@ -3581,7 +3605,7 @@
   "recipe_type": "常规",
   "dish_category": "烧烤",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 170,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -3655,7 +3679,9 @@
     "options_note": "wiki 只列出 14 种，自述共 16 种"
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻水果烤虾拼盘",
    "refs": "cooking/ScreenShot_2026-12-05_215124_320.png"
@@ -3669,7 +3695,7 @@
   "recipe_type": "常规",
   "dish_category": "甜点",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 180,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -3722,7 +3748,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻流心火蛋糕",
    "refs": "cooking/ScreenShot_2026-12-05_215124_320.png"
@@ -3736,7 +3764,7 @@
   "recipe_type": "常规",
   "dish_category": "甜点",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 180,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -3789,7 +3817,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻流心菠萝挞",
    "refs": "cooking/ScreenShot_2026-12-05_215124_320.png"
@@ -3891,7 +3921,7 @@
   "recipe_type": "常规",
   "dish_category": "主食",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 150,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -3959,7 +3989,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻海胆丛林筵",
    "refs": "cooking/ScreenShot_2026-12-05_215115_323.png"
@@ -4061,7 +4093,7 @@
   "recipe_type": "常规",
   "dish_category": "主食",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 190,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -4142,7 +4174,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻炝爆辣鲜饭",
    "refs": "cooking/ScreenShot_2026-12-05_215115_323.png"
@@ -4158,7 +4192,7 @@
   "recipe_type": "常规",
   "dish_category": "饮品",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 170,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -4219,7 +4253,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图（215124_320 第 6 行右，图上菜名写作“梦幻甜莓甜梦汁”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻甜瓜莓梦汁",
    "refs": "cooking/ScreenShot_2026-12-05_215124_320.png"
@@ -4308,7 +4344,7 @@
   "recipe_type": "常规",
   "dish_category": "饮品",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 170,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -4369,7 +4405,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻百香溢满杯",
    "refs": "cooking/ScreenShot_2026-12-05_215124_320.png"
@@ -4383,7 +4421,7 @@
   "recipe_type": "常规",
   "dish_category": "汤羹",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 170,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -4444,7 +4482,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻胡萝卜浓汤",
    "refs": "cooking/ScreenShot_2026-12-05_215115_323.png"
@@ -4458,7 +4498,7 @@
   "recipe_type": "常规",
   "dish_category": "主食",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 180,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -4525,7 +4565,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻舒身沙拉",
    "refs": "cooking/ScreenShot_2026-12-05_215115_323.png"
@@ -4539,7 +4581,7 @@
   "recipe_type": "常规",
   "dish_category": "炸物",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 170,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -4587,7 +4629,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻茄鲞丸子宴",
    "refs": "cooking/ScreenShot_2026-12-05_215124_320.png"
@@ -4668,7 +4712,7 @@
   "recipe_type": "常规",
   "dish_category": "烧烤",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 170,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -4754,9 +4798,12 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图（215124_320 第 3 行右，图上菜名写作“梦幻水果烤虾拼盘”），wiki 暂无"
+  ],
   "source": {
-   "wiki": "https://wiki.biligame.com/xbgd/梦幻蒜蓉海鲜咖"
+   "wiki": "https://wiki.biligame.com/xbgd/梦幻蒜蓉海鲜咖",
+   "refs": "cooking/ScreenShot_2026-12-05_215124_320.png"
   }
  },
  {
@@ -4767,7 +4814,7 @@
   "recipe_type": "常规",
   "dish_category": "炖菜",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 190,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -4827,7 +4874,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻蒜辣蟹肉煲",
    "refs": "cooking/ScreenShot_2026-12-05_215124_320.png"
@@ -5090,7 +5139,7 @@
   "recipe_type": "常规",
   "dish_category": "主食",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 170,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -5143,7 +5192,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/梦幻麦千层汉堡",
    "refs": "cooking/ScreenShot_2026-12-05_215115_323.png"
@@ -5831,8 +5882,8 @@
   "cookware": "榨汁机",
   "recipe_type": "常规",
   "dish_category": "饮品",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 60,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -5865,7 +5916,10 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/火龙果芒酪酪",
    "refs": "cooking/ScreenShot_2026-12-05_215107_673.png"
@@ -6145,7 +6199,9 @@
     "options_note": "wiki 只列出 14 种，自述共 59 种"
    }
   ],
-  "notes": [],
+  "notes": [
+   "自由模式（玩家攻略图卡片右上角标；wiki 烹饪页“自由菜谱”一节未列这道菜）"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/炽汁多果烤串",
    "refs": "cooking/ScreenShot_2026-12-05_215028_168.png"
@@ -6159,7 +6215,7 @@
   "recipe_type": "常规",
   "dish_category": "饮品",
   "difficulty": "简单",
-  "stamina": null,
+  "stamina": 35,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -6198,7 +6254,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/烈火萝萝",
    "refs": "cooking/ScreenShot_2026-12-05_215028_168.png"
@@ -6691,8 +6749,8 @@
   "cookware": "煮锅",
   "recipe_type": "常规",
   "dish_category": "饮品",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 70,
   "effect": null,
   "unlock": "奖励来源：云果收获作物3",
   "slots": [
@@ -6754,7 +6812,10 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/甜瓜珍色花茶",
    "refs": "cooking/ScreenShot_2026-12-05_215107_673.png"
@@ -7031,7 +7092,7 @@
   "recipe_type": "常规",
   "dish_category": "炸物",
   "difficulty": "简单",
-  "stamina": null,
+  "stamina": 35,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -7070,7 +7131,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/番茄烤薯饼",
    "refs": "cooking/ScreenShot_2026-12-05_215028_168.png"
@@ -7272,8 +7335,8 @@
   "cookware": "榨汁机",
   "recipe_type": "常规",
   "dish_category": "饮品",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 40,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -7313,7 +7376,10 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/禾夏果一杯",
    "refs": "cooking/ScreenShot_2026-12-05_215058_459.png"
@@ -7790,7 +7856,7 @@
   "recipe_type": "常规",
   "dish_category": "汤羹",
   "difficulty": "简单",
-  "stamina": null,
+  "stamina": 35,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -7813,7 +7879,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/肉饼蒸蛋",
    "refs": "cooking/ScreenShot_2026-12-05_215011_484.png"
@@ -7865,7 +7933,7 @@
   "recipe_type": "常规",
   "dish_category": "饮品",
   "difficulty": "简单",
-  "stamina": null,
+  "stamina": 35,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -7902,7 +7970,9 @@
     "options_note": "wiki 只列出 14 种，自述共 152 种"
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/花果罐罐奶",
    "refs": "cooking/ScreenShot_2026-12-05_215028_168.png"
@@ -8118,8 +8188,8 @@
   "cookware": "煮锅",
   "recipe_type": "常规",
   "dish_category": "主食",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 70,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -8166,7 +8236,10 @@
     "options_note": "wiki 只列出 14 种，自述共 27 种"
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/莎莎酱辣卷饼",
    "refs": "cooking/ScreenShot_2026-12-05_215047_569.png"
@@ -8179,8 +8252,8 @@
   "cookware": "煮锅",
   "recipe_type": "常规",
   "dish_category": "甜点",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 50,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -8228,7 +8301,10 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/莓果拌拌碗",
    "refs": "cooking/ScreenShot_2026-12-05_215058_459.png"
@@ -8241,8 +8317,8 @@
   "cookware": "榨汁机",
   "recipe_type": "常规",
   "dish_category": "饮品",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 60,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -8289,7 +8365,10 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/莓莓花乳",
    "refs": "cooking/ScreenShot_2026-12-05_215107_673.png"
@@ -8400,7 +8479,7 @@
   "recipe_type": "常规",
   "dish_category": "主食",
   "difficulty": "简单",
-  "stamina": null,
+  "stamina": 60,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -8438,7 +8517,9 @@
     "options_note": "wiki 只列出 14 种，自述共 27 种"
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/菠萝烩饭",
    "refs": "cooking/ScreenShot_2026-12-05_215036_776.png"
@@ -8452,7 +8533,7 @@
   "recipe_type": "常规",
   "dish_category": "烧烤",
   "difficulty": "简单",
-  "stamina": null,
+  "stamina": 45,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -8497,7 +8578,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/菠香煨鱼串",
    "refs": "cooking/ScreenShot_2026-12-05_215028_168.png"
@@ -8639,8 +8722,8 @@
   "cookware": "烤箱",
   "recipe_type": "常规",
   "dish_category": "甜点",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 70,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -8681,7 +8764,10 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/蓝莓厚乳松饼",
    "refs": "cooking/ScreenShot_2026-12-05_215058_459.png"
@@ -8739,7 +8825,7 @@
   "recipe_type": "常规",
   "dish_category": "主食",
   "difficulty": "简单",
-  "stamina": null,
+  "stamina": 60,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -8777,7 +8863,9 @@
     "options_note": "wiki 只列出 14 种，自述共 73 种"
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/蔬山土豆泥",
    "refs": "cooking/ScreenShot_2026-12-05_215036_776.png"
@@ -9211,8 +9299,8 @@
   "cookware": "烤箱",
   "recipe_type": "常规",
   "dish_category": "炸物",
-  "difficulty": null,
-  "stamina": null,
+  "difficulty": "招牌",
+  "stamina": 45,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -9266,7 +9354,10 @@
     "options_note": "wiki 只列出 14 种，自述共 27 种"
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无",
+   "难度取自玩家攻略图（图标题“招牌菜谱·全品质”），wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/酥脆茄盒",
    "refs": "cooking/ScreenShot_2026-12-05_215058_459.png"
@@ -9830,7 +9921,7 @@
   "recipe_type": "常规",
   "dish_category": "炒菜",
   "difficulty": "简单",
-  "stamina": null,
+  "stamina": 45,
   "effect": null,
   "unlock": null,
   "slots": [
@@ -9881,7 +9972,9 @@
     "options_note": "wiki 只列出 14 种，自述共 81 种"
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/鲜果叻沙海鲜",
    "refs": "cooking/ScreenShot_2026-12-05_215011_484.png"
@@ -10049,7 +10142,7 @@
   "recipe_type": "常规",
   "dish_category": "炖菜",
   "difficulty": "宴客",
-  "stamina": null,
+  "stamina": 120,
   "effect": null,
   "unlock": "奖励来源：纸飞机奖池",
   "slots": [
@@ -10122,7 +10215,9 @@
     ]
    }
   ],
-  "notes": [],
+  "notes": [
+   "体力值取自玩家攻略图，wiki 暂无"
+  ],
   "source": {
    "wiki": "https://wiki.biligame.com/xbgd/鲜风龙虾锅",
    "refs": "cooking/ScreenShot_2026-12-05_215115_323.png"

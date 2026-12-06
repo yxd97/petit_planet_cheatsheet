@@ -85,6 +85,11 @@ class ValidateDataTest(unittest.TestCase):
         self.edit("starsea", lambda d: d[0]["islands"][1]["outputs"].append("竹笋"))
         self.assert_fails("starsea.json（id=海滨之屿）", "物品 id 不存在：竹笋")
 
+    def test_output_note_not_in_outputs(self):
+        self.edit("starsea", lambda d: d[0]["islands"][0]["output_notes"].append({"item": "树胶", "only_refs": True})
+                  or d[0]["islands"][0]["outputs"].remove("树胶"))
+        self.assert_fails("starsea.json（id=海岸小憩之屿）.output_notes", "不在 outputs 里：树胶")
+
     def test_duplicate_id(self):
         self.edit("recipes", lambda d: d.append(dict(d[0])))
         self.assert_fails("recipes.json", "id 重复：番茄龙虾汤")
