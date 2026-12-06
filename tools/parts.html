@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>部件样例 · 星布谷地攻略</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../css/site.css">
+<script type="module">
+  // 开发用的部件样例页：只给写页面的人看 css/site.css 里的通用部件长什么样，不进导航。
+  import { SPRITE } from '../js/icons.js';
+  document.body.insertAdjacentHTML('afterbegin', SPRITE);
+</script>
+</head>
+<body>
+<main class="page">
+  <section class="sec">
+    <h1><span class="hl">部件样例</span></h1>
+    <div class="search"><span class="ic"><svg aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" aria-label="样例搜索框" value="番茄炸鱼披萨"></div>
+    <p><span class="tag">煮锅</span> <span class="tag key">体力 +60</span> <span class="tag warn">待确认</span></p>
+  </section>
+
+  <section class="sec">
+    <h2><span class="hl">两栏</span></h2>
+    <div class="cols">
+      <div class="col">
+        <article class="blk">
+          <div class="head">
+            <span class="dish"><span class="ic"><svg aria-hidden="true"><use href="#i-pot"/></svg></span></span>
+            <div class="ttl"><h3><span class="hl">番茄龙虾汤</span></h3><span class="lab">煮锅 · 汤羹 · 简单</span></div>
+            <span class="tag key">体力 +40</span>
+          </div>
+          <ul class="slots">
+            <li><span class="ic"><svg aria-hidden="true"><use href="#i-box"/></svg></span><a class="lnk" href="#item=番茄" data-item="番茄">番茄</a> ×1</li>
+            <li><span class="ic"><svg aria-hidden="true"><use href="#i-box"/></svg></span><a class="lnk" href="#item=龙虾" data-item="龙虾">龙虾</a> ×1</li>
+          </ul>
+        </article>
+        <article class="blk">
+          <h3><span class="hl">月季 · 黑绒</span></h3>
+          <ol class="steps">
+            <li><span class="n">1</span><span class="eq"><span class="fl"><i class="dot" style="--c:#E4A3B3"></i>粉</span>+<span class="fl"><i class="dot" style="--c:#86A5D9"></i>蓝</span><span class="ic"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="fl"><i class="dot" style="--c:#A58BC9"></i>紫霞</span></span></li>
+            <li><span class="n">2</span><span class="eq"><span class="fl"><i class="dot" style="--c:#A58BC9"></i>紫霞</span>+<span class="fl"><i class="dot" style="--c:#A58BC9"></i>紫霞</span><span class="ic"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="fl"><i class="dot" style="--c:#3B2F3A"></i>黑绒</span></span></li>
+          </ol>
+        </article>
+      </div>
+      <div class="col">
+        <article class="note">
+          <div class="head">
+            <span class="thumb empty"><span class="ic"><svg aria-hidden="true"><use href="#i-box"/></svg></span></span>
+            <div class="ttl"><h2>大蒜</h2><span class="lab">作物 · 普通</span></div>
+            <button class="btn-icon" type="button" aria-label="关闭"><span class="ic"><svg aria-hidden="true"><use href="#i-x"/></svg></span></button>
+          </div>
+          <div class="note-body"><dl>
+            <dt>从哪获得</dt><dd><ul class="rows"><li><a class="go" href="#"><span class="ic"><svg aria-hidden="true"><use href="#i-pin"/></svg></span><span class="lnk">禾夏‑H83区 · 识蒜之屿</span></a></li><li><span>种植</span> <span class="lab">格连商店买种子</span></li></ul></dd>
+            <dt>能做的菜</dt><dd><span class="none">暂无资料</span></dd>
+          </dl></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="hl">表格</span></h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>品质</th><th>累计采摘几次后退化</th></tr></thead>
+        <tbody><tr><td>蓝</td><td>7</td></tr><tr><td>紫</td><td>6</td></tr><tr><td>金</td><td>5</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="hl">网格</span></h2>
+    <ul class="grid">
+      <li class="head"><span class="dish"><span class="ic"><svg aria-hidden="true"><use href="#i-flower"/></svg></span></span><span>粉月季</span></li>
+      <li class="head"><span class="dish"><span class="ic"><svg aria-hidden="true"><use href="#i-flower"/></svg></span></span><span>蓝月季</span></li>
+      <li class="head"><span class="dish"><span class="ic"><svg aria-hidden="true"><use href="#i-flower"/></svg></span></span><span>紫霞月季</span></li>
+      <li class="head"><span class="dish"><span class="ic"><svg aria-hidden="true"><use href="#i-flower"/></svg></span></span><span>黑绒月季</span></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

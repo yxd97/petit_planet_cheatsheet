@@ -1,0 +1,13 @@
+{
+  "name": "petit-planet-cheatsheet-tools",
+  "private": true,
+  "description": "星布谷地攻略站的本地服务器和测试",
+  "scripts": {
+    "serve": "node server.mjs",
+    "test": "playwright test",
+    "size": "node size-check.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

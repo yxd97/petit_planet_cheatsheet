@@ -1,0 +1,35 @@
+// 每个页面都引入的入口：注入图标符号表、顶栏（站名 + 导航 + 全站搜索框）和物品小卡。
+// 页面自己的脚本从这里取公共接口：import { loadData, itemLink, … } from './site.js';
+
+import { SPRITE, icon } from './icons.js';
+import { createSearch } from './search.js';
+import { initItemCard } from './itemcard.js';
+
+export { loadData } from './data.js';
+export { icon } from './icons.js';
+export { esc, pageHref, getParam, itemHash } from './util.js';
+export { registerSearchSource, createSearch } from './search.js';
+export { openItem, closeItem, itemLink } from './itemcard.js';
+
+const NAV = [
+  ['recipes.html', '菜谱', 'pot'],
+  ['flowers.html', '花卉', 'flower'],
+  ['crops.html', '果王', 'sprout'],
+  ['starsea.html', '星海', 'map'],
+  ['about.html', '关于', 'info'],
+];
+
+const here = location.pathname.split('/').pop() || 'index.html';
+
+document.body.insertAdjacentHTML('afterbegin', `${SPRITE}
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="index.html"${here === 'index.html' ? ' aria-current="page"' : ''}>星布谷地攻略</a>
+    <nav class="site-nav" aria-label="主导航">${NAV.map(([href, text, ic]) =>
+      `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${icon(ic)}<span>${text}</span></a>`).join('')}</nav>
+    <div class="site-search"></div>
+  </div>
+</header>`);
+
+createSearch(document.querySelector('.site-search'));
+initItemCard();
