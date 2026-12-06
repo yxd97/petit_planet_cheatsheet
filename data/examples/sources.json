@@ -23,7 +23,7 @@
   "assets": [
     { "path": "dishes/番茄龙虾汤.webp", "from": "wiki", "url": "https://wiki.biligame.com/xbgd/文件:番茄龙虾汤.png", "note": "文件页说明：菜谱立绘（pid.im 攻略百科）" },
     {
-      "path": "flowers/月季-黑绒.webp",
+      "path": "items/黑绒月季.webp",
       "from": "wiki",
       "url": "https://wiki.biligame.com/xbgd/文件:黑绒月季.png",
       "wiki_says_datamined": true,
