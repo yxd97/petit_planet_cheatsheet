@@ -1,0 +1,83 @@
+/* 花卉页。公共部件见 css/site.css；这里只放本页的选择器、品质总表、种植布局网格。间距取 4 的整数倍。 */
+
+/* ---------- 品种、花色选择器 ---------- */
+.pickers{gap:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border-radius:12px;font-weight:500}
+.chip img{width:32px;height:32px;flex:none}
+.chip:hover{background:var(--fill)}
+.chip[aria-pressed="true"]{background:var(--white);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.chip[aria-pressed="true"] .t{background:linear-gradient(transparent 58%,var(--mark) 58%);padding:0 4px;margin:0 -4px;font-weight:700}
+.colors .chip img{width:40px;height:40px}
+.colors .lab{font-weight:400}
+/* 手机竖屏：花色排成方块，图标在上，一行四个 */
+@media (max-width:599px){
+  .colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+  .colors .chip{width:100%;flex-direction:column;gap:0;padding:4px}
+}
+
+/* ---------- 答案 ---------- */
+.answer{gap:32px}
+.answer h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.answer h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.answer h3 .lab{font-weight:400}
+.answer .dish img{width:48px;height:48px}
+.steps .fl img{width:32px;height:32px;flex:none}
+.steps .fl{gap:4px}
+.alt summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}
+.alt summary::-webkit-details-marker{display:none}
+.alt[open] summary{margin-bottom:8px}
+
+/* ---------- 品质总表 ---------- */
+.qt th,.qt td{padding:8px 16px 8px 0;vertical-align:top}
+.qt thead th{padding-bottom:4px}
+.qt tbody th{font-weight:500;text-align:left;white-space:nowrap}
+.qt tbody tr{border-top:1.5px dotted var(--dot)}
+.qsp{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.qsp img{width:32px;height:32px;flex:none}
+.qt td{min-width:96px}
+.qt td .none{display:inline-flex;align-items:center;min-height:44px}
+.qc{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-right:12px;white-space:nowrap}
+.qc img{width:24px;height:24px;flex:none}
+.qc span{border-bottom:1.5px dotted var(--sub)}
+.qc:hover span{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+/* 窄屏：品种名叠在图标下面，花色一个一行，五列挤进一屏 */
+@media (max-width:599px){
+  .qt th,.qt td{padding:8px 4px 8px 0}
+  .qt td{min-width:0}
+  .qsp{flex-direction:column;align-items:flex-start;gap:0;font-size:14px;white-space:normal;width:48px}
+  .qc{display:flex;margin-right:0}
+}
+
+/* ---------- 攻略 ---------- */
+.toc{column-gap:24px}
+.guide{gap:16px}
+.guide h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.guide h4{font-size:16px;font-weight:600}
+.sum{font-weight:500;max-width:720px}
+.prose{display:flex;flex-direction:column;gap:8px;max-width:720px;color:var(--sub)}
+.guide figure{gap:12px}
+/* 攻略表格：短格不折行（免得窄屏上一个字一行），长句才折行；太宽时在表格内横向滚动 */
+.guide .table td{white-space:nowrap}
+.guide .table td.long{white-space:normal;min-width:8em;max-width:32em}
+@media (max-width:599px){
+  .guide .table th,.guide .table td{padding-right:16px}
+}
+
+/* 种植布局：按数据的 cells 画方格。花色格画花色图标，字母格写代号，空格（留给新苗）中间一个小圆点 */
+.plots{display:flex;flex-wrap:wrap;gap:32px 48px;align-items:flex-start}
+.plot{--cs:40px;display:grid;grid-template-columns:repeat(var(--cols),var(--cs));grid-auto-rows:var(--cs);gap:4px;width:max-content}
+.cell{display:grid;place-items:center;width:var(--cs);height:var(--cs);border-radius:8px;border:1.5px solid var(--ink);font-size:14px;font-weight:600;background:var(--white)}
+.cell.k0{background:var(--mark)}
+.cell.k2{background:var(--fill)}
+.cell img{width:28px;height:28px}
+.cell.empty{border:1.5px dashed var(--dot);background:transparent}
+.cell.empty::after{content:"";width:6px;height:6px;border-radius:3px;background:var(--sub)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend .cell{--cs:28px;flex:none}
+.legend .cell img{width:20px;height:20px}
+.legend .cell.empty::after{width:4px;height:4px;border-radius:2px}
+@media (max-width:599px){
+  .plot{--cs:36px}
+}

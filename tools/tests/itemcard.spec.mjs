@@ -182,7 +182,7 @@ test('能做的菜看品质：品质不符的不列，靠品质要求对上的�
 test('大类列出成员，点成员换成成员的小卡', async ({ page }) => {
   const errors = watchErrors(page);
   const assets = watchAssets(page);
-  await page.goto(`flowers.html${hash('蔬菜')}`);
+  await page.goto(`about.html${hash('蔬菜')}`); // 不用花卉页：它自己会加载一批花色图标，混进图标请求的核对
   await expect(card(page).locator('dt')).toHaveText(['包括', '能做的菜']);
   await expectThumb(page, '蔬菜');
   const members = items.filter((it) => it.groups.includes('蔬菜')).map((it) => it.name);
