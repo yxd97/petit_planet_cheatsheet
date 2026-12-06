@@ -12,7 +12,8 @@
 </head>
 <body>
 <main class="page about" id="main">
-  <!-- 要点对照工作计划第 9.4 节。带 data-n 的数字由 js/about.js 从 data/sources.json、data/items.json 算出来 -->
+  <!-- 带 data-n 的数字和 id 为 ab-quotes、ab-upstream 的内容由 js/about.js 填：
+       数字从 data/sources.json、data/items.json、data/recipes.json 算；wiki 页面上写的出处读 data/wiki-statements.json。 -->
   <section class="sec" aria-labelledby="ab-top">
     <h1 id="ab-top"><span class="hl">关于</span></h1>
     <dl class="ab-sum">
@@ -31,24 +32,19 @@
     <h2 id="ab-text"><span class="hl">文字数据</span></h2>
     <div class="blk">
       <p>菜谱、物品、花卉配方、星屿产出等基础数据整理自 wiki 的 <b data-n="pages">…</b> 个页面。</p>
-      <p>wiki 页面上标注的出处，原话如下。这些资料怎么采集的，wiki 没有写明，本站不替它们下结论。</p>
-      <ul class="ab-quotes">
-        <li><span class="lab">菜谱详情页</span><q>配方与描述取自社区图鉴站 pid.im，体力与效果来自 GitHub 图鉴站，两源交叉核对。</q></li>
-        <li><span class="lab">“数据缺口”页，说菜谱体力</span><q>108 道有数值，来自 GitHub 图鉴站 121 道表与 Petit Planet DB</q></li>
-        <li><span class="lab">花卉图鉴和各品种页</span><q>数据来源 pid.im 攻略百科</q></li>
-        <li><span class="lab">星屿产出页</span><q>数据来源：游侠网《星布谷地星屿产出物大全》（测试版本记录）</q></li>
-        <li id="ab-dm-pages"><span class="lab">物品条目“<span data-n="dmPages">…</span>”</span><q>数据来源：宠物星球图鉴站（pid.im）与游戏客户端解包图标；本条目为站点基础材料页，数值（售价/堆叠）待游戏内确认。</q></li>
-        <li><span class="lab">多数页面的页脚</span><q>本页面内容由玩家自行整理编辑的资料站，游戏内容版本均为测试版本</q></li>
-      </ul>
-      <p>wiki 的“杂交”“果王”“种植”页没有写出处。</p>
+      <p>这些页面上写的出处，按页面类别列在下面，引号里是页面上的原话。这些资料怎么采集的，wiki 没有写明，本站不替它们下结论。</p>
+      <dl class="ab-quotes" id="ab-quotes"></dl>
+      <p id="ab-upstream"></p>
+      <p>每种写法的例子见<a class="lnk" href="data/wiki-statements.json">出处统计文件</a>（<span data-n="statDate">…</span> 统计）。</p>
     </div>
   </section>
 
   <section class="sec" aria-labelledby="ab-refs">
     <h2 id="ab-refs"><span class="hl">玩家攻略图</span></h2>
     <div class="blk">
-      <p>种植布局、果王攻略、星海地图上的星屿位置等 wiki 没有的内容，整理自小红书上的玩家攻略图。</p>
+      <p>种植布局、果王攻略、星海地图上的星屿位置等内容，也整理自小红书上的玩家攻略图。</p>
       <ul class="ab-refs" id="ab-refs-list"></ul>
+      <p id="ab-refs-stamina"><b data-n="refsStamina">…</b> 道菜的体力值 wiki 暂无，取自上面未署名的菜谱截图。</p>
     </div>
   </section>
 
@@ -58,7 +54,7 @@
       <p>本站用到 <b data-n="assets">…</b> 张图：<b data-n="assetsWiki">…</b> 张来自 wiki 的文件页，<b data-n="assetsRefs">…</b> 张配图截自玩家攻略图（<span data-n="refsAssetAuthor">…</span>）。本站自己没有对游戏做解包。</p>
       <p>wiki 文件页对这些图的来路写法不一样，按原话分开说：</p>
       <dl class="ab-icons" id="ab-icons-list"></dl>
-      <p>具体每张图的出处记在 <code>data/sources.json</code> 的 <code>assets</code> 里。</p>
+      <p>每张图的出处记在<a class="lnk" href="data/sources.json">来源数据文件</a>里。</p>
     </div>
   </section>
 
@@ -79,7 +75,7 @@
   <section class="sec" aria-labelledby="ab-more">
     <h2 id="ab-more"><span class="hl">其他</span></h2>
     <div class="blk">
-      <p>wiki 的“关于本站”页另写着 CC BY-NC-SA 3.0，和首页的说法不一致。本站按首页的 CC BY-SA 4.0。两处原文都记在 <code>data/sources.json</code> 的 <code>license_note</code> 里。</p>
+      <p id="ab-license-note">wiki 的“关于本站”页另写着 CC BY-NC-SA 3.0，和首页的说法不一致。本站按首页的 CC BY-SA 4.0。两处原文都记在<a class="lnk" href="data/sources.json">来源数据文件</a>的许可说明里。</p>
       <p>wiki 自述部分资料是测试版本的记录，可能和正式服不一样。</p>
       <p>不要账号，没有广告和统计脚本。</p>
       <p>仓库：<a class="lnk" href="https://github.com/yxd97/petit_planet_cheatsheet">github.com/yxd97/petit_planet_cheatsheet</a></p>

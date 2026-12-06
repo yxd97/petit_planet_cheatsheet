@@ -1,18 +1,27 @@
 /* 声明页：答案在前（第一屏是“是什么、数据哪来、许可”），细节往后放。 */
 .about{max-width:880px}
 .about p,.about dd{max-width:40em}
-.about code{font:inherit;font-size:14px;color:var(--sub)}
 .about b{font-weight:600}
+/* 行内链接：上下各加 12px 内边距，可点区域不小于 44px 高，不改变行高。
+   内边距会把边框下划线推远，所以这里改用文字下划线（样子同 .lnk） */
+.about p .lnk,.about dd .lnk{padding:12px 0;border-bottom:0;text-decoration:underline dotted 1.5px var(--sub);text-underline-offset:4px}
 /* 第一屏：左栏名，右内容；手机竖屏上下排 */
 .ab-sum,.ab-icons,.ab-marks{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 32px;align-items:baseline;margin:0}
 .ab-sum dt,.ab-icons dt,.ab-marks dt{font-weight:600;white-space:nowrap}
 .ab-sum dd,.ab-icons dd,.ab-marks dd{margin:0}
 .ab-sum dt{font-size:18px}
 .ab-icons dd .lab{display:block;margin-top:4px}
-.ab-quotes,.ab-refs{display:flex;flex-direction:column;gap:16px}
-.ab-quotes li,.ab-refs li{display:flex;flex-direction:column;gap:4px}
-.ab-quotes q{quotes:"“" "”"}
-.ab-refs li{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:16px}
+/* wiki 页面上写的出处：类别名一行，下面每种写法两行（页数一行，原话一行） */
+.ab-quotes{display:flex;flex-direction:column;gap:8px;margin:0}
+.ab-quotes dt{font-weight:600;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;margin-top:16px}
+.ab-quotes dt:first-child{margin-top:0}
+.ab-quotes dd{margin:0}
+.ab-quotes ul{display:flex;flex-direction:column;gap:12px}
+.ab-quotes li{display:flex;flex-direction:column}
+.ab-quotes .ab-n{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.ab-quotes q{quotes:"“" "”";min-width:0}
+.ab-refs{display:flex;flex-direction:column;gap:16px}
+.ab-refs li{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:16px}
 .ab-who{font-weight:600}
 @media (max-width:599px){
   .ab-sum,.ab-icons,.ab-marks{grid-template-columns:minmax(0,1fr);gap:4px}

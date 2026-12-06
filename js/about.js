@@ -1,18 +1,49 @@
-// 声明页：页面上的数字和名单都从 data/sources.json、data/items.json 算，数据改了这里跟着变。
+// 声明页：页面上的数字和名单都从数据文件算，数据改了这里跟着变。
+// - data/sources.json、data/items.json、data/recipes.json：页面数、攻略图、图标、标记。
+// - data/wiki-statements.json：wiki 页面上写的出处（由仓库外的统计脚本逐页读 wiki 原始源码生成）。
 // 图标按 wiki 文件页对来路的写法分成四类（规则见 iconClass），测试 tools/tests/about.spec.mjs 用同一规则核对。
 
 import { loadData, esc } from './site.js';
 
-const [sources, items] = await Promise.all([loadData('sources'), loadData('items')]);
+const [sources, items, recipes, stmts] = await Promise.all(
+  ['sources', 'items', 'recipes', 'wiki-statements'].map((n) => loadData(n)));
 const itemById = new Map(items.map((it) => [it.id, it]));
 
 const fill = (key, text) => {
   for (const el of document.querySelectorAll(`[data-n="${key}"]`)) el.textContent = text;
 };
+const quoteNames = (names) => names.map((n) => `“${esc(n)}”`).join('');
 
 // ---------- 文字数据 ----------
 fill('pages', sources.wiki.pages.length);
-fill('dmPages', sources.wiki.pages.filter((p) => p.wiki_says_datamined).map((p) => p.title).join('”“'));
+fill('statDate', stmts.generated_at);
+
+/** 一种写法前面的页数：全类都这么写写“全部 N 页”；只有 1 页写页名；2、3 页带上页名。 */
+function howMany(n, total, examples) {
+  if (n === total && total > 1) return `全部 ${n} 页`;
+  if (n === 1) return `${quoteNames(examples)}页`;
+  if (n <= 3) return `${n} 页（${quoteNames(examples)}）`;
+  return `${n} 页`;
+}
+
+document.getElementById('ab-quotes').innerHTML = stmts.categories.map((c) => {
+  const rows = c.statements.filter((s) => s.is_source).map((s) =>
+    `<li><span class="ab-n">${howMany(s.pages, c.pages, s.examples)}</span><q>${esc(s.text)}</q></li>`);
+  if (c.pages_without_source) {
+    rows.push(`<li class="none">${howMany(c.pages_without_source, c.pages, c.without_source_examples)}没写出处</li>`);
+  }
+  // 页面末尾那句说的是版本，不是出处，单列
+  for (const s of c.statements.filter((x) => !x.is_source)) {
+    const h = howMany(s.pages, c.pages, s.examples);
+    rows.push(`<li><span class="ab-n">其中${/^\d/.test(h) ? ' ' : ''}${h}末尾写</span><q>${esc(s.text)}</q></li>`);
+  }
+  return `<dt data-cat="${esc(c.id)}">${esc(c.name)}<span class="lab">${c.pages} 页</span></dt><dd data-cat="${esc(c.id)}"><ul>${rows.join('')}</ul></dd>`;
+}).join('');
+
+const named = stmts.upstream.map((u) => `${esc(u.name)}（${u.pages === 1 ? quoteNames(u.examples) + '页' : `${u.pages} 页`}）`);
+const unnamed = stmts.unnamed.map((u) => `${quoteNames(u.examples)}页写的是“${esc(u.text)}”，没写是哪几站。`);
+document.getElementById('ab-upstream').innerHTML =
+  `原话里点名的站外来源有 ${named.length} 个：${named.join('、')}。${unnamed.join('')}`;
 
 // ---------- 玩家攻略图：按文件夹（主题）分组 ----------
 const TOPIC = { cooking: '菜谱', flowers: '花卉', plants: '果王', exploration: '星海' };
@@ -25,6 +56,8 @@ for (const r of sources.refs) {
 }
 document.getElementById('ab-refs-list').innerHTML = [...refGroups.values()].map((g) =>
   `<li><span class="ab-who">${g.author ? esc(g.author) : '未署名'}</span><span class="lab">${esc(g.topic)} · ${g.n} 张 · ${esc(g.platform)}${g.author ? '' : '截图'}</span></li>`).join('');
+// 体力值 wiki 暂无、取自菜谱截图的菜（数据里备注写“体力值取自玩家攻略图”）
+fill('refsStamina', recipes.filter((r) => r.notes?.some((n) => n.startsWith('体力值取自玩家攻略图'))).length);
 
 // ---------- 图标 ----------
 const assetsWiki = sources.assets.filter((a) => a.from === 'wiki');

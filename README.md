@@ -7,15 +7,42 @@
 ## 数据来源和许可
 
 - **这是什么**：玩家整理的非官方攻略站。数据可能有错或过时（wiki 自述部分资料是测试版本的记录），以游戏内为准。
-- **文字数据**：菜谱、物品、花卉配方、星屿产出等基础数据整理自 [B 站《星布谷地》wiki](https://wiki.biligame.com/xbgd/%E9%A6%96%E9%A1%B5)。wiki 页面上标注的出处，原话如下；这些资料怎么采集的，wiki 没有写明，本站不替它们下结论：
-  - 菜谱详情页：“配方与描述取自社区图鉴站 pid.im，体力与效果来自 GitHub 图鉴站，两源交叉核对。”
-  - “数据缺口”页，说菜谱体力：“108 道有数值，来自 GitHub 图鉴站 121 道表与 Petit Planet DB”
-  - 花卉图鉴和各品种页：“数据来源 pid.im 攻略百科”
-  - 星屿产出页：“数据来源：游侠网《星布谷地星屿产出物大全》（测试版本记录）”
-  - 物品条目“苹果”“牛油果”：“数据来源：宠物星球图鉴站（pid.im）与游戏客户端解包图标；本条目为站点基础材料页，数值（售价/堆叠）待游戏内确认。”
-  - 多数页面的页脚：“本页面内容由玩家自行整理编辑的资料站，游戏内容版本均为测试版本”
-  - wiki 的“杂交”“果王”“种植”页没有写出处。
-- **玩家攻略图**：种植布局、果王攻略、星海地图上的星屿位置等 wiki 没有的内容，整理自小红书上的玩家攻略图。作者：远行四刻（花卉）、星布谷地攻略组（果王）、猫冲冲（星海）。菜谱截图未署名（小红书截图）。
+- **文字数据**：菜谱、物品、花卉配方、星屿产出等基础数据整理自 [B 站《星布谷地》wiki](https://wiki.biligame.com/xbgd/%E9%A6%96%E9%A1%B5) 的 746 个页面。这些页面上写的出处，按页面类别列在下面，引号里是页面上的原话（wiki 链接只留文字）。这些资料怎么采集的，wiki 没有写明，本站不替它们下结论。
+  - 菜谱详情页（165 页）：
+    - 105 页：“配方与描述取自社区图鉴站 pid.im，体力与效果来自 GitHub 图鉴站，两源交叉核对。”
+    - 51 页：“配方与描述取自社区图鉴站 pid.im；本菜体力与效果暂无公开数据，待游戏内食谱图鉴核对后补充。”
+    - 6 页：“配方与描述取自社区图鉴站 pid.im；体力与效果取自 The Petit Planet Wiki（英文社区库，0.95 终测记录）。”
+    - 3 页（“冬虫夏草煲”“潮汐优格”“独角仙米面包”）：“配方与描述取自社区图鉴站 pid.im；体力数据来自 Petit Planet DB（测试版记录），效果暂无公开数据。”
+  - 生物页：鱼、海岸生物、陆地生物（335 页）：
+    - 297 页：“数据取自站内 生物 页（游戏内图鉴文案）。”
+    - 22 页：“数据来源：社区图鉴站 pid.im 攻略百科。图鉴编号与记录尺寸待与游戏内图鉴核对后补充。”
+    - 16 页：“数据来源：社区图鉴站 pid.im 攻略百科。图鉴编号与记录尺寸”
+  - 物品页：花色、作物的各形态、材料、露卡果实、货币（206 页）：
+    - 185 页：“数据来源：站内 植物 的物品卡片（原始描述照录）；图标取自 物品图鉴。”
+    - 14 页：“数据来源：站内 杂物 的物品卡片（原始描述照录）；图标取自 物品图鉴。”
+    - 4 页：“数据取自站内 露卡果实 页（游戏内文案）。”
+    - 2 页（“牛油果”“苹果”）：“数据来源：宠物星球图鉴站（pid.im）与游戏客户端解包图标；本条目为站点基础材料页，数值（售价/堆叠）待游戏内确认。”
+    - “露芽”页：“货币体系与获取渠道来自多份公开攻略（TapTap 货币速查、NGA 三测搬运、PTT 连接测试心得），三处对「露芽＝抽卡货币」的口径一致；具体数值随版本调整。”
+  - 作物页：每种作物一页（17 页）：
+    - 全部 17 页：“九种形态来自社区图鉴（pid.im 攻略百科），与站内 种植 页的五形态说明互为补充。”
+    - 全部 17 页：“数据来源：pid.im 攻略百科（成熟周期 / 幼苗 / 变体），菜谱关联取自站内配方表；形态说明取自 变异作物。”
+    - 16 页：“物品数据取自站内 植物 页（游戏内文案）。产出形态：瘦小 / 一般 / 奇异 / 丰硕 / 梦幻果王，随种植布局与施肥变化。”
+    - “小麦”页：“物品数据取自站内 植物 页（游戏内文案），种植要点为公开攻略多站一致的测试版本记录。”
+  - 花卉品种页（13 页）：
+    - 全部 13 页：“数据来源：pid.im 攻略百科花卉表；玩法说明取自站内 杂交。”
+  - 图鉴汇总页（4 页）：
+    - “星屿产出”页：“数据来源：游侠网《星布谷地星屿产出物大全》（测试版本记录）；岛屿名称与站内 星屿名录 对照，个别译名两源不一致时以游戏内为准。”
+    - “花卉图鉴”页：“玩法见 杂交；数据来源 pid.im 攻略百科。”
+    - “采集图鉴”页：“数据来源 pid.im 攻略百科；这些材料是 DIY 家具的主要来源。这些材料在哪个岛掉落，见 星屿产出。”
+    - “图鉴/作物”页没写出处。
+  - 玩法说明页（6 页）：
+    - 全部 6 页没写出处。
+    - 其中 3 页（“杂交”“烹饪”“种植”）末尾写：“本页面内容由玩家自行整理编辑的资料站，游戏内容版本均为测试版本”
+
+  原话里点名的站外来源有 8 个：pid.im（237 页）、GitHub 图鉴站（105 页）、The Petit Planet Wiki（6 页）、Petit Planet DB（3 页）、游侠网《星布谷地星屿产出物大全》（“星屿产出”页）、TapTap 货币速查（“露芽”页）、NGA 三测搬运（“露芽”页）、PTT 连接测试心得（“露芽”页）。“小麦”页写的是“公开攻略多站”，没写是哪几站。
+
+  以上页数是 2026-12-06 逐页统计 wiki 原始页面源码得出的，结果和每种写法的例子存在 `data/wiki-statements.json`，声明页从这个文件读。
+- **玩家攻略图**：种植布局、果王攻略、星海地图上的星屿位置等内容，也整理自小红书上的玩家攻略图。作者：远行四刻（花卉）、星布谷地攻略组（果王）、猫冲冲（星海）。菜谱截图未署名（小红书截图）；其中 40 道菜的体力值 wiki 暂无，取自这些菜谱截图（`recipes.json` 里这些菜的备注写着“体力值取自玩家攻略图”）。
 - **本站自己没有对游戏做解包等逆向操作。**
 - **图标**：图标来自 wiki 的文件页，另有 1 张果王配图截自玩家攻略图（星布谷地攻略组）。wiki 文件页对图标来路的写法不一样，按原话分四类：
   1. 文件页的说明或上传摘要字面写着“客户端解包图标（Texture2D/Sprite）”的，主要是花色和作物图标；
@@ -23,16 +50,24 @@
   3. 文件页写出处是 pid.im 的（“菜谱立绘（pid.im 攻略百科）”“生物立绘（pid.im 攻略百科）”），包括全部菜品图标；
   4. 文件页只写了用途（如“生物图鉴图标”）或没有说明的。
 
-  各类的张数以 `data/sources.json` 为准，声明页 `about.html` 打开时从这个文件算出来显示。每张图的出处记在 `sources.json` 的 `assets` 里，字面写着“解包”的标了 `wiki_says_datamined`。
+  各类的张数以 `data/sources.json` 为准，声明页 `about.html` 打开时从这个文件算出来显示。每张图的出处记在 `sources.json` 的 `assets` 里，文件页说明或上传摘要字面写着“解包”的标了 `wiki_says_datamined`。
 - **页面上的标记**：“待确认”是资料读不清或拿不准的地方；星屿产出里的“玩家攻略记载”是玩家攻略图上有、wiki 没列的；鱼、海岸生物、陆地生物的获取方式（钓鱼、赶海、捕虫）是按 wiki 图鉴的分类归的，wiki 页面上没有明说；部分物品没有图标，是因为 wiki 上没有，或者 wiki 上的图和名字对不上，所以没放。
 - **许可**：数据和攻略文字沿用 wiki 首页的 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans) 协议（署名、相同方式共享）。转载请注明出处，并沿用同一协议。wiki 的“关于本站”页另写着 CC BY-NC-SA 3.0，和首页不一致；本站按首页的说法，两处原文记在 `data/sources.json` 的 `license_note` 里。代码的许可本轮没有定。
 - **素材版权**：游戏内的美术素材和名称，版权归游戏官方所有。
 
 ## 数据
 
-- 数据文件在 `data/`：`recipes.json` `items.json` `flowers.json` `flower-guides.json` `crops.json` `starsea.json` `names.json` `sources.json`，字段说明和 schema 见 `data/README.md`。
-- 数据由采集脚本从 wiki 抓取、再和玩家攻略图比对整理而成，规则和每个字段的写法见 `data/README.md`。
-- 校验脚本：`python tools/validate_data.py`
+- 数据文件在 `data/`：`recipes.json` `items.json` `flowers.json` `flower-guides.json` `crops.json` `starsea.json` `names.json` `sources.json`，字段说明和 schema 见 `data/README.md`。另有 `wiki-statements.json`：声明页用的“wiki 页面上写的出处”统计结果，见 `data/README.md` 最后一节。
+- 数据由仓库外的整理脚本从 wiki 抓取、再和玩家攻略图比对整理而成，本仓库只保存结果。每个字段的写法见 `data/README.md`。
+- 校验脚本 `tools/validate_data.py` 依赖 `jsonschema`（Python 3，本仓库在 3.12 上跑过）。建一个虚拟环境装上再跑（在本目录下执行）：
+
+  ```
+  python -m venv .venv
+  .venv/Scripts/python -m pip install jsonschema      # 这是 Windows 的路径；macOS、Linux 上换成 .venv/bin/python
+  .venv/Scripts/python tools/validate_data.py         # 校验 data/；加 --check-assets 另查图标
+  ```
+
+  `.venv` 只在本机用，不要提交。
 
 ## 本地预览
 
@@ -62,14 +97,14 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
   - `smoke`：每页能打开、控制台没有报错、没有横向滚动、导航够得着且互通。
   - `itemcard`：物品小卡。`search`：全站搜索（各组、别名、同名区分、排序、展开、键盘、数据何时加载）。
   - `flows`：全流程，对应“从输入关键词到看到答案最多点 2 下”等原则（首页搜菜名、花色、食材，示例问题，菜谱 → 小卡 → 星海）。
-  - `about`：声明页。每个要点一条断言，数字和 `data/sources.json`、`data/items.json` 一致。
+  - `about`：声明页。每个要点一条断言；数字和 `data/sources.json`、`data/items.json`、`data/recipes.json` 一致；“wiki 页面上写的出处”一节和 `data/wiki-statements.json` 一致，README 的同一节也逐条核对；行内链接的可点区域不小于 44×44。
   - `recipes` `flowers` `breeding` `crops` `starsea`：各页面。
   - 只要一个“空页面”来放小卡、搜索框时，用 `tools/host.html`：它只引入 `site.js`，自己不加载数据，`<base href="../">` 让相对路径和正式页面一样。不要借正式页面。
   - `recipes-using`：单测“能做的菜”的判断（`js/itemcard.js` 的 `fitsSlot`、`recipesUsing`，纯函数，不开页面）。只在电脑横屏跑。
   - `size`：体积检查，每页首次加载除图片外不超过 500KB，另测 `#item=` 打开小卡的情况。只在电脑横屏跑。
     - **按传输大小算**：GitHub Pages 会对 HTML、CSS、JS、JSON 做 gzip 压缩，玩家下载的是压缩后的字节。所以把每个非图片响应的内容用 gzip（默认压缩级别）压一遍，累加压缩后的字节数，和 500KB 比。本地服务器本身不压缩。
     - 输出里每页打印未压缩和 gzip 后的总数，以及每个文件的“未压缩/gzip 后”KB 数。
-  - `screens`：截图，只在设了 `SHOTS_DIR` 时运行。
+  - `screens`、`flowers-screens`、`starsea-screens`：截图（全站和小卡、花卉页、星海页），只在设了 `SHOTS_DIR` 时运行。
 - 写新页面的测试时，可以用 `tests/helpers.mjs` 里的 `watchErrors`、`expectNoHScroll`、`expectHitArea`、`params`。
 
 ## 目录
@@ -81,6 +116,8 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
 | `js/site.js` | 每页都引入的入口：注入顶栏、导航、搜索框、物品小卡；转出全部公共接口 |
 | `js/data.js` `js/util.js` `js/icons.js` `js/search.js` `js/itemcard.js` | 公共模块，页面代码不直接引用，统一从 `site.js` 取 |
 | `js/search-sources.js` | 全站搜索的内容登记，由 `site.js` 引入 |
+| `js/breeding.js` | 育种路线推导（纯函数），花卉页用，测试直接引入 |
+| `js/crops-config.js` | 果王页的显示规则：各节顺序、哪些内容不显示（纯数据和纯函数），果王页和全站搜索共用 |
 | `data/` | 数据（JSON）、schema、示例数据 |
 | `assets/` | 图标和配图，路径由 id 推出。物品图标（花色物品也算物品）：`assets/items/<物品 id>.webp`，`has_icon` 为 `true` 才有。品种图标：`assets/flowers/<品种 id>.webp`，只给花卉页用，物品小卡不用。菜品图标：`assets/dishes/<菜谱 id>.webp` |
 | `tools/` | 校验脚本、本地服务器、Playwright 测试、部件样例页 `parts.html`、测试宿主页 `host.html` |
@@ -119,7 +156,7 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 
 | 接口 | 说明 |
 |---|---|
-| `loadData(名字)` | 读 `data/<名字>.json`，返回 Promise。同一个文件整页只请求一次。名字：`recipes` `items` `flowers` `flower-guides` `crops` `starsea` `names` `sources`。每页只加载自己要用的文件 |
+| `loadData(名字)` | 读 `data/<名字>.json`，返回 Promise。同一个文件整页只请求一次。名字：`recipes` `items` `flowers` `flower-guides` `crops` `starsea` `names` `sources` `wiki-statements`。每页只加载自己要用的文件 |
 | `itemLink(id, 文字?)` | 物品链接的 HTML：`<a class="lnk" href="#item=…" data-item="…">`。点了弹物品小卡。文字不给时显示 id |
 | `openItem(id)` / `closeItem()` | 用代码打开、关闭物品小卡 |
 | `icon(名字)` | 图标 HTML（Lucide 内联 SVG）。现有：`search` `arrow` `pin` `x` `pot` `box` `check` `flower` `sprout` `map` `info`。要新图标，在 `js/icons.js` 的 `PATHS` 里加一行 |

@@ -26,9 +26,9 @@
 | 字段 | 说明 |
 |---|---|
 | `wiki` | wiki 页面网址。一个或多个（字符串或数组） |
-| `refs` | refs 图片，写相对 `refs/` 的路径，如 `flowers/99837a56….jpg`。一个或多个 |
+| `refs` | 玩家攻略图（下文简称 refs）的文件名，写相对攻略图目录的路径，如 `flowers/99837a56….jpg`。攻略图本身不放在本仓库里，作者和平台记在 `sources.json` 的 `refs` 里。一个或多个 |
 | `web` | 其他网络来源的网址数组 |
-| `wiki_says_datamined` | `true` = 来源 wiki 页面自述含客户端解包内容。只做记录，校验不额外检查。哪些页面算，见 `work/wiki/摸底报告.md` 第 2 节 |
+| `wiki_says_datamined` | `true` = 来源 wiki 页面自述含客户端解包内容，即页面上字面写着“解包”。本站用到的 wiki 页面里只有“苹果”“牛油果”两页（写的是“数据来源：宠物星球图鉴站（pid.im）与游戏客户端解包图标；……”）。只做记录，校验不额外检查 |
 
 `wiki`、`refs`、`web` 至少写一个。
 
@@ -274,7 +274,7 @@
 | `islands[].no` | 是 | 区内编号，网址参数 `island=` 用它。用 refs 地图上的编号；没有地图资料的区按 wiki 表格顺序从 1 编 |
 | `islands[].name` / `aliases` | name | 星屿名 |
 | `islands[].outputs` | 是 | 产出（物品 id），照 wiki 顺序；只有 refs 列了的产出接在后面。搜索和物品小卡只看这一项 |
-| `islands[].output_notes` | | 可选，给 `outputs` 里的个别产出加说明：`[{ "item", "qualifier", "only_refs" }]`。`item` 必须也在 `outputs` 里；`qualifier` 是限定词，照来源写（如 refs 的“紫罗兰三色”记成 `{"item": "紫罗兰", "qualifier": "三色"}`）；`only_refs: true` 表示只有 refs 列了、wiki 没列，页面显示“玩家攻略记载，wiki 未列” |
+| `islands[].output_notes` | | 可选，给 `outputs` 里的个别产出加说明：`[{ "item", "qualifier", "only_refs" }]`。`item` 必须也在 `outputs` 里；`qualifier` 是限定词，照来源写（如 refs 的“紫罗兰三色”记成 `{"item": "紫罗兰", "qualifier": "三色"}`）；`only_refs: true` 表示只有 refs 列了、wiki 没列，页面显示“玩家攻略记载”（声明页说明这个标记的意思） |
 | `islands[].creatures` | | 生物，照来源的文字写，如 `虫群`、`河鱼/海鱼群`。不指向物品 |
 | `islands[].stage` | | `基础` / `2阶段` / `null` |
 | `islands[].recommended` | | refs 标了“推荐先去” |
@@ -369,7 +369,7 @@ python tools/validate_data.py --data-dir data/examples
 python tools/test_validate_data.py                  # 校验脚本自测
 ```
 
-依赖 `jsonschema`。本工程把它装在 `work/.venv`：`work/.venv/Scripts/python.exe tools/validate_data.py`。
+依赖 `jsonschema`。装法见仓库根目录 `README.md` 的“数据”一节（建一个虚拟环境，`pip install jsonschema`），然后用虚拟环境里的 Python 跑上面的命令。
 
 校验内容：
 
@@ -384,3 +384,23 @@ python tools/test_validate_data.py                  # 校验脚本自测
 4. `--check-assets`：每道菜、每个品种、每个花色的图标必须存在（路径见“图标路径”）；其他物品没有图标不算错，但 `has_icon` 为 `true` 的必须有文件、有文件的 `has_icon` 必须为 `true`；`sources.json` 的 `assets` 和 `site/assets` 下的文件一一对应。
 
 有错误时，每条错误打印一行（哪个文件、哪条记录、什么问题），退出码 1。
+
+---
+
+## wiki-statements.json：wiki 页面上写的出处（统计结果）
+
+声明页“文字数据”一节列出本站用到的 wiki 页面上写的出处，页数和原话都读这个文件。它不是从 wiki 抓下来的数据，而是统计结果：仓库外的统计脚本逐页读这些 wiki 页面的原始源码（页面清单同 `sources.json` 的 `wiki.pages`），抽出每页写的出处说明，按“页面类别 × 原话”计数。本仓库只保存结果；wiki 页面或页面清单变了，要重新统计后整个替换，不要手改。
+
+| 键 | 说明 |
+|---|---|
+| `note` | 文件说明 |
+| `generated_at` | 统计日期 |
+| `pages_total` | 统计的页面数，应和 `sources.json` 的 `wiki.pages` 条数相同 |
+| `categories[]` | 页面类别：`id`、`name`（显示名）、`pages`（这类有多少页）、`pages_without_source`（没写出处的页数）、`without_source_examples`（最多 3 个页名） |
+| `categories[].statements[]` | 这类页面上的一种写法：`text`（原话，页面上显示的文字，wiki 链接只留文字）、`is_source`（`false` = 不是出处，如页面末尾“游戏内容版本均为测试版本”那句）、`pages`（多少页这么写）、`examples`（最多 3 个页名） |
+| `upstream[]` | 原话里点名的站外来源：`name`、`pages`（多少页的原话提到它）、`examples` |
+| `unnamed[]` | 提到站外来源但没点名的说法：`text`、`pages`、`examples` |
+
+一页可以有好几句出处（如每种作物的页面有三句），所以一类里各写法的页数加起来可以大于这类的页数。
+
+校验脚本 `tools/validate_data.py` 不查这个文件；测试 `tools/tests/about.spec.mjs` 核对声明页和 `README.md` 上的数字、原话和它一致，并检查 `pages_total` 等于 `sources.json` 的页面数。
