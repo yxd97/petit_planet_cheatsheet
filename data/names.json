@@ -1,6 +1,6 @@
 [
 {"name":"梦幻甜瓜莓梦汁","aliases":["梦幻甜莓甜梦汁"],"type":"菜谱","note":"refs 宴客菜谱（二）图上的写法；厨具、分类、4 个食材都和 wiki 这道菜相同","source":{"wiki":"https://wiki.biligame.com/xbgd/梦幻甜瓜莓梦汁","refs":"cooking/ScreenShot_2026-12-05_215124_320.png"}},
-{"name":"素菜 / 荤菜","aliases":["素食/荤菜"],"type":"物品","note":"wiki 菜谱详情页写“素菜 / 荤菜”，wiki 烹饪汇总页写“素食/荤菜”。refs 卡片上是“素食”“荤菜”两个标签，没有合并，见疑点清单","source":{"wiki":["https://wiki.biligame.com/xbgd/家常什锦饮","https://wiki.biligame.com/xbgd/烹饪"]}},
+{"name":"素菜 / 荤菜","aliases":["素食/荤菜"],"type":"物品","note":"wiki 菜谱详情页写“素菜 / 荤菜”，wiki 烹饪汇总页写“素食/荤菜”。refs 卡片上是“素食”“荤菜”两个标签，和 wiki 的两个“素菜 / 荤菜”槽位画法不同，拿不准是不是同一个意思，没有合并","source":{"wiki":["https://wiki.biligame.com/xbgd/家常什锦饮","https://wiki.biligame.com/xbgd/烹饪"]}},
 {"name":"虾","aliases":["虾类"],"type":"物品","note":"菜谱槽位要求的写法：wiki 详情页写前一个，refs 菜谱图的食材标签写后一个","source":{"wiki":"https://wiki.biligame.com/xbgd/烹饪","refs":"cooking/ScreenShot_2026-12-05_215011_484.png"}},
 {"name":"蟹","aliases":["蟹类"],"type":"物品","note":"菜谱槽位要求的写法：wiki 详情页写前一个，refs 菜谱图的食材标签写后一个","source":{"wiki":"https://wiki.biligame.com/xbgd/烹饪","refs":"cooking/ScreenShot_2026-12-05_215011_484.png"}},
 {"name":"鱼","aliases":["鱼类"],"type":"物品","note":"菜谱槽位要求的写法：wiki 详情页写前一个，refs 菜谱图的食材标签写后一个","source":{"wiki":"https://wiki.biligame.com/xbgd/烹饪","refs":"cooking/ScreenShot_2026-12-05_215011_484.png"}},
