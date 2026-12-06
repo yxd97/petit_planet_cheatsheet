@@ -215,7 +215,7 @@ test('不写越界的话，没有个人信息；不写文件名和字段名；�
 
 test('行内链接的可点区域不小于 44×44', async ({ page }) => {
   const links = main(page).locator('a');
-  expect(await links.count()).toBeGreaterThan(0);
+  await expect(links.first()).toBeVisible(); // 等页面画出来再数
   for (const a of await links.all()) await expectHitArea(a);
 });
 

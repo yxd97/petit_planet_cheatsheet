@@ -2,7 +2,7 @@
 // 宿主用只引入 site.js 的 tools/host.html，顶栏的搜索框就是全站搜索框。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { watchErrors, expectNoHScroll, params, startComposing, endComposing } from './helpers.mjs';
+import { watchErrors, expectNoHScroll, expectHitArea, params, startComposing, endComposing } from './helpers.mjs';
 import { visibleSections } from '../../js/crops-config.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
@@ -173,7 +173,7 @@ test('键盘：上下选、回车打开、Esc 收起', async ({ page }) => {
   await expect(results(page)).toBeHidden();
   await box(page).fill('之屿');
   await expect(results(page)).toBeVisible();
-  const links = results(page).locator('.res');
+  const links = results(page).locator('.res, .more'); // 上下键走结果和“还有 N 条”
   // 刚出结果时一条都不选，结果框停在最上面
   await expect(results(page).locator('.res.on')).toHaveCount(0);
   expect(await results(page).evaluate((el) => el.scrollTop)).toBe(0);
@@ -237,3 +237,60 @@ test('读屏语义：组合框、结果列表、展开状态、当前选中项',
   await input.press('Escape');
   await expect(input).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('读屏语义：Esc 收起后不再指着选中项；上下键能走到“还有 N 条”，回车展开', async ({ page }) => {
+  await page.goto(HOST);
+  const input = box(page);
+  await input.fill('之屿');
+  const more = results(page).locator('.more').first();
+  await expect(more).toBeVisible();
+  const opts = results(page).locator('.res, .more');
+  const idx = await more.evaluate((m) => [...m.closest('.results').querySelectorAll('.res, .more')].indexOf(m));
+  for (let i = 0; i <= idx; i++) await input.press('ArrowDown');
+  await expect(more).toHaveAttribute('aria-selected', 'true');
+  await expect(input).toHaveAttribute('aria-activedescendant', await more.getAttribute('id'));
+  const g = group(page, await more.getAttribute('data-group')); // 按组名找：展开后整个结果框会重画
+  const before = await g.locator('.res').count();
+  await input.press('Enter');
+  await expect(g.locator('.more')).toHaveCount(0);
+  await expect(g.locator('.res')).not.toHaveCount(before);
+  await expect(opts.nth(idx)).toHaveAttribute('aria-selected', 'true'); // 新露出来的第一条
+  await expect(opts.nth(idx)).toHaveAttribute('href', /./); // 是一条结果（链接），不是“还有 N 条”按钮
+  await input.press('Escape');
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
+  await expect(input).not.toHaveAttribute('aria-activedescendant', /.*/);
+});
+
+// 三个搜索框的清除按钮：框里有字时才出现，点了清空、焦点回到输入框、照常按空输入过滤
+const CLEAR_CASES = [
+  ['全站搜索', 'recipes.html', (p) => p.locator('.site-search input'), RECIPE.name,
+    async (p) => { await expect(p.locator('.site-search .results')).toBeVisible(); },
+    async (p) => { await expect(p.locator('.site-search .results')).toBeHidden(); }],
+  ['菜谱页搜索', 'recipes.html', (p) => p.locator('#rcp-q'), RECIPE.name,
+    async (p) => { await expect(p.locator('details.rcp:visible')).toHaveCount(1); },
+    async (p) => { await expect(p.locator('details.rcp:visible')).toHaveCount(recipes.length); expect(params(p)).toEqual({}); }],
+  ['星海特产搜索', 'starsea.html', (p) => p.locator('.ss-find input'), ITEM.name,
+    async (p) => { await expect(p.locator('.ss-hits')).toBeVisible(); },
+    async (p) => { await expect(p.locator('.ss-hits')).toBeHidden(); }],
+];
+
+for (const [name, url, inputOf, text, filtered, cleared] of CLEAR_CASES) {
+  test(`${name}：清除按钮`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto(url);
+    const input = inputOf(page);
+    const btn = input.locator('xpath=..').getByRole('button', { name: '清空' });
+    await expect(btn).toBeHidden();
+    await input.fill(text);
+    await filtered(page);
+    await expect(btn).toBeVisible();
+    await expectHitArea(btn);
+    await expect(btn.locator('svg use')).toHaveAttribute('href', '#i-x');
+    await btn.click();
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+    await expect(btn).toBeHidden();
+    await cleared(page);
+    expect(errors).toEqual([]);
+  });
+}

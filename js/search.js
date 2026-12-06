@@ -45,6 +45,19 @@ function resultHtml(e) {
   return `<li role="presentation"><a class="res" role="option" aria-selected="false" ${attrs}><span class="t">${esc(e.title)}</span>${sub}</a></li>`;
 }
 
+/**
+ * 给搜索框加一个清除按钮（全站搜索、菜谱页、星海特产搜索共用）。按钮放在输入框后面，框里有字时才显示（样式见 site.css）。
+ * 点了清空、焦点回到输入框，再派发一次 input 事件，让各页照常按空输入过滤。
+ */
+export function clearable(input) {
+  input.insertAdjacentHTML('afterend', `<button class="clear" type="button" aria-label="清空">${icon('x')}</button>`);
+  input.nextElementSibling.addEventListener('click', () => {
+    input.value = '';
+    input.focus();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
 let uid = 0;
 
 /** 在 container 里放一个搜索框。导航栏用了一个；首页的大搜索框再调一次。返回搜索框里的 input。 */
@@ -58,19 +71,22 @@ export function createSearch(container, { placeholder = '菜名、食材、花�
   const form = container.querySelector('form');
   const input = form.querySelector('input');
   const box = form.querySelector('.results');
+  clearable(input);
   let groups = [];
   let open = new Set(); // 展开了的组
   let active = -1; // 键盘选中的结果序号，-1 是没选
 
-  const links = () => [...box.querySelectorAll('.res')];
+  // 上下键走的选项：结果和“还有 N 条”，按页面上的先后
+  const links = () => [...box.querySelectorAll('.res, .more')];
 
-  /** 结果框展开、收起；读屏软件从 aria-expanded 知道它开着没有。 */
+  /** 结果框展开、收起；读屏软件从 aria-expanded 知道它开着没有。收起时不再指着选中的那条。 */
   function show(on) {
     box.hidden = !on;
     input.setAttribute('aria-expanded', String(on));
+    if (!on) setActive(-1);
   }
 
-  /** 选中第 i 条；-1 是不选。 */
+  /** 选中第 i 个选项；-1 是不选。 */
   function setActive(i) {
     const all = links();
     active = i;
@@ -127,7 +143,7 @@ export function createSearch(container, { placeholder = '菜名、食材、花�
   });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    (links()[active] ?? links()[0])?.click();
+    (links()[active] ?? box.querySelector('.res'))?.click(); // 选中“还有 N 条”时回车就是展开
   });
   form.addEventListener('focusout', (e) => {
     if (!form.contains(e.relatedTarget)) show(false);

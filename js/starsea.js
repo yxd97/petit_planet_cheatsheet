@@ -2,7 +2,7 @@
 // 网址：?region=<区 id>&island=<编号 no> 定位星屿；?item=<物品 id> 按特产搜索。约定见 site/README.md。
 // 页面内所有指向 starsea.html 的链接（区、星屿、搜索结果、物品小卡里的星屿产出）都由 go() 接管，不整页刷新。
 
-import { loadData, itemLink, icon, esc, pageHref, getParam, closeItem, norm, matchScore, aliasMap, onInput, scrollToEl, reveal } from './site.js';
+import { loadData, itemLink, icon, esc, pageHref, getParam, closeItem, norm, matchScore, aliasMap, onInput, scrollToEl, reveal, clearable } from './site.js';
 
 const $ = (s) => document.querySelector(s);
 const el = {
@@ -455,6 +455,7 @@ el.map.addEventListener('keydown', (e) => {
   if (a && e.key === 'Enter' && follow(a)) e.preventDefault();
 });
 
+clearable(el.input);
 onInput(el.input, () => {
   const q = el.input.value;
   if (!norm(q)) { el.hits.hidden = true; el.hits.innerHTML = ''; return; }

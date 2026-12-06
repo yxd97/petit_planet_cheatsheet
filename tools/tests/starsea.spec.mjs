@@ -365,7 +365,7 @@ for (const r of mapRegions) {
     for (const is of r.islands) {
       await page.goto(href(r, is));
       await expectSelected(page, r, is, { url: false });
-      await expectIslandShown(page, r);
+      await eventually(page, r);
     }
   });
 }
@@ -433,7 +433,9 @@ test('详情的产出、区域概览里的物品链接：可点区域不小于 4
   for (const r of regions) {
     await page.goto(href(r, r.islands[0]));
     const links = page.locator('.ss-detail .rows li > a, .ss-over .ss-ov-row:not(.ss-fold) .rows li > a');
-    expect(await links.count()).toBeGreaterThan(0);
+    // 星海页的数据是打开后才读的：等详情和概览画出来再数（等待式断言，不用固定等待）
+    await expect(page.locator('#ss-detail-title')).toHaveText(r.islands[0].name);
+    await expect(links.first()).toBeVisible();
     for (const a of await links.all()) await expectHitArea(a);
   }
 });

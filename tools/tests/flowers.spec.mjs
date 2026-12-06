@@ -243,10 +243,12 @@ const [LONG_SP, LONG_C] = [...byName.values()].filter(([sp, c]) => routeFor(sp, 
   .sort(([a, x], [b, y]) => routeFor(b, y.id).steps.length - routeFor(a, x.id).steps.length)[0];
 
 /** 配方那块的标题、育种路线的标题和第一步都在屏幕上。 */
-async function expectRouteShown(page) {
-  await expectFullyShown(page, answer(page).locator('.blk h3').first(), '“配方”标题');
-  await expectFullyShown(page, answer(page).locator('.route h3'), '“育种路线”标题');
-  await expectFullyShown(page, answer(page).locator('.route .steps > li').first(), '路线第一步');
+function expectRouteShown(page) {
+  return expect(async () => {
+    await expectFullyShown(page, answer(page).locator('.blk h3').first(), '“配方”标题');
+    await expectFullyShown(page, answer(page).locator('.route h3'), '“育种路线”标题');
+    await expectFullyShown(page, answer(page).locator('.route .steps > li').first(), '路线第一步');
+  }).toPass({ timeout: 5000 });
 }
 
 test('打开花色的网址、点花色按钮后，配方和育种路线的开头都在屏幕上', async ({ page }) => {
@@ -312,4 +314,16 @@ test('矮牵牛的原因把“recipes：”“origin：”换成“配方：”�
 test('答案标题里的花色名链接：可点区域不小于 44×44', async ({ page }) => {
   await page.goto(url({ species: LONG_SP.id, color: LONG_C.id }));
   await expectHitArea(answer(page).locator('h2 a.lnk'));
+});
+
+test('育种路线里有待确认的步骤时，“育种路线”标题带“待确认”', async ({ page }) => {
+  const shown = [...byName.values()].filter(([sp, c]) => ['ok', 'uncertain'].includes(routeFor(sp, c.id).status));
+  const warned = shown.filter(([sp, c]) => { const r = routeFor(sp, c.id); return r.status === 'uncertain' || r.steps.some((s) => s.recipe.uncertain); });
+  const plain = shown.find((x) => !warned.includes(x));
+  expect(warned.some(([sp, c]) => routeFor(sp, c.id).status === 'ok'), '数据里有亲本已知、但配方待确认的路线').toBe(true);
+  for (const [[sp, c], n] of [...warned.map((x) => [x, 1]), [plain, 0]]) {
+    await page.goto(url({ species: sp.id, color: c.id }));
+    await expectShowing(page, c);
+    await expect(answer(page).locator('.route h3 .tag.warn'), c.name).toHaveCount(n);
+  }
 });

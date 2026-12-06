@@ -1,5 +1,7 @@
-/* 星布谷地攻略站 · 公共样式。规范见工程根目录 .claude/skills/ui-design/SKILL.md。
-   所有间距取 4 的整数倍；颜色只用下面的变量。 */
+/* 星布谷地攻略站 · 公共样式。界面规范的要点：
+   颜色只用下面的变量；所有间距取 4 的整数倍；圆角取 8~40px；
+   标题 18px 加粗，正文 16px 或 14px、字重常规或中等；图标用 Lucide，本体 18px、外框 24px。
+   各部件的样子见 tools/parts.html。 */
 :root{
   --paper:#FAF8F2; --dot:#D2CCBD; --white:#FFFFFF;
   --ink:#26324A; --sub:#5A6478;
@@ -83,8 +85,12 @@ img{display:block;max-width:100%}
 .search:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .search input{flex:1;min-width:0;height:44px;border:0;outline:0;padding:0;background:transparent;font:inherit;color:inherit}
 .search input::placeholder{color:var(--sub)}
-/* 浏览器自带的清除按钮（偏蓝，不是规范的图标）不显示；清空用 Esc 或删字 */
+/* 浏览器自带的清除按钮偏蓝、不是规范的图标，不显示；换成自己画的 .clear（js/search.js 的 clearable） */
 .search input::-webkit-search-cancel-button{display:none}
+/* 清除按钮：可点区域 44×44，图标靠右和框的内边距对齐。框里有字时才显示（输入框都有占位文字，空着时 :placeholder-shown 成立） */
+.search .clear{width:44px;height:44px;display:grid;place-items:center;flex:none;margin-right:-12px;border-radius:12px;color:var(--sub)}
+.search .clear:hover{color:var(--ink)}
+.search input:placeholder-shown + .clear{display:none}
 .results{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:20;max-height:min(480px,70vh);overflow-y:auto;overscroll-behavior:contain;
   display:flex;flex-direction:column;gap:16px;padding:16px 24px;background:var(--white);border:1.5px solid var(--ink);border-radius:12px}
 .results section{display:flex;flex-direction:column}
@@ -92,7 +98,7 @@ img{display:block;max-width:100%}
 .res{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-height:44px;font-weight:500}
 .res .lab{font-weight:400}
 .res:hover .t,.res:focus-visible .t,.res.on .t{background:var(--hl)}
-.res.on{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+.res.on,.more.on{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
 .results .more{align-self:flex-start;min-height:44px;font-size:14px;color:var(--sub)}
 .results .more:hover{color:var(--ink)}
 @media (max-width:599px){

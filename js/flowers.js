@@ -96,9 +96,10 @@ function renderColor(sp, c) {
   } else {
     parts.push(`<div class="blk"><h3>配方</h3>${own.length
       ? `<ul class="steps">${own.map((r) => `<li>${equation(sp, r)}</li>`).join('')}</ul>` : '<p class="none">暂无资料</p>'}</div>`);
+    // 路线里有待确认的步骤（亲本待确认，或配方本身待确认）：标题也标“待确认”
     parts.push(route.status === 'none'
       ? '<div class="blk route"><h3>育种路线</h3><p class="none">暂无资料</p></div>'
-      : `<div class="blk route"><h3>育种路线 <span class="lab">${route.steps.length} 步</span>${route.status === 'uncertain' ? ` ${WARN}` : ''}</h3>${steps(sp, route)}</div>`);
+      : `<div class="blk route"><h3>育种路线 <span class="lab">${route.steps.length} 步</span>${route.status === 'uncertain' || route.steps.some((s) => s.recipe.uncertain) ? ` ${WARN}` : ''}</h3>${steps(sp, route)}</div>`);
     // 多条配方：上面是步数最少的那条，其余的折叠起来
     for (const { route: alt } of alternatives(sp, c.id).slice(1)) {
       parts.push(`<details class="blk alt"><summary><span class="lnk">另一种配法</span> <span class="lab">${alt.steps.length} 步</span></summary>${steps(sp, alt)}</details>`);

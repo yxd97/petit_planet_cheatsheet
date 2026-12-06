@@ -2,11 +2,12 @@
 // 每道菜默认是紧凑的一行（图标、菜名、厨具、体力），点开展开完整配方；搜到唯一一道或菜名完全相同时直接展开。
 // 网址 ?q= 跟着页面状态走：输入时是搜索词，点开一道菜时是它的菜名，复制网址就能分享这道菜。
 
-import { loadData, icon, esc, getParam, pageHref, itemHash, norm, matchScore, aliasMap, onInput, uncertainText } from './site.js';
+import { loadData, icon, esc, getParam, pageHref, itemHash, norm, matchScore, aliasMap, onInput, uncertainText, clearable } from './site.js';
 
 const SECTION_ORDER = ['简单', '招牌', '宴客'];
 
 const input = document.getElementById('rcp-q');
+clearable(input);
 const out = document.getElementById('rcp-out');
 
 /** 分节：有难度按难度；没有难度的按菜谱类型（如“隐藏/秘制”）；都没有的归“其他”。 */

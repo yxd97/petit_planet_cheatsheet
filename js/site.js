@@ -9,7 +9,7 @@ import './search-sources.js'; // 登记全站搜索的内容（数据要搜时�
 export { loadData } from './data.js';
 export { icon } from './icons.js';
 export { esc, pageHref, getParam, itemHash, norm, matchScore, aliasMap, onInput, uncertainText, headBottom, scrollToEl, reveal } from './util.js';
-export { registerSearchSource, createSearch } from './search.js';
+export { registerSearchSource, createSearch, clearable } from './search.js';
 export { openItem, closeItem, itemLink } from './itemcard.js';
 
 const NAV = [

@@ -177,6 +177,7 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 | `norm(文字)` | 匹配用的写法：转小写、去掉空白 |
 | `matchScore(名称和别名数组, q)` | `q` 要先 `norm`。返回匹配档次：0 完全相同、1 开头相同、2 包含、-1 不匹配。全站搜索、菜谱页、星海特产搜索共用 |
 | `aliasMap(names, ...类型)` | 从 `names.json` 取某几类（如 `'菜谱'`）的别名，返回 `Map`：正名 → 别名数组 |
+| `clearable(输入框)` | 在输入框后面加一个清除按钮（Lucide 的 x，读屏名字“清空”）：框里有字时才显示，点了清空、焦点回到输入框、派发一次 `input` 事件。全站搜索、菜谱页、星海特产搜索都用它；输入框要有占位文字（靠 `:placeholder-shown` 判断空不空） |
 | `onInput(输入框, fn)` | 输入框文字变了就调 `fn`。输入法组字期间（`compositionstart` 到 `compositionend`）不调，组字结束后调一次，免得按还没上屏的拼音过滤 |
 | `uncertainText(uncertain_note)` | “待确认”原因的显示文字：开头和“；”后面的字段名换成中文（如 `stamina：` → `体力：`），映射写在 `js/util.js` 的 `FIELD_NAMES` |
 | `headBottom()` | 吸顶顶栏底边的位置（像素，相对视口）。平板竖屏时顶栏有两行 |
@@ -238,8 +239,9 @@ registerSearchSource({
 - 匹配：忽略大小写和空白，名称或别名里包含输入就算命中。组内排序：完全相同 > 开头相同 > 包含，同档按名称长短。有完全相同或开头相同的组排在前面，同档按登记顺序（菜谱、花卉、物品、星海、攻略）。
 - 每组先列 5 条，多的点“还有 N 条”展开。
 - 输入法组字期间不过滤（用 `onInput`），上屏后才搜。
-- 键盘：上下键选结果（首尾相接），回车打开选中的那条（没选时打开第一条），Esc 收起。
-- 读屏：输入框是 `role="combobox"`，`aria-expanded` 随结果框展开收起变化，`aria-activedescendant` 指向选中的那条；结果框是 `listbox`，每组是 `group`，每条结果和“还有 N 条”按钮是 `option`。
+- 键盘：上下键在结果和“还有 N 条”之间选（首尾相接），回车打开选中的那条或展开那一组（没选时打开第一条结果），Esc 收起。
+- 框里有字时右边有清除按钮（`clearable`）。
+- 读屏：输入框是 `role="combobox"`，`aria-expanded` 随结果框展开收起变化，`aria-activedescendant` 指向选中的那条，收起后去掉；结果框是 `listbox`，每组是 `group`，每条结果和“还有 N 条”按钮是 `option`。
 
 ### 页面间跳转的网址参数
 
@@ -262,7 +264,7 @@ registerSearchSource({
 
 ### 样式部件（`css/site.css`）
 
-规范见工程的 `ui-design` 技能。各部件的样子见 `tools/parts.html`（本地预览时打开 `…/petit_planet_cheatsheet/tools/parts.html`）。
+规范的要点写在 `css/site.css` 开头的注释里。各部件的样子见 `tools/parts.html`（本地预览时打开 `…/petit_planet_cheatsheet/tools/parts.html`）。
 
 | 类名 | 用途 |
 |---|---|

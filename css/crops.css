@@ -6,7 +6,7 @@
 .toc .lab{margin-left:4px}
 
 /* 目录 */
-.toc summary{display:flex;align-items:center;gap:4px;min-height:44px;font-weight:600;cursor:pointer}
+.toc summary{display:flex;align-items:center;gap:4px;min-height:44px;font-weight:500;cursor:pointer}
 .toc ol{display:flex;flex-wrap:wrap;gap:0 24px;padding-bottom:8px}
 .toc li a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
 .toc li a:hover{background:var(--hl)}

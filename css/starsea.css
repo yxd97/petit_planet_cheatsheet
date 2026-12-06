@@ -75,7 +75,7 @@
 /* 星屿详情 */
 .ss-detail{display:flex;flex-direction:column;gap:24px}
 .ss-detail .ttl h2{overflow-wrap:anywhere}
-.ss-detail .ss-no{width:32px;height:32px;border-radius:16px;font-size:16px}
+.ss-detail .ss-no{width:32px;height:32px;border-radius:16px;font-size:16px;font-weight:500}
 .ss-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:start}
 .ss-dl dt{font-size:14px;color:var(--sub);white-space:nowrap;line-height:44px}
 .ss-dl dd > span,.ss-dl dd > p{display:block;min-height:44px;padding:8px 0;line-height:28px}
