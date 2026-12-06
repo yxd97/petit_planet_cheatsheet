@@ -6,11 +6,30 @@
 <title>星海 · 星布谷地攻略</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/starsea.css">
 <script type="module" src="js/site.js"></script>
+<script type="module" src="js/starsea.js"></script>
 </head>
 <body>
-<main class="page" id="main">
-  <h1><span class="hl">星海</span></h1>
+<main class="page ss" id="main">
+  <section class="ss-top">
+    <h1><span class="hl">星海</span></h1>
+    <form class="ss-find" role="search">
+      <label class="search"><span class="ic"><svg aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" name="item" autocomplete="off" enterkeyhint="search" placeholder="特产名，如 竹笋" aria-label="特产搜索"></label>
+    </form>
+    <div class="ss-hits" aria-live="polite" hidden></div>
+  </section>
+
+  <section class="ss-region" aria-label="星海区">
+    <nav class="ss-tabs" aria-label="星海区"></nav>
+    <div class="ss-body">
+      <div class="ss-map"></div>
+      <article class="ss-detail" aria-labelledby="ss-detail-title" hidden></article>
+      <ol class="ss-list" aria-label="星屿清单"></ol>
+    </div>
+  </section>
+
+  <section class="sec ss-over" aria-labelledby="ss-over-title"></section>
 </main>
 </body>
 </html>

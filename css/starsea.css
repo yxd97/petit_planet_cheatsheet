@@ -1,0 +1,107 @@
+/* 星海地图页。颜色只用 site.css 的变量，间距取 4 的整数倍。 */
+.ss{gap:48px}
+
+/* 标题 + 特产搜索：宽屏时并成一行，地图早点露出来 */
+.ss-top{display:flex;flex-direction:column;gap:16px}
+.ss-find{max-width:480px}
+@media (min-width:600px){
+  .ss-top{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:48px}
+  .ss-find{flex:1 1 320px}
+  .ss-hits{flex-basis:100%}
+}
+.ss-hits{display:flex;flex-direction:column;gap:16px}
+.ss-hit-list{display:flex;flex-direction:column;gap:24px}
+.ss-hit{display:flex;flex-direction:column;gap:4px}
+.ss-hit-reg{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}
+.ss-hit-reg > .lab{min-width:144px}
+.ss-hits .go[aria-current] .lnk{background:linear-gradient(transparent 58%,var(--mark) 58%);font-weight:700}
+.ss-miss{font-weight:500}
+.ss-hits p{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;min-height:44px}
+.ss .go .n,.ss-detail .n{margin-right:4px}
+
+/* 区切换 */
+.ss-region{display:flex;flex-direction:column;gap:24px}
+.ss-tabs{display:flex;flex-wrap:wrap;gap:0 24px}
+.ss-tabs a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;white-space:nowrap}
+.ss-tabs a[aria-current] span{background:linear-gradient(transparent 58%,var(--mark) 58%);padding:0 4px;margin:0 -4px;font-weight:700}
+
+/* 地图 + 详情 + 清单。竖屏：地图、详情、清单从上到下；横屏：左图右详情 */
+.ss-body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "detail" "list";gap:32px;align-items:start}
+.ss-map{grid-area:map;min-width:0}
+.ss-detail{grid-area:detail;min-width:0}
+.ss-list{grid-area:list;min-width:0}
+.ss-body.nomap{grid-template-areas:"map" "list" "detail"}
+@media (orientation:landscape) and (min-width:720px){
+  .ss-body{grid-template-columns:minmax(0,3fr) minmax(280px,2fr);grid-template-areas:"map detail" "map list";grid-template-rows:auto 1fr;column-gap:48px}
+  .ss-body.nomap{grid-template-areas:"map detail" "list detail"}
+}
+/* 手机竖屏：地图左右各多用 16px，更大、更好点 */
+@media (max-width:599px){
+  .ss-map{margin:0 calc(8px - var(--gutter))}
+  .ss-legend{padding:0 calc(var(--gutter) - 8px)}
+}
+
+/* 地图：点阵纸上手画的星图 */
+.ss-svg{display:block;font-family:var(--font)}
+.ss-svg .coast{fill:none;stroke:var(--dot);stroke-width:2;stroke-linejoin:round}
+.ss-svg .planet ellipse{fill:none;stroke:var(--sub);stroke-width:1.5}
+.ss-svg .planet circle{fill:var(--fill);stroke:var(--sub);stroke-width:1.5}
+.isl{cursor:pointer;outline:none}
+.ss-svg .hits rect,.isl .lhit{fill:transparent;cursor:pointer}
+.isl .ring{fill:none;stroke:transparent;stroke-width:2}
+.isl:focus-visible .ring{stroke:var(--ink)}
+.mk{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+.s2 .mk,.mk.s2{stroke-dasharray:4 3}
+.rec .mk,.mk.rec{fill:var(--mark)}
+.isl .no{font-size:14px;font-weight:600;fill:var(--ink);text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+.isl .lbl{font-size:14px;font-weight:500;fill:var(--ink);dominant-baseline:central;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.isl .hlr{fill:transparent}
+.isl:hover .lbl{fill:var(--sub)}
+.isl[aria-current] .mk{fill:var(--ink);stroke:var(--ink)}
+.isl[aria-current] .no{fill:var(--paper)}
+.isl[aria-current] .lbl{font-weight:700;fill:var(--ink);stroke:transparent}
+.isl[aria-current] .hlr{fill:var(--mark)}
+.ss-legend{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:16px;font-size:14px;color:var(--sub)}
+.ss-legend li{display:flex;align-items:center;gap:4px}
+.ss-legend svg{width:24px;height:24px;flex:none}
+.ss-nomap{line-height:44px}
+
+/* 星屿清单（窄屏只显示编号时、没有地图的区） */
+.ss-list{display:flex;flex-wrap:wrap;column-gap:24px}
+.ss-list li{min-width:128px}
+.ss-list a[aria-current] .lnk{background:linear-gradient(transparent 58%,var(--mark) 58%);font-weight:700}
+.ss-list a[aria-current] .n{background:var(--ink);color:var(--paper)}
+
+/* 星屿详情 */
+.ss-detail{display:flex;flex-direction:column;gap:24px}
+.ss-detail .ttl h2{overflow-wrap:anywhere}
+.ss-detail .ss-no{width:32px;height:32px;border-radius:16px;font-size:16px}
+.ss-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:start}
+.ss-dl dt{font-size:14px;color:var(--sub);white-space:nowrap;line-height:44px}
+.ss-dl dd > span,.ss-dl dd > p{display:block;min-height:44px;padding:10px 0;line-height:24px}
+.ss-dl .rows li{column-gap:4px}
+.ss-dl .rows.wrap{column-gap:24px}
+
+/* 区域概览 */
+.ss-over h2 .lab{font-weight:400;margin-left:8px}
+.ss-ov{display:grid;grid-template-columns:minmax(0,1fr);gap:32px 48px}
+@media (min-width:720px){
+  .ss-ov{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .ss-fold{grid-column:1/-1}
+}
+.ss-ov-row{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ss-ov-row h3{font-size:16px;font-weight:700}
+.ss-ov-head,.ss-fold summary{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
+.ss-ov-row > p:not(.lab){line-height:44px}
+.ss-ov-row li.hit .lnk{background:linear-gradient(transparent 58%,var(--mark) 58%);font-weight:700}
+.ss-fold summary{list-style:none;cursor:pointer;min-height:44px;align-items:center}
+.ss-fold summary::-webkit-details-marker{display:none}
+.ss-chev{display:inline-grid;transform:rotate(90deg);color:var(--sub)}
+.ss-fold[open] .ss-chev{transform:rotate(-90deg)}
+.ss-over > .lab{margin-top:-8px}
+
+/* 矮屏（手机横屏）：收紧上方留白，地图早点露出来 */
+@media (max-height:500px){
+  .ss{padding-top:24px;gap:32px}
+  .ss-region{gap:16px}
+}
