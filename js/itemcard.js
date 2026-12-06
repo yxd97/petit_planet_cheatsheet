@@ -62,8 +62,9 @@ export function recipesUsing(item, recipes) {
 }
 
 const FLOWER_CATEGORIES = new Set(['花', '花卉品种']);
-// 大类的 notes 里只有这种句子是给玩家看的（成员没列全）；其余是数据维护说明，不显示
-const PARTIAL_NOTE = /^wiki 自述共 \d+ 种/;
+// 大类的 notes 里只有这种句子是给玩家看的（成员没列全）；其余是数据维护说明，不显示。
+// 开头的“wiki 自述”讲的是出处，去掉，显示成“共 17 种，这里列出 14 种”
+const PARTIAL_NOTE = /^wiki 自述(共 \d+ 种)/;
 
 // 途径说明“玩家攻略记载，wiki 未列”讲的是出处，不显示；括号里的限定词照别的途径写成“限定：三色”
 const obtainNote = (n) => n?.replace(/^玩家攻略记载(?:（(.+)）)?，wiki 未列$/, (m, q) => (q ? `限定：${q}` : ''));
@@ -106,7 +107,7 @@ function render(item, idx) {
   }
   if (item.kind !== '大类') rows.push(['从哪获得', list(item.obtain.map((o) => obtainRow(o, idx)))]);
   if (item.kind === '大类' || members.length) {
-    const partial = item.kind === '大类' ? (item.notes ?? []).filter((n) => PARTIAL_NOTE.test(n)) : [];
+    const partial = item.kind === '大类' ? (item.notes ?? []).filter((n) => PARTIAL_NOTE.test(n)).map((n) => n.replace(PARTIAL_NOTE, '$1')) : [];
     rows.push(['包括', list(members.map((m) =>
       `<li><a class="go" href="${esc(itemHash(m.id))}" data-item="${esc(m.id)}"><span class="lnk">${esc(m.name)}</span></a></li>`), 'rows wrap')
       + partial.map((n) => `<p class="lab">${esc(n)}</p>`).join('')]);

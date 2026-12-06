@@ -157,6 +157,18 @@ test('点槽位的食材，弹出物品小卡', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// 体力值是按食材和厨具对上的菜（攻略图上卡片的菜名是别的菜）：备注不显示，所以要标“待确认”并写明原因
+test('体力值是推定的菜：标“待确认”，原因写在标题下面', async ({ page }) => {
+  const r = recipes.find((x) => x.id === '梦幻蒜蓉海鲜咖');
+  expect(r.uncertain).toBe(true);
+  await page.goto(q(r.name));
+  const card = page.locator(`details.rcp[data-id="${r.id}"]`);
+  await expect(card).toHaveAttribute('open', '');
+  await expect(card.locator('summary .tag.warn')).toHaveText('待确认');
+  await expect(card.locator('summary .ttl .lab').last()).toHaveText(uncertainText(r.uncertain_note));
+  await expect(card.locator('summary .ttl .lab').last()).toHaveText(/^体力：/);
+});
+
 test('体力为空的菜显示“暂无资料”', async ({ page }) => {
   await page.goto(q(NO_STAMINA.name));
   await expect(opened(page).locator('.power')).toHaveText('体力 暂无资料');

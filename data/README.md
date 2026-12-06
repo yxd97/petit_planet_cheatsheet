@@ -338,11 +338,12 @@
 
 ## sources.json 来源
 
-一个对象，有 4 个键：
+一个对象，有 5 个键：
 
 | 键 | 说明 |
 |---|---|
-| `wiki` | `site` 首页网址、`license` 本站数据和攻略文字的许可（`CC BY-NC-SA 4.0`）、`license_url`、`license_note`（许可的补充说明）、`pages` 用到的页面：`{ "title", "url", "fetched_at": "YYYY-MM-DD", "wiki_says_datamined", "note" }` |
+| `license` | 本站数据和攻略文字的许可（不是 wiki 的许可）：`{ "name"（协议名，如 `CC BY-NC-SA 4.0`）, "url"（协议链接）, "note"（补充说明） }` |
+| `wiki` | `site` 首页网址、`pages` 用到的页面：`{ "title", "url", "fetched_at": "YYYY-MM-DD", "wiki_says_datamined", "note" }` |
 | `refs` | 每张图：`{ "file", "author"（未署名写 null）, "platform", "note" }` |
 | `web` | 其他网络来源：`{ "url", "title", "fetched_at", "note" }` |
 | `assets` | `site/assets` 下每个文件一条：`{ "path"（相对 assets）, "from": "wiki"/"refs"/"web", "url"（wiki/web 必填）, "refs_file"（refs 必填）, "wiki_says_datamined", "note" }` |

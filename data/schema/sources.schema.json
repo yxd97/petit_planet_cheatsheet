@@ -4,13 +4,21 @@
   "title": "来源 sources.json",
   "type": "object",
   "properties": {
+    "license": {
+      "description": "本站数据和攻略文字的许可（不是 wiki 的许可）。",
+      "type": "object",
+      "properties": {
+        "name": { "description": "协议名，如“CC BY-NC-SA 4.0”。", "type": "string", "minLength": 1 },
+        "url": { "description": "协议链接。", "type": "string", "minLength": 1 },
+        "note": { "description": "补充说明。", "type": "string" }
+      },
+      "required": ["name", "url"],
+      "additionalProperties": false
+    },
     "wiki": {
       "type": "object",
       "properties": {
         "site": { "description": "wiki 首页网址。", "type": "string" },
-        "license": { "description": "本站数据和攻略文字的许可协议名，如“CC BY-NC-SA 4.0”。", "type": "string" },
-        "license_url": { "type": "string" },
-        "license_note": { "description": "许可的补充说明。", "type": "string" },
         "pages": {
           "type": "array",
           "items": {
@@ -27,7 +35,7 @@
           }
         }
       },
-      "required": ["site", "license", "pages"],
+      "required": ["site", "pages"],
       "additionalProperties": false
     },
     "refs": {
@@ -80,6 +88,6 @@
       }
     }
   },
-  "required": ["wiki", "refs", "web", "assets"],
+  "required": ["license", "wiki", "refs", "web", "assets"],
   "additionalProperties": false
 }

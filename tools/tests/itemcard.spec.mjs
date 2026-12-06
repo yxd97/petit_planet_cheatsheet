@@ -206,12 +206,14 @@ test('大类列出成员，点成员换成成员的小卡', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
-test('大类成员没列全时，在“包括”下面写出 wiki 自述的总数；维护说明不显示', async ({ page }) => {
+test('大类成员没列全时，在“包括”下面写出总数（不写“wiki 自述”）；维护说明不显示', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(`${HOST}${hash('海鲜')}`);
   const note = byId.get('海鲜').notes.find((n) => n.startsWith('wiki 自述共'));
   expect(note).toBeTruthy();
-  await expect(field(page, '包括').locator('p.lab')).toHaveText(note);
+  await expect(field(page, '包括').locator('p.lab')).toHaveText(note.replace(/^wiki 自述/, ''));
+  await expect(field(page, '包括').locator('p.lab')).toHaveText(/^共 \d+ 种，这里列出 \d+ 种/);
+  await expect(card(page)).not.toContainText('wiki');
   await expect(card(page)).not.toContainText('成员依据');
   // 列全了的大类不写
   await page.goto(`${HOST}${hash('蔬菜')}`);

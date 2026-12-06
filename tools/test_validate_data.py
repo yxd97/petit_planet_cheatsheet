@@ -57,6 +57,15 @@ class ValidateDataTest(unittest.TestCase):
         self.edit("items", lambda d: d[1].pop("source"))
         self.assert_fails("items.json [1]（id=瘦小番茄）", "source")
 
+    def test_license_at_top(self):
+        # 本站许可放在顶层 license；挂在 wiki 下面算多写的字段，缺了顶层 license 也报错
+        self.edit("sources", lambda d: d["wiki"].update(license="CC BY-NC-SA 4.0"))
+        self.assert_fails("sources.json", "license")
+
+    def test_license_required(self):
+        self.edit("sources", lambda d: d.pop("license"))
+        self.assert_fails("sources.json", "license")
+
     def test_unknown_field(self):
         self.edit("recipes", lambda d: d[0].update(体力=40))
         self.assert_fails("id=番茄龙虾汤", "体力")

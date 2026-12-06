@@ -1,5 +1,5 @@
 // 数据加载：按名字读 data/<名字>.json，同一个文件只请求一次。
-// 名字就是文件名去掉 .json：recipes、items、flowers、flower-guides、crops、starsea、names、sources。
+// 名字就是文件名去掉 .json：recipes、items、flowers、flower-guides、crops、starsea、names、sources（sources 现在没有页面加载，留给维护的人看）。
 // 读失败（断网、HTTP 出错）时在页面主体最上面写一句提示，各页不用自己处理；Promise 仍然失败，页面脚本就此停下。
 
 const cache = new Map();

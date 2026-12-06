@@ -17,6 +17,11 @@
 ## 数据
 
 - 数据文件在 `data/`：`recipes.json` `items.json` `flowers.json` `flower-guides.json` `crops.json` `starsea.json` `names.json` `sources.json`，字段说明和 schema 见 `data/README.md`。每条记录的出处记在它的 `source` 字段里，每张攻略图的作者记在 `sources.json` 的 `refs` 里，只给维护的人看，页面不显示。
+- 数据里讲出处的文字，页面上也不显示：
+  - 菜谱备注：“体力值 / 难度取自玩家攻略图……”整条不显示；括号里讲出处的（如“（玩家攻略图卡片右上角标；……）”）去掉。规则在 `js/recipes.js` 的 `notesShown`。
+  - 物品小卡的途径说明：“玩家攻略记载，wiki 未列”不显示；带括号的（如“玩家攻略记载（三色），wiki 未列”）写成“限定：三色”。
+  - 星海页：星屿产出的 `only_refs`、星屿和星海区的 `notes`、区域概览各栏的 `note` 都不显示。
+  - 出处不显示后还拿不准的值，数据里标 `uncertain`，页面显示“待确认”。
 - 数据由仓库外的整理脚本从 wiki 抓取、再和玩家攻略图比对整理而成，本仓库只保存结果。每个字段的写法见 `data/README.md`。
 - 校验脚本 `tools/validate_data.py` 依赖 `jsonschema`（Python 3，本仓库在 3.12 上跑过）。建一个虚拟环境装上再跑（在本目录下执行）：
 
@@ -123,7 +128,7 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 
 | 接口 | 说明 |
 |---|---|
-| `loadData(名字)` | 读 `data/<名字>.json`，返回 Promise。同一个文件整页只请求一次。名字：`recipes` `items` `flowers` `flower-guides` `crops` `starsea` `names` `sources`。每页只加载自己要用的文件 |
+| `loadData(名字)` | 读 `data/<名字>.json`，返回 Promise。同一个文件整页只请求一次。名字：`recipes` `items` `flowers` `flower-guides` `crops` `starsea` `names` `sources`（`sources` 现在没有页面加载）。每页只加载自己要用的文件 |
 | `itemLink(id, 文字?)` | 物品链接的 HTML：`<a class="lnk" href="#item=…" data-item="…">`。点了弹物品小卡。文字不给时显示 id |
 | `openItem(id)` / `closeItem()` | 用代码打开、关闭物品小卡 |
 | `icon(名字)` | 图标 HTML（Lucide 内联 SVG）。现有：`search` `arrow` `pin` `x` `pot` `box` `check` `flower` `sprout` `map` `info`。要新图标，在 `js/icons.js` 的 `PATHS` 里加一行 |
@@ -150,8 +155,8 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 - 小卡第一次打开时才加载 `items`、`recipes`、`starsea` 三个数据文件。
 - 内容：
   - 标题行：图标（`has_icon` 为 `true` 时读 `assets/items/<id>.webp`，否则显示占位格，不发请求）、名称、类别和品质。标了 `uncertain` 的显示“待确认”，下面用次要文字写原因（`uncertainText` 处理过的 `uncertain_note`）。
-  - 从哪获得（`kind` 为 `大类` 时不显示）：每条途径一行。星屿产出跳到 `starsea.html?region=<区>&island=<编号>`；只写了区的跳到 `starsea.html?region=<区>`；其他途径只显示文字和说明。
-  - 包括：别的物品在 `groups` 里列了它，就列出这些物品，点了换成它们的小卡。`大类` 总是显示这一栏。`大类` 的 `notes` 里有“wiki 自述共 N 种……”（成员没列全）时，这句话用次要文字写在本栏下面；`notes` 的其他内容是数据维护说明，不显示。
+  - 从哪获得（`kind` 为 `大类` 时不显示）：每条途径一行。星屿产出跳到 `starsea.html?region=<区>&island=<编号>`；只写了区的跳到 `starsea.html?region=<区>`；其他途径只显示文字和说明。说明“玩家攻略记载，wiki 未列”不显示，括号里的限定词写成“限定：…”。
+  - 包括：别的物品在 `groups` 里列了它，就列出这些物品，点了换成它们的小卡。`大类` 总是显示这一栏。`大类` 的 `notes` 里有“wiki 自述共 N 种……”（成员没列全）时，这句话去掉开头的“wiki 自述”，写成“共 N 种，这里列出 M 种”，用次要文字放在本栏下面；`notes` 的其他内容是数据维护说明，不显示。
   - 花卉（`category` 为 `花` 或 `花卉品种` 时，放在第一栏）：链接文字固定写“配方与育种”，跳到 `flowers.html?flower=<物品 id>`。小卡不加载 `flowers.json`。
   - 能做的菜：点菜名跳到 `recipes.html?q=<菜名>`。判断规则是 `js/itemcard.js` 的 `fitsSlot`（纯函数）：
     - 槽位的 `options` 里有它：算，不看品质。

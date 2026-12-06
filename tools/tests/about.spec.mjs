@@ -40,8 +40,9 @@ test('数据来源：wiki 链接；玩家社区攻略和署名作者', async ({ 
 });
 
 test('许可：CC BY-NC-SA 4.0 和协议链接，和 sources.json 一致；转载要求', async ({ page }) => {
-  expect(sources.wiki.license).toBe(LICENSE);
-  expect(sources.wiki.license_url).toBe(LICENSE_URL);
+  expect(sources.license.name).toBe(LICENSE);
+  expect(sources.license.url).toBe(LICENSE_URL);
+  expect(sources.wiki).not.toHaveProperty("license");
   const lic = page.locator('#ab-license');
   await expect(lic.locator('a')).toHaveText(LICENSE);
   await expect(lic.locator('a')).toHaveAttribute('href', LICENSE_URL);
