@@ -9,7 +9,6 @@ const regions = read('starsea');
 const items = read('items');
 const names = read('names');
 const itemById = new Map(items.map((it) => [it.id, it]));
-const FRAME_ASPECT = 1.92; // 原图地图框的宽高比，页面按它换算（见 js/starsea.js）
 
 const mapRegions = regions.filter((r) => r.has_map);
 const noMapRegion = regions.find((r) => !r.has_map);
@@ -39,7 +38,7 @@ for (const r of mapRegions) {
     const svg = page.locator('.ss-svg');
     const t = await svg.evaluate((s) => ({ ...s.dataset, box: (({ x, y }) => ({ x, y }))(s.getBoundingClientRect()) }));
     const [ox, oy, sx, sy] = [t.ox, t.oy, t.sx, t.sy].map(Number);
-    expect(sx / sy, '横纵按原图地图框的比例缩放，不拉伸').toBeCloseTo(FRAME_ASPECT, 3);
+    expect(sx / sy, '横纵按原图地图框的比例缩放，不拉伸').toBeCloseTo(r.map.aspect, 3);
     for (const is of r.islands) {
       const b = await page.locator(`.ss-map a.isl[data-no="${is.no}"] .mk`).boundingBox();
       const cx = b.x + b.width / 2 - t.box.x;
@@ -48,6 +47,10 @@ for (const r of mapRegions) {
       expect(Math.abs((cy - oy) / sy - is.map_pos.y), `${is.name} y`).toBeLessThan(0.005);
       await expect(page.locator(`.ss-map a.isl[data-no="${is.no}"] .no`)).toHaveText(String(is.no));
     }
+    // 中心星球画在 map.center
+    const pb = await page.locator('.ss-map .planet circle').boundingBox();
+    expect(Math.abs((pb.x + pb.width / 2 - t.box.x - ox) / sx - r.map.center.x), '星球 x').toBeLessThan(0.005);
+    expect(Math.abs((pb.y + pb.height / 2 - t.box.y - oy) / sy - r.map.center.y), '星球 y').toBeLessThan(0.005);
     // 阶段、推荐先去的样式
     for (const is of r.islands) {
       const cls = await page.locator(`.ss-map a.isl[data-no="${is.no}"]`).getAttribute('class');

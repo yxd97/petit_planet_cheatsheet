@@ -5,8 +5,6 @@
 import { loadData, icon, esc, getParam, pageHref, itemHash } from './site.js';
 
 const SECTION_ORDER = ['简单', '招牌', '宴客'];
-// notes 里引用玩家攻略截图编号和行号的（如“215124_320 第 6 行右”）是写给数据维护者的，不显示
-const MAINTAINER_NOTE = /\d+_\d+ 第 \d+ 行/;
 
 const norm = (s) => String(s).toLowerCase().replace(/\s+/g, '');
 const input = document.getElementById('rcp-q');
@@ -33,11 +31,11 @@ function summaryHtml(r) {
 function slotHtml(s, names) {
   const quality = s.quality ? `<span class="lab">· 需${esc(s.quality)}色</span>` : '';
   return `<li><a class="go" href="${esc(itemHash(s.group))}" data-item="${esc(s.group)}">${icon('box')}<span class="lnk">${
-    esc(names.get(s.group) ?? s.need)}</span></a>${quality}<span class="lab">×${esc(s.count)}</span></li>`;
+    esc(names.get(s.group) ?? s.need)}</span></a>${quality}${s.count > 1 ? `<span class="lab">×${esc(s.count)}</span>` : ''}</li>`;
 }
 
 function detailHtml(r, names) {
-  const notes = r.notes.filter((n) => !MAINTAINER_NOTE.test(n));
+  const { notes } = r;
   const paras = notes.length ? notes.map((n) => `<p>${esc(n)}</p>`).join('') : text(null);
   const rows = r.slots.length
     ? [['食材', `<ul class="slots">${r.slots.map((s) => slotHtml(s, names)).join('')}</ul>`]]

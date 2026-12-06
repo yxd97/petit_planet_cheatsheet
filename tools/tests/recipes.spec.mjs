@@ -21,9 +21,8 @@ const UNCERTAIN = recipes.find((r) => r.uncertain && unique(r));
 const NO_SLOTS = recipes.find((r) => !r.slots.length && unique(r));
 const WITH_QUALITY = recipes.find((r) => r.slots.some((s) => s.quality) && unique(r));
 const ALIAS = recipes.flatMap((r) => allKeys(r).slice(1).map((alias) => ({ r, alias })))[0];
-// 写给数据维护者的备注（引用截图编号和行号），页面不显示
-const MAINTAINER = /\d+_\d+ 第 \d+ 行/;
-const HIDDEN_NOTE = recipes.find((r) => r.slots.length && r.notes.some((n) => MAINTAINER.test(n)) && unique(r));
+// 有固定槽位、又带备注的菜：备注全部显示
+const WITH_NOTE = recipes.find((r) => r.slots.length && r.notes.length && unique(r));
 
 const DIR = process.env.SHOTS_DIR;
 const q = (name) => `recipes.html?q=${encodeURIComponent(name)}`;
@@ -33,7 +32,7 @@ const opened = (page) => page.locator('details.rcp[open]');
 const field = (page, name) => opened(page).locator('dt', { hasText: name }).locator('xpath=following-sibling::dd[1]');
 
 test('选出的测试用菜都在数据里', () => {
-  for (const r of [WITH_STAMINA, NO_STAMINA, UNCERTAIN, NO_SLOTS, WITH_QUALITY, HIDDEN_NOTE]) expect(r).toBeTruthy();
+  for (const r of [WITH_STAMINA, NO_STAMINA, UNCERTAIN, NO_SLOTS, WITH_QUALITY, WITH_NOTE]) expect(r).toBeTruthy();
   expect(ALIAS).toBeTruthy();
 });
 
@@ -116,7 +115,9 @@ test('?q=菜名 打开后直接看到展开的配方', async ({ page }) => {
     await expect(slots.nth(i).locator('.lnk')).toHaveText(itemName.get(s.group));
     if (s.quality) await expect(slots.nth(i)).toContainText(`需${s.quality}色`);
     else await expect(slots.nth(i)).not.toContainText('需');
-    await expect(slots.nth(i)).toContainText(`×${s.count}`);
+    // 数量为 1 不标，大于 1 才标“×N”
+    if (s.count > 1) await expect(slots.nth(i)).toContainText(`×${s.count}`);
+    else await expect(slots.nth(i)).not.toContainText('×');
   }
   await expectNoHScroll(page);
   expect(errors).toEqual([]);
@@ -168,13 +169,10 @@ test('没有固定槽位的菜：显示做法说明，不显示食材清单', as
   for (const n of NO_SLOTS.notes) await expect(field(page, '做法')).toContainText(n);
 });
 
-test('写给数据维护者的备注不显示，其他备注显示', async ({ page }) => {
-  await page.goto(q(HIDDEN_NOTE.name));
+test('有食材槽位的菜：备注全部显示', async ({ page }) => {
+  await page.goto(q(WITH_NOTE.name));
   await expect(opened(page)).toHaveCount(1);
-  for (const n of HIDDEN_NOTE.notes) {
-    if (MAINTAINER.test(n)) await expect(opened(page)).not.toContainText(n);
-    else await expect(field(page, '备注')).toContainText(n);
-  }
+  for (const n of WITH_NOTE.notes) await expect(field(page, '备注')).toContainText(n);
 });
 
 // ---------- 截图（只在设了 SHOTS_DIR 时运行） ----------

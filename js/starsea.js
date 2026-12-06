@@ -26,15 +26,6 @@ const ISLAND_NOTES = [/^玩家攻略图“特产”栏原文：/];
 const REGION_NOTES = [/^wiki 自述数据来源：/];
 const shown = (notes, keep) => (notes ?? []).filter((n) => keep.some((re) => re.test(n)));
 
-// 中心星球的位置只写在区的 notes 里（图上没有文字，是推测的）：“图标中心约 (0.513, 0.409)”
-function planetPos(region) {
-  for (const n of region.notes ?? []) {
-    const m = /图标中心约 \(([\d.]+), ([\d.]+)\)/.exec(n);
-    if (m) return { x: Number(m[1]), y: Number(m[2]) };
-  }
-  return null;
-}
-
 /** 星屿的称呼。没有地图的区，编号是数据里按 wiki 表格顺序暂编的，不是游戏内编号，所以不显示。 */
 const islandText = (r, is) => (r.has_map ? `${is.no} ${is.name}` : is.name);
 
@@ -255,15 +246,15 @@ const LEGEND = `<ul class="ss-legend">
 
 let mapWidth = 0;
 
-// map_pos 是相对原图地图框的坐标，框的宽高比约 1.92（玩家攻略图上量的：H83 1240×646 像素，T31 1237×644 像素）。
+// map_pos 和 map.center 是相对原图地图框的坐标；map.aspect 是这个框的宽高比（见 data/README.md）。
 // 乘上这个比例换回真实比例，再按星屿和中心星球的范围等比缩放到画布里，不拉伸。
-const FRAME_ASPECT = 1.92;
 const LABEL_PAD = 80;
 
-/** 算地图尺寸和每个星屿的位置：px = ox + x·sx，py = oy + y·sy，sx = sy·FRAME_ASPECT。 */
+/** 算地图尺寸和每个星屿的位置：px = ox + x·sx，py = oy + y·sy，sx = sy·aspect。pp 是中心星球位置。 */
 function fitMap(r, pp, W, padX) {
-  const all = [...r.islands.map((is) => is.map_pos), ...(pp ? [pp] : [])];
-  const xs = all.map((p) => p.x * FRAME_ASPECT);
+  const { aspect } = r.map;
+  const all = [...r.islands.map((is) => is.map_pos), pp];
+  const xs = all.map((p) => p.x * aspect);
   const ys = all.map((p) => p.y);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   // 高度上限：连同图例一屏放得下（减去顶栏）
@@ -272,20 +263,18 @@ function fitMap(r, pp, W, padX) {
   const k = Math.min((W - 2 * padX) / (x1 - x0), (maxH - 2 * PAD) / (y1 - y0));
   const H = Math.round((y1 - y0) * k + 2 * PAD);
   const sy = k;
-  const sx = k * FRAME_ASPECT;
+  const sx = k * aspect;
   const ox = (W - (x1 - x0) * k) / 2 - x0 * k;
   const oy = PAD - y0 * k;
   const at = (pos) => ({ x: ox + pos.x * sx, y: oy + pos.y * sy });
   const pts = r.islands.map((is) => ({ is, ...at(is.map_pos) }));
-  const planet = pp && at(pp);
+  const planet = at(pp);
   const obstacles = pts.map((p) => grow({ x: p.x - R, y: p.y - R, w: 2 * R, h: 2 * R }, 2));
-  if (planet) {
-    // 星球（带一圈星环）的大小：不碰到最近的星屿圆圈，最大环宽 56
-    const near = Math.min(...pts.map((p) => Math.max(Math.abs(p.x - planet.x), Math.abs(p.y - planet.y))));
-    planet.rx = Math.max(12, Math.min(28, near - R - 6));
-    planet.r = Math.round(planet.rx / 2);
-    obstacles.push({ x: planet.x - planet.rx - 2, y: planet.y - planet.r - 2, w: 2 * planet.rx + 4, h: 2 * planet.r + 4 });
-  }
+  // 星球（带一圈星环）的大小：不碰到最近的星屿圆圈，最大环宽 56
+  const near = Math.min(...pts.map((p) => Math.max(Math.abs(p.x - planet.x), Math.abs(p.y - planet.y))));
+  planet.rx = Math.max(12, Math.min(28, near - R - 6));
+  planet.r = Math.round(planet.rx / 2);
+  obstacles.push({ x: planet.x - planet.rx - 2, y: planet.y - planet.r - 2, w: 2 * planet.rx + 4, h: 2 * planet.r + 4 });
   return { W, H, pts, planet, obstacles, ox, oy, sx, sy };
 }
 
@@ -298,7 +287,7 @@ function renderMap() {
   }
   const W = Math.floor(el.map.clientWidth);
   mapWidth = W;
-  const pp = planetPos(r);
+  const pp = r.map.center;
   // 显示名字时左右多留地方放标签；放不下就改成只显示编号，左右只留可点区域的空
   const fit = (padX) => fitMap(r, pp, W, padX);
   let m = W >= 420 ? fit(LABEL_PAD) : null;
@@ -322,10 +311,10 @@ function renderMap() {
   // 48×48 的可点方块单独放在最底层：相邻星屿的方块可能交叠，但盖不住别的星屿的圆圈和名字
   const hits = `<g class="hits">${pts.map((p) =>
     `<rect data-no="${p.is.no}" x="${p.x - HIT / 2}" y="${p.y - HIT / 2}" width="${HIT}" height="${HIT}"/>`).join('')}</g>`;
-  const planetSvg = planet ? `<g class="planet" aria-hidden="true">
+  const planetSvg = `<g class="planet" aria-hidden="true">
       <ellipse cx="${planet.x}" cy="${planet.y}" rx="${planet.rx}" ry="${planet.rx / 3}" transform="rotate(-18 ${planet.x} ${planet.y})"/>
-      <circle cx="${planet.x}" cy="${planet.y}" r="${planet.r}"/></g>` : '';
-  const coast = coastPath([...pts, ...(planet ? [planet] : [])]);
+      <circle cx="${planet.x}" cy="${planet.y}" r="${planet.r}"/></g>`;
+  const coast = coastPath([...pts, planet]);
 
   el.map.innerHTML = `<svg class="ss-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-ox="${m.ox}" data-oy="${m.oy}" data-sx="${m.sx}" data-sy="${m.sy}" role="group" aria-label="${esc(r.name)}地图">
     <path class="coast" d="${coast}"/>${planetSvg}${hits}${isl}</svg>${LEGEND}`;

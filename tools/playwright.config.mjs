@@ -2,7 +2,7 @@
 // 本地服务器由 webServer 启动，测试结束由 Playwright 关掉。
 import { defineConfig } from '@playwright/test';
 
-const PORT = 4173;
+const PORT = Number(process.env.PORT || 4173); // 端口被占时用环境变量 PORT 换一个
 const BASE = `http://127.0.0.1:${PORT}/petit_planet_cheatsheet/`;
 const phone = { isMobile: true, hasTouch: true };
 
