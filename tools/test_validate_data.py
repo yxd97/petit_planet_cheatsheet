@@ -90,6 +90,20 @@ class ValidateDataTest(unittest.TestCase):
                   or d[0]["islands"][0]["outputs"].remove("树胶"))
         self.assert_fails("starsea.json（id=海岸小憩之屿）.output_notes", "不在 outputs 里：树胶")
 
+    def test_starsea_map_bad(self):
+        # map 是可选字段；写了就要有 aspect（正数）和 center（0～1 的坐标）
+        self.edit("starsea", lambda d: d[0]["map"].update(aspect=0))
+        self.assert_fails("starsea.json", "map", "aspect")
+        self.edit("starsea", lambda d: d[0]["map"].update(aspect=1.9, center={"x": 1.5, "y": 0.5}))
+        self.assert_fails("starsea.json", "map", "center")
+        self.edit("starsea", lambda d: d[0]["map"].pop("center"))
+        self.assert_fails("starsea.json", "center")
+
+    def test_starsea_without_map_ok(self):
+        self.edit("starsea", lambda d: d[0].pop("map"))
+        code, out = run(self.data)
+        self.assertEqual(code, 0, out)
+
     def test_duplicate_id(self):
         self.edit("recipes", lambda d: d.append(dict(d[0])))
         self.assert_fails("recipes.json", "id 重复：番茄龙虾汤")

@@ -29,6 +29,25 @@
         }
       },
       "has_map": { "description": "有没有星屿地图位置资料。false 时页面只列清单。", "type": "boolean" },
+      "map": {
+        "description": "可选。有地图的区：地图框的宽高比和地图中央大星球图标的位置。",
+        "type": "object",
+        "properties": {
+          "aspect": { "description": "地图框宽除以高（按读图时量的地图框像素算）。", "type": "number", "exclusiveMinimum": 0 },
+          "center": {
+            "description": "地图中央大星球图标的中心，坐标系和星屿的 map_pos 相同。图上没有文字，推测是玩家星球。",
+            "type": "object",
+            "properties": {
+              "x": { "type": "number", "minimum": 0, "maximum": 1 },
+              "y": { "type": "number", "minimum": 0, "maximum": 1 }
+            },
+            "required": ["x", "y"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["aspect", "center"],
+        "additionalProperties": false
+      },
       "islands": {
         "type": "array",
         "items": {

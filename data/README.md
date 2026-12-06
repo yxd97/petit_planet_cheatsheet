@@ -268,6 +268,7 @@
 | `neighbors` | | 分布友邻（名字数组） |
 | `overview` | | 区域概览：`[{ "label", "items": [物品 id], "note", "source" }]`。label 如 通用产出 / 树种 / 花卉 / 果实 / 特产植物 / 特产动物 |
 | `has_map` | 是 | 有没有星屿地图位置资料。`false` 时页面只列清单 |
+| `map` | | 可选，有地图的区写：`{ "aspect", "center": { "x", "y" } }`。`aspect` 是地图框宽除以高，按读图时量的地图框像素算，每个区各算各的；`center` 是地图中央大星球图标的中心，坐标系和 `islands[].map_pos` 相同。图上没有文字，推测是玩家星球 |
 | `islands` | 是 | 星屿数组 |
 | `islands[].id` | 是 | 用 wiki 星屿名，全局唯一，如 `海滨之屿`。编号变了 id 也不变 |
 | `islands[].no` | 是 | 区内编号，网址参数 `island=` 用它。用 refs 地图上的编号；没有地图资料的区按 wiki 表格顺序从 1 编 |
@@ -287,6 +288,7 @@
   "overview": [ { "label": "花卉", "items": ["小丽花", "雏菊", "风铃草", "紫罗兰"],
                   "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } } ],
   "has_map": true,
+  "map": { "aspect": 1.921, "center": { "x": 0.545, "y": 0.654 } },
   "islands": [
     { "id": "海岸小憩之屿", "no": 11, "name": "海岸小憩之屿", "aliases": ["滩岸小憩之屿"],
       "outputs": ["苹果树", "紫罗兰", "苹果", "树胶", "石块", "雏菊"],

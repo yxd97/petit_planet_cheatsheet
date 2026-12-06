@@ -10,6 +10,7 @@
       { "label": "花卉", "items": ["小丽花", "雏菊", "风铃草", "紫罗兰"], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } }
     ],
     "has_map": true,
+    "map": { "aspect": 1.921, "center": { "x": 0.545, "y": 0.654 } },
     "islands": [
       {
         "id": "海岸小憩之屿",
