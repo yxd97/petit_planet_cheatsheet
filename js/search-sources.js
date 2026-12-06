@@ -4,17 +4,11 @@
 // 每条结果的次要文字（sub）说明它是什么，同名的东西靠它分清（如花色“紫罗兰”和花卉品种“紫罗兰”）。
 
 import { loadData } from './data.js';
-import { pageHref } from './util.js';
+import { pageHref, aliasMap } from './util.js';
 import { registerSearchSource } from './search.js';
 
 /** names.json 里某几类的别名：正名 → [别名…]。 */
-async function aliasesOf(...types) {
-  const map = new Map();
-  for (const n of await loadData('names')) {
-    if (types.includes(n.type)) map.set(n.name, [...(map.get(n.name) ?? []), ...n.aliases]);
-  }
-  return map;
-}
+const aliasesOf = async (...types) => aliasMap(await loadData('names'), ...types);
 
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 

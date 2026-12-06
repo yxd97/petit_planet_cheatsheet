@@ -45,7 +45,7 @@ for (const [label, url] of SHOTS) {
 test('截图 首页搜索结果', async ({ page }, info) => {
   test.skip(!DIR, '没有设 SHOTS_DIR');
   await page.goto('index.html');
-  await page.getByRole('searchbox', { name: '全站搜索' }).fill('紫罗兰');
+  await page.getByRole('combobox', { name: '全站搜索' }).fill('紫罗兰');
   await page.locator('.home-search .res').first().waitFor();
   await page.screenshot({ path: path.resolve(DIR, `${info.project.name}-首页搜索结果.png`) });
 });

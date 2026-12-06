@@ -2,7 +2,7 @@
 // 数据文件 data/crops.json 本身不改；不该给玩家看的内容在这里列明，汇报里也逐条写了。
 
 // 页面上各节的先后顺序（节 id）。不在这里的节不显示。
-export const ORDER = [
+const ORDER = [
   '果王', '攻略图-问田升至6级解锁果王', '攻略图-种植果王',
   '丰硕作物', '攻略图-丰硕作物', '奇异作物', '攻略图-奇异作物',
   '变异作物', '攻略图-作物品质分类',
@@ -26,9 +26,9 @@ const HIDDEN_PARAS = new Set([
   '种出的果王面积会占四格，基础种植方式如上图',
   '更高概率的果王种植方法，如下图',
 ]);
-export const paraShown = (p) => !/^截图/.test(p) && !HIDDEN_PARAS.has(p);
+const paraShown = (p) => !/^截图/.test(p) && !HIDDEN_PARAS.has(p);
 // 段落里描述红圈、红线的括号不显示
-export const cleanPara = (p) => p.replace(/（红[线圈][^）]*）/g, '');
+const cleanPara = (p) => p.replace(/（红[线圈][^）]*）/g, '');
 
 // 布局的说明：描述红圈、箭头、左图的、标着“原话”的是给维护者的话，不显示
 export const noteShown = (n) => !!n && !/红圈|箭头|左图|原话/.test(n);

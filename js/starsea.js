@@ -2,7 +2,7 @@
 // 网址：?region=<区 id>&island=<编号 no> 定位星屿；?item=<物品 id> 按特产搜索。约定见 site/README.md。
 // 页面内所有指向 starsea.html 的链接（区、星屿、搜索结果、物品小卡里的星屿产出）都由 go() 接管，不整页刷新。
 
-import { loadData, itemLink, icon, esc, pageHref, closeItem } from './site.js';
+import { loadData, itemLink, icon, esc, pageHref, getParam, closeItem, norm, matchScore, aliasMap, onInput, scrollToEl, reveal } from './site.js';
 
 const $ = (s) => document.querySelector(s);
 const el = {
@@ -66,12 +66,7 @@ function placesOf(id, qualifier = null) {
 // 星屿产出带限定词的（如 紫罗兰 · 三色），“三色紫罗兰”这种写法也算，结果只列带这个限定词的星屿。
 // 排序：完全相同 > 开头相同 > 包含，同档按名称长短。
 
-const norm = (s) => String(s).toLowerCase().replace(/\s+/g, '');
-const nameAliases = new Map();
-for (const n of names) {
-  if (!['物品', '花卉', '花色'].includes(n.type)) continue;
-  nameAliases.set(n.name, [...(nameAliases.get(n.name) ?? []), ...n.aliases]);
-}
+const nameAliases = aliasMap(names, '物品', '花卉', '花色');
 const keysOf = (it) => [...new Set([it.name, it.id, ...it.aliases, ...(nameAliases.get(it.id) ?? []), ...(nameAliases.get(it.name) ?? [])])];
 
 const entries = items.map((it) => ({ item: it, qualifier: null, keys: keysOf(it).map(norm) }));
@@ -87,21 +82,12 @@ for (const r of regions) {
   }
 }
 
-function score(keys, q) {
-  let best = -1;
-  for (const k of keys) {
-    const s = k === q ? 0 : k.startsWith(q) ? 1 : k.includes(q) ? 2 : -1;
-    if (s >= 0 && (best < 0 || s < best)) best = s;
-  }
-  return best;
-}
-
 const MAX_HITS = 6;
 
 /** 搜索：返回 { hits: [{ item, qualifier, places }], miss: 最接近的物品或 null }。 */
 function search(q) {
   q = norm(q);
-  const ranked = entries.map((e) => [score(e.keys, q), e]).filter(([s]) => s >= 0)
+  const ranked = entries.map((e) => [matchScore(e.keys, q), e]).filter(([s]) => s >= 0)
     .sort((a, b) => a[0] - b[0] || a[1].item.name.length - b[1].item.name.length)
     .map(([, e]) => e);
   const hits = [];
@@ -426,9 +412,15 @@ function apply(params, hit = null) {
   syncUrl();
 }
 
-function scrollToEl(target) {
-  const head = document.querySelector('.site-head').getBoundingClientRect().height;
-  window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - head - 16 });
+/**
+ * 选中星屿后，把详情和它在地图上的高亮一起露出来（手机竖屏详情在地图下面，横屏地图可能比一屏高）。
+ * 先保证详情的标题和第一栏的栏名；再照顾高亮的星屿（只有清单、没有地图时是清单里那一项）；还放得下就把第一栏整栏露出来。
+ */
+function revealIsland(smooth) {
+  if (!state.island) return;
+  const spot = el.map.querySelector('a.isl[aria-current] .mk') ?? el.list.querySelector('a[aria-current]');
+  const spans = [[el.detail, el.detail.querySelector('dt')], ...(spot ? [[spot, spot]] : []), [el.detail, el.detail.querySelector('dd')]];
+  reveal(spans, { smooth });
 }
 
 /** 页面内跳转：区、星屿、搜索结果、小卡里的星屿产出。a 不是指向本页某个区的链接时返回 false。 */
@@ -438,15 +430,14 @@ function follow(a) {
   const fromCard = !!a.closest('dialog');
   if (fromCard) closeItem();
   apply(u.searchParams, a.dataset.hit ?? null);
-  if (fromCard || a.closest('.ss-hits')) {
-    // 从搜索结果、小卡跳过来：滚到地图；指向区的结果滚到区域概览
-    scrollToEl(state.hit && !state.island ? el.over : el.region);
-  } else if (a.closest('.ss-list') && !el.detail.hidden) {
-    const top = el.detail.getBoundingClientRect().top;
-    if (top < 0 || top > window.innerHeight - 120) scrollToEl(el.detail);
-  }
   if (a.closest('.ss-map, .ss-list')) {
-    document.querySelector(`${a.closest('.ss-map') ? '.ss-map a.isl' : '.ss-list a'}[data-no="${state.island?.no}"]`)?.focus();
+    document.querySelector(`${a.closest('.ss-map') ? '.ss-map a.isl' : '.ss-list a'}[data-no="${state.island?.no}"]`)?.focus({ preventScroll: true });
+  }
+  if (state.island) {
+    revealIsland(true);
+  } else if (fromCard || a.closest('.ss-hits')) {
+    // 从搜索结果、小卡跳到区：滚到区；指向区的搜索结果滚到区域概览
+    scrollToEl(state.hit ? el.over : el.region, 16);
   }
   return true;
 }
@@ -464,7 +455,7 @@ el.map.addEventListener('keydown', (e) => {
   if (a && e.key === 'Enter' && follow(a)) e.preventDefault();
 });
 
-el.input.addEventListener('input', () => {
+onInput(el.input, () => {
   const q = el.input.value;
   if (!norm(q)) { el.hits.hidden = true; el.hits.innerHTML = ''; return; }
   renderHits(search(q), q.trim());
@@ -486,8 +477,9 @@ new ResizeObserver(() => {
 // ---------- 初始状态 ----------
 // 打开页面时不改网址：?item= 的分享链接原样保留，用户点了星屿或区才改。
 
-const params = new URLSearchParams(location.search);
-const itemParam = params.get('item');
+const itemParam = getParam('item');
+let regionId = getParam('region');
+let islandNo = Number(getParam('island'));
 let initHits = null;
 if (itemParam) {
   // ?item=<物品 id>：相当于搜这个特产。没给区时，只有一处就直接定位过去，多处就切到第一处所在的区
@@ -495,13 +487,14 @@ if (itemParam) {
   const places = it ? placesOf(it.id) : [];
   el.input.value = it?.name ?? itemParam;
   initHits = places.length ? { hits: [{ item: it, qualifier: null, places }], miss: null } : { hits: [], miss: it ?? null };
-  if (!params.get('region') && places.length) {
-    params.set('region', places[0].region.id);
-    if (places.length === 1 && places[0].island) params.set('island', places[0].island.no);
+  if (!regionId && places.length) {
+    regionId = places[0].region.id;
+    if (places.length === 1 && places[0].island) islandNo = places[0].island.no;
   }
 }
-state.region = regions.find((x) => x.id === params.get('region')) ?? regions[0];
-state.island = state.region.islands.find((is) => is.no === Number(params.get('island'))) ?? null;
+state.region = regions.find((x) => x.id === regionId) ?? regions[0];
+state.island = state.region.islands.find((is) => is.no === islandNo) ?? null;
 if (itemParam && !state.island && placesOf(itemParam).some((p) => p.region === state.region && !p.island)) state.hit = itemParam;
 render(true);
 if (initHits) renderHits(initHits, el.input.value);
+revealIsland(false);

@@ -3,7 +3,7 @@
 
 import { loadData } from './data.js';
 import { icon } from './icons.js';
-import { esc, pageHref, itemHash, readItemHash } from './util.js';
+import { esc, pageHref, itemHash, readItemHash, uncertainText } from './util.js';
 
 let dialog = null;
 let opener = null;
@@ -74,7 +74,9 @@ function obtainRow(o, idx) {
   }
   const region = o.region && idx.regions.get(o.region);
   if (region) {
-    return `<li><a class="go" href="${esc(pageHref('starsea', { region: region.id }))}">${icon('pin')}<span class="lnk">${esc(region.name)}</span></a>${note}</li>`;
+    // 只写了区的途径（钓鱼、赶海、捕虫等）：途径类型写在区名前面；星屿产出看链接就知道，不重复写
+    const type = o.type === '星屿产出' ? '' : `<span>${esc(o.type)}</span>`;
+    return `<li>${type}<a class="go" href="${esc(pageHref('starsea', { region: region.id }))}">${icon('pin')}<span class="lnk">${esc(region.name)}</span></a>${note}</li>`;
   }
   return `<li><span>${esc(o.type)}</span>${note}</li>`;
 }
@@ -90,7 +92,8 @@ function render(item, idx) {
     ? `<span class="thumb"><img src="assets/items/${encodeURIComponent(id)}.webp" alt="" width="56" height="56"></span>`
     : `<span class="thumb empty">${icon('box')}</span>`;
   const sub = [item.category, item.quality].filter(Boolean).join(' · ');
-  const warn = item.uncertain ? ` <span class="tag warn" title="${esc(item.uncertain_note)}">待确认</span>` : '';
+  const warn = item.uncertain ? ' <span class="tag warn">待确认</span>' : '';
+  const why = item.uncertain ? `<span class="lab">${esc(uncertainText(item.uncertain_note))}</span>` : '';
 
   const rows = [];
   // 花色和花卉品种：去花卉页，由花卉页把 id 解析成品种和花色
@@ -110,7 +113,7 @@ function render(item, idx) {
 
   return `<article class="note">
     <div class="head">${thumb}
-      <div class="ttl"><h2 id="itemcard-title">${esc(item.name)}${warn}</h2>${sub ? `<span class="lab">${esc(sub)}</span>` : ''}</div>
+      <div class="ttl"><h2 id="itemcard-title">${esc(item.name)}${warn}</h2>${sub ? `<span class="lab">${esc(sub)}</span>` : ''}${why}</div>
       <button class="btn-icon" type="button" data-close aria-label="关闭">${icon('x')}</button>
     </div>
     <div class="note-body"><dl>${rows.map(([dt, dd]) => `<dt>${dt}</dt><dd>${dd}</dd>`).join('')}</dl></div>

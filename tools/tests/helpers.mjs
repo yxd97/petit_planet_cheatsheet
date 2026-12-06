@@ -40,12 +40,24 @@ export function expectHash(page, hash) {
   return expect.poll(() => new URL(page.url()).hash).toBe(hash);
 }
 
-/** 可点区域不小于 44×44。 */
+/**
+ * 可点区域不小于 44×44。元素本身够大就算；不够大的（靠透明伪元素撑开点击范围的小链接），
+ * 在以它为中心的 44×44 方框四条边的中点（各往里收 2px）上实际找最上层的元素，都要是它或它里面的东西。
+ */
 export async function expectHitArea(locator) {
   const box = await locator.boundingBox();
   expect(box, '元素不可见').not.toBeNull();
-  expect(box.width).toBeGreaterThanOrEqual(44);
-  expect(box.height).toBeGreaterThanOrEqual(44);
+  if (box.width >= 44 && box.height >= 44) return;
+  const miss = await locator.evaluate((el) => {
+    el.scrollIntoView({ block: 'center', inline: 'center' }); // 放到屏幕中间，免得被吸顶的顶栏、底部导航盖住
+    const b = el.getBoundingClientRect();
+    const [cx, cy] = [b.left + b.width / 2, b.top + b.height / 2];
+    const [w, h] = [Math.max(b.width, 44) / 2 - 2, Math.max(b.height, 44) / 2 - 2]; // 往里收 2px，避开小数像素的取整
+    return [[cx, cy - h], [cx, cy + h], [cx - w, cy], [cx + w, cy]]
+      .filter(([x, y]) => { const t = document.elementFromPoint(x, y); return !t || !(t === el || el.contains(t)); })
+      .map(([x, y]) => `(${Math.round(x)},${Math.round(y)}) 是 ${document.elementFromPoint(x, y)?.outerHTML.slice(0, 60)}`);
+  });
+  expect(miss, `${Math.round(box.width)}×${Math.round(box.height)} 的元素，44×44 范围内点不到它`).toEqual([]);
 }
 
 /** 当前网址的查询参数（已解码）。 */
@@ -59,4 +71,38 @@ export function withSite(page, fn, arg) {
     const m = await import(new URL('js/site.js', document.baseURI).href); // baseURI：宿主页 tools/host.html 用 <base> 指回站点根目录
     return new Function('m', 'arg', `return (${src})(m, arg)`)(m, a);
   }, [fn.toString(), arg]);
+}
+
+/**
+ * 模拟输入法组字：startComposing 派发 compositionstart，再把拼音写进框里派发组字中的 input；
+ * endComposing 把上屏的字写进框里，按 Chrome 的顺序先派发组字中的 input，再派发 compositionend。
+ */
+export function startComposing(input, pinyin) {
+  return input.evaluate((el, v) => {
+    el.focus();
+    el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
+    el.value = v;
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true, inputType: 'insertCompositionText', data: v }));
+  }, pinyin);
+}
+
+export function endComposing(input, text) {
+  return input.evaluate((el, v) => {
+    el.value = v;
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true, inputType: 'insertCompositionText', data: v }));
+    el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: v }));
+  }, text);
+}
+
+/** 元素的上沿和下沿都在屏幕上：顶栏下面、屏幕底边（手机竖屏时是底部导航）上面。 */
+export async function expectFullyShown(page, locator, what = '元素') {
+  const r = await locator.evaluate((el) => {
+    const b = el.getBoundingClientRect();
+    const head = document.querySelector('.site-head').getBoundingClientRect().bottom;
+    const nav = document.querySelector('.site-nav');
+    const bottom = getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().top : innerHeight;
+    return { top: b.top, bottom: b.bottom, head, end: bottom };
+  });
+  expect(r.top, `${what}的上沿被顶栏挡住`).toBeGreaterThanOrEqual(r.head - 1);
+  expect(r.bottom, `${what}的下沿在屏幕外`).toBeLessThanOrEqual(r.end + 1);
 }

@@ -148,3 +148,10 @@ test('截图', async ({ page }, info) => {
   await shot('攻略图-奇异作物', 'ABCD布局');
   await shot('作物图鉴', '图鉴');
 });
+
+test('出处标签“wiki”（外链）：可点区域不小于 44×44', async ({ page }) => {
+  await page.goto('crops.html');
+  const tags = page.locator('.cs-head a.tag');
+  await expect(tags).toHaveCount(secs.filter((s) => s.source.wiki).length);
+  for (const a of await tags.all()) await expectHitArea(a);
+});

@@ -7,7 +7,7 @@
 .chip img{width:32px;height:32px;flex:none}
 .chip:hover{background:var(--fill)}
 .chip[aria-pressed="true"]{background:var(--white);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.chip[aria-pressed="true"] .t{background:linear-gradient(transparent 58%,var(--mark) 58%);padding:0 4px;margin:0 -4px;font-weight:700}
+.chip[aria-pressed="true"] .t{background:var(--hl);padding:0 4px;margin:0 -4px;font-weight:700}
 .colors .chip img{width:40px;height:40px}
 .colors .lab{font-weight:400}
 /* 手机竖屏：花色排成方块，图标在上，一行四个 */
@@ -27,6 +27,8 @@
 .alt summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}
 .alt summary::-webkit-details-marker{display:none}
 .alt[open] summary{margin-bottom:8px}
+/* 待确认配方的原因：配方下面单独一行 */
+.eq .why{flex-basis:100%}
 
 /* ---------- 品质总表 ---------- */
 .qt th,.qt td{padding:8px 16px 8px 0;vertical-align:top}
@@ -40,7 +42,7 @@
 .qc{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-right:12px;white-space:nowrap}
 .qc img{width:24px;height:24px;flex:none}
 .qc span{border-bottom:1.5px dotted var(--sub)}
-.qc:hover span{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.qc:hover span{background:var(--hl)}
 /* 窄屏：品种名叠在图标下面，花色一个一行，五列挤进一屏 */
 @media (max-width:599px){
   .qt th,.qt td{padding:8px 4px 8px 0}
@@ -53,7 +55,7 @@
 .toc{column-gap:24px}
 .guide{gap:16px}
 .guide h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
-.guide h4{font-size:16px;font-weight:600}
+.guide h4{font-size:16px;font-weight:500}
 .sum{font-weight:500;max-width:720px}
 .prose{display:flex;flex-direction:column;gap:8px;max-width:720px;color:var(--sub)}
 .guide figure{gap:12px}
@@ -72,12 +74,12 @@
 .cell.k2{background:var(--fill)}
 .cell img{width:28px;height:28px}
 .cell.empty{border:1.5px dashed var(--dot);background:transparent}
-.cell.empty::after{content:"";width:6px;height:6px;border-radius:3px;background:var(--sub)}
+.cell.empty::after{content:"";width:6px;height:6px;border-radius:8px;background:var(--sub)} /* 圆角大于边长的一半，画出来就是圆点 */
 .legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
 .legend li{display:flex;align-items:center;gap:8px}
 .legend .cell{--cs:28px;flex:none}
 .legend .cell img{width:20px;height:20px}
-.legend .cell.empty::after{width:4px;height:4px;border-radius:2px}
+.legend .cell.empty::after{width:4px;height:4px}
 @media (max-width:599px){
   .plot{--cs:36px}
 }

@@ -2,7 +2,7 @@
 // 期望值都从 data/*.json 读，不写死。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { watchErrors, expectNoHScroll, expectHitArea, params } from './helpers.mjs';
+import { watchErrors, expectNoHScroll, expectHitArea, params, startComposing, endComposing, expectFullyShown } from './helpers.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
 const regions = read('starsea');
@@ -329,4 +329,111 @@ test('区域概览：各栏和出处，长清单默认收起、展开后能点�
     await page.keyboard.press('Escape');
   }
   expect(errors).toEqual([]);
+});
+
+// ---------- 选中星屿后，详情和高亮的星屿都露在屏幕上（G3 S1、S8） ----------
+
+/** 详情的标题和第一栏的栏名、地图上高亮的星屿（没有地图时是清单里那一项）都在顶栏和屏幕底边之间。 */
+async function expectIslandShown(page, r) {
+  await expectFullyShown(page, page.locator('.ss-detail .head'), '详情标题');
+  await expectFullyShown(page, page.locator('.ss-detail dt').first(), '详情第一栏');
+  const spot = r.has_map ? page.locator('.ss-map a.isl[aria-current] .mk') : page.locator('.ss-list a[aria-current]');
+  await expectFullyShown(page, spot, '高亮的星屿');
+}
+/** 平滑滚动要一点时间。 */
+const eventually = (page, r) => expect(() => expectIslandShown(page, r)).toPass({ timeout: 5000 });
+
+// 地图上最靠上和最靠下的星屿（离详情最远、最近）
+const edgeIslands = (r) => {
+  const ys = [...r.islands].sort((a, b) => a.map_pos.y - b.map_pos.y);
+  return [ys[0], ys[ys.length - 1]];
+};
+
+for (const r of mapRegions) {
+  test(`${r.id} 点地图上的星屿：详情和高亮的星屿都露出来`, async ({ page }) => {
+    const errors = watchErrors(page);
+    for (const is of edgeIslands(r)) {
+      await page.goto(href(r));
+      await page.locator(`.ss-map a.isl[data-no="${is.no}"] .mk`).click();
+      await expectSelected(page, r, is);
+      await eventually(page, r);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test(`${r.id} 带 island 参数打开：详情和高亮的星屿都在屏幕上`, async ({ page }) => {
+    for (const is of r.islands) {
+      await page.goto(href(r, is));
+      await expectSelected(page, r, is, { url: false });
+      await expectIslandShown(page, r);
+    }
+  });
+}
+
+test('从清单选中星屿：详情和高亮都露出来', async ({ page }) => {
+  // 没有地图的区：高亮在清单里
+  const is = noMapRegion.islands[noMapRegion.islands.length - 1];
+  await page.goto(href(noMapRegion));
+  await page.locator(`.ss-list a[data-no="${is.no}"]`).click();
+  await expectSelected(page, noMapRegion, is);
+  await eventually(page, noMapRegion);
+  // 有地图的区：清单在没选星屿时显示
+  const r = mapRegions[0];
+  const low = edgeIslands(r)[0];
+  await page.goto(href(r));
+  await page.locator(`.ss-list a[data-no="${low.no}"]`).click();
+  await expectSelected(page, r, low);
+  await eventually(page, r);
+});
+
+test('从特产搜索结果选中星屿：详情和高亮都露出来', async ({ page }) => {
+  const id = [...new Set(regions.flatMap((r) => r.islands.flatMap((is) => is.outputs)))].find((x) =>
+    islandsOf(x).length === 1 && !common(x) && items.filter((it) => it.name.includes(itemById.get(x).name)).length === 1);
+  const { r, is } = islandsOf(id)[0];
+  await page.goto(href(regions.find((x) => x !== r)));
+  await search(page).fill(itemById.get(id).name);
+  await page.locator('.ss-hits a.go').click();
+  await expectSelected(page, r, is);
+  await eventually(page, r);
+});
+
+test('系统设置了“减少动态效果”时直接跳到详情，不做平滑滚动', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const r = mapRegions[0];
+  const is = edgeIslands(r)[0];
+  await page.goto(href(r));
+  await page.locator(`.ss-map a.isl[data-no="${is.no}"] .mk`).click();
+  await expectSelected(page, r, is);
+  await expectIslandShown(page, r); // 不等：点完马上就在
+});
+
+// ---------- 其他修正（G3 S7、S22、S23） ----------
+
+test(`${noMapRegion.id} 的“暂无地图”和页面其他内容左对齐`, async ({ page }) => {
+  await page.goto(href(noMapRegion));
+  const left = (sel) => page.locator(sel).first().evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect().left;
+  });
+  expect(Math.abs(await left('.ss-nomap') - await left('.ss-tabs a'))).toBeLessThanOrEqual(1);
+});
+
+test('特产搜索：输入法组字期间不过滤，组字结束后再过滤', async ({ page }) => {
+  const id = regions[0].islands[0].outputs[0];
+  await page.goto('starsea.html');
+  await startComposing(search(page), 'zhuzi');
+  await expect(page.locator('.ss-hits')).toBeHidden();
+  await endComposing(search(page), itemById.get(id).name);
+  await expect(page.locator('.ss-hits .ss-hit').first()).toBeVisible();
+  await expect(page.locator('.ss-miss')).toHaveCount(0);
+});
+
+test('详情的产出、区域概览里的物品链接：可点区域不小于 44×44', async ({ page }) => {
+  for (const r of regions) {
+    await page.goto(href(r, r.islands[0]));
+    const links = page.locator('.ss-detail .rows li > a, .ss-over .ss-ov-row:not(.ss-fold) .rows li > a');
+    expect(await links.count()).toBeGreaterThan(0);
+    for (const a of await links.all()) await expectHitArea(a);
+  }
 });

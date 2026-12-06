@@ -2,11 +2,10 @@
 // 每道菜默认是紧凑的一行（图标、菜名、厨具、体力），点开展开完整配方；搜到唯一一道或菜名完全相同时直接展开。
 // 网址 ?q= 跟着页面状态走：输入时是搜索词，点开一道菜时是它的菜名，复制网址就能分享这道菜。
 
-import { loadData, icon, esc, getParam, pageHref, itemHash } from './site.js';
+import { loadData, icon, esc, getParam, pageHref, itemHash, norm, matchScore, aliasMap, onInput, uncertainText } from './site.js';
 
 const SECTION_ORDER = ['简单', '招牌', '宴客'];
 
-const norm = (s) => String(s).toLowerCase().replace(/\s+/g, '');
 const input = document.getElementById('rcp-q');
 const out = document.getElementById('rcp-out');
 
@@ -17,13 +16,14 @@ const text = (v) => (v == null ? '<p class="none">暂无资料</p>' : `<p>${esc(
 
 function summaryHtml(r) {
   const sub = [r.cookware, r.dish_category, sectionOf(r) === '其他' ? null : sectionOf(r)].filter(Boolean).join(' · ');
-  const warn = r.uncertain ? ` <span class="tag warn" title="${esc(r.uncertain_note)}">待确认</span>` : '';
+  const warn = r.uncertain ? ' <span class="tag warn">待确认</span>' : '';
+  const why = r.uncertain ? `<span class="lab">${esc(uncertainText(r.uncertain_note))}</span>` : '';
   const power = r.stamina == null
     ? '<span class="tag power none">体力 暂无资料</span>'
     : `<span class="tag power">体力 ${esc(r.stamina)}</span>`;
   return `<summary class="head">
     <span class="dish"><img src="assets/dishes/${encodeURIComponent(r.id)}.webp" alt="" width="56" height="56" loading="lazy"></span>
-    <span class="ttl"><h3><span class="nm">${esc(r.name)}</span>${warn}</h3><span class="lab">${esc(sub)}</span></span>
+    <span class="ttl"><h3><span class="nm">${esc(r.name)}</span>${warn}</h3><span class="lab">${esc(sub)}</span>${why}</span>
     ${power}
   </summary>`;
 }
@@ -45,24 +45,13 @@ function detailHtml(r, names) {
   return `<dl class="rcp-body">${rows.map(([dt, dd]) => `<dt>${dt}</dt><dd>${dd}</dd>`).join('')}</dl>`;
 }
 
-/** 越小越靠前：0 完全相同，1 开头相同，2 包含；-1 不匹配。 */
-function score(keys, q) {
-  let best = -1;
-  for (const k of keys) {
-    const t = norm(k);
-    const s = t === q ? 0 : t.startsWith(q) ? 1 : t.includes(q) ? 2 : -1;
-    if (s >= 0 && (best < 0 || s < best)) best = s;
-  }
-  return best;
-}
-
 function setUrl(q) {
   history.replaceState(null, '', pageHref('recipes', { q: q || null }) + location.hash);
 }
 
 const [recipes, items, nameTable] = await Promise.all([loadData('recipes'), loadData('items'), loadData('names')]);
 const names = new Map(items.map((it) => [it.id, it.name]));
-const extraAliases = new Map(nameTable.filter((n) => n.type === '菜谱').map((n) => [n.name, n.aliases]));
+const extraAliases = aliasMap(nameTable, '菜谱');
 
 const cards = recipes.map((r) => {
   const el = document.createElement('details');
@@ -112,7 +101,7 @@ function apply(raw) {
     empty.hidden = true;
     return;
   }
-  const hits = cards.map((c) => [score(c.keys, q), c]).filter(([s]) => s >= 0)
+  const hits = cards.map((c) => [matchScore(c.keys, q), c]).filter(([s]) => s >= 0)
     .sort((a, b) => a[0] - b[0] || a[1].r.name.length - b[1].r.name.length);
   hitsBox.replaceChildren(...hits.map(([, c]) => c.el));
   secs.hidden = true;
@@ -122,7 +111,7 @@ function apply(raw) {
   if (hits.length === 1 || hits[0]?.[0] === 0) expand(hits[0][1]);
 }
 
-input.addEventListener('input', () => {
+onInput(input, () => {
   apply(input.value);
   setUrl(input.value.trim());
 });

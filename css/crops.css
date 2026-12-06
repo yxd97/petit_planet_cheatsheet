@@ -9,7 +9,7 @@
 .toc summary{display:flex;align-items:center;gap:4px;min-height:44px;font-weight:600;cursor:pointer}
 .toc ol{display:flex;flex-wrap:wrap;gap:0 24px;padding-bottom:8px}
 .toc li a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
-.toc li a:hover{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.toc li a:hover{background:var(--hl)}
 @media (min-width:1100px) and (orientation:landscape){
   .cw{display:grid;grid-template-columns:176px minmax(0,1fr);gap:48px;align-items:start}
   .toc{position:sticky;top:96px}
@@ -19,7 +19,7 @@
 /* 一节 */
 .cs{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-content:start;scroll-margin-top:128px}
 .cs-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.sum{font-size:18px;font-weight:600;line-height:1.6}
+.sum{font-weight:500;line-height:1.6}
 .vis,.txt{display:flex;flex-direction:column;gap:24px;min-width:0}
 .txt{gap:12px}
 @media (orientation:landscape) and (min-width:720px){
@@ -32,7 +32,7 @@
 /* 种植格：按 cells 画的点阵网格 */
 .lays{display:flex;flex-wrap:wrap;gap:32px 48px}
 .lay{display:flex;flex-direction:column;gap:12px;min-width:0}
-.lay h3{font-size:16px}
+.lay h3{font-size:16px;font-weight:500}
 .lay-grid{--cs:56px;display:grid;grid-template-columns:repeat(var(--n),var(--cs));gap:4px;width:max-content;max-width:100%}
 .lay-grid[style*="--n:6"]{--cs:52px}
 .c{display:grid;place-items:center;min-width:0;border:1.5px solid var(--ink);border-radius:8px;background:var(--white);
@@ -54,7 +54,7 @@
 /* 作物图鉴名单 */
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:0 8px}
 .items a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;border-bottom:0;
-  text-decoration:underline dotted 1.5px var(--sub);text-underline-offset:6px}
+  text-decoration:underline dotted 1.5px var(--sub);text-underline-offset:8px}
 
 /* 没有表头的表格（一行名称）：整格换行，不在格子里断字 */
 .table.nohead,.table.nohead tbody{display:block}

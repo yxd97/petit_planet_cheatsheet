@@ -17,14 +17,14 @@
 .rcp > summary{list-style:none;cursor:pointer;border-radius:8px}
 .rcp > summary::-webkit-details-marker{display:none}
 .rcp h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:16px;font-weight:500}
-.rcp > summary:hover .nm{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.rcp > summary:hover .nm{background:var(--hl)}
 .rcp .power{flex:none}
 .rcp .power.none{font-weight:400}
 
 /* 展开后：菜名加粗、压马克笔，体力换成马克笔黄 */
 .rcp[open]{padding:8px 0 24px;max-width:800px}
 .rcp[open] h3{font-size:18px;font-weight:700}
-.rcp[open] .nm{background:linear-gradient(transparent 58%,var(--mark) 58%);padding:0 4px;margin:0 -4px}
+.rcp[open] .nm{background:var(--hl);padding:0 4px;margin:0 -4px}
 .rcp[open] .power:not(.none){background:var(--mark);font-weight:600}
 
 .rcp-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;padding-top:16px}

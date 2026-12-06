@@ -21,7 +21,7 @@ for (const name of PAGES) {
       const box = await a.boundingBox();
       expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
     }
-    await expectHitArea(page.getByRole('searchbox', { name: '全站搜索' }).locator('xpath=..'));
+    await expectHitArea(page.getByRole('combobox', { name: '全站搜索' }).locator('xpath=..'));
 
     // 当前页在导航里有标记
     const current = page.locator('header [aria-current="page"]');
@@ -69,4 +69,50 @@ test('站点根地址跳到子路径首页', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/petit_planet_cheatsheet\/$/);
   await expect(page.locator('.site-nav a')).toHaveCount(5);
+});
+
+// ---------- 坏网址、数据读不到（G3 S18、S20） ----------
+
+// 每页打开后一定有的内容（数据渲染出来的东西）
+const READY = {
+  'index.html': '.home-search input',
+  'recipes.html': 'details.rcp',
+  'flowers.html': '.pickers button[data-species]',
+  'crops.html': 'section.cs',
+  'starsea.html': '.ss-tabs a',
+  'about.html': '#ab-refs-list li',
+};
+// 截坏的值：“竹笋”编码后截掉最后 3 个字符
+const BROKEN = '%E7%AB%B9%E7%AC';
+
+for (const name of PAGES) {
+  test(`${name} 带截坏的参数和 #item= 片段也能正常打开`, async ({ page }) => {
+    const errors = watchErrors(page);
+    // 每个页面读的参数都给一个截坏的值
+    const qs = ['q', 'species', 'color', 'flower', 'section', 'region', 'island', 'item'].map((k) => `${k}=${BROKEN}`).join('&');
+    for (const u of [`${name}?${qs}`, `${name}#item=${BROKEN}`, `${name}#item=%`]) {
+      await page.goto('about:blank'); // 只差片段时 goto 不重新加载页面
+      await page.goto(u);
+      await expect(page.locator(READY[name]).first()).toBeAttached();
+      await expect(page.locator('.site-nav a')).toHaveCount(5);
+      await expect(page.locator('dialog.itemcard[open]')).toHaveCount(0);
+      // 截坏的参数当作没有：输入框里不出现乱码
+      for (const input of await page.locator('input').all()) expect(await input.inputValue()).not.toContain('\uFFFD');
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test('数据文件读不到时，页面主体写一句提示', async ({ page }) => {
+  for (const [name, file] of [['recipes.html', 'recipes'], ['flowers.html', 'flowers'], ['starsea.html', 'starsea'], ['crops.html', 'crops']]) {
+    await page.route(`**/data/${file}.json`, (route) => route.fulfill({ status: 500, body: '' }));
+    await page.goto(name);
+    await expect(page.locator('main').getByRole('alert')).toHaveText('数据没有加载出来，请刷新重试');
+    await expect(page.locator('main .load-fail')).toHaveCount(1);
+    await page.unroute(`**/data/${file}.json`);
+  }
+  // 断网式的失败（请求直接失败）也一样
+  await page.route('**/data/items.json', (route) => route.abort());
+  await page.goto('recipes.html');
+  await expect(page.locator('main').getByRole('alert')).toHaveText('数据没有加载出来，请刷新重试');
 });

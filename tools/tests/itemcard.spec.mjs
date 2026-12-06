@@ -5,6 +5,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { watchErrors, expectNoHScroll, expectHitArea, expectHash, params, withSite } from './helpers.mjs';
 import { recipesUsing } from '../../js/itemcard.js';
+import { uncertainText } from '../../js/util.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
 const items = read('items');
@@ -301,4 +302,47 @@ test('数据文件只请求一次；宿主页不加载数据', async ({ page }) 
     await expectHash(page, '');
   }
   expect(dataRequests.map((u) => u.split('/').pop()).sort()).toEqual(['items.json', 'recipes.json', 'starsea.json']);
+});
+
+// ---------- G3 修正 ----------
+
+// 途径只写了区、类型不是星屿产出的物品（钓鱼、赶海、捕虫等）：每种类型挑一个
+const REGION_ONLY = items.flatMap((it) => it.obtain.filter((o) => o.region && !o.island && o.type !== '星屿产出').map((o) => ({ it, o })));
+const regionName = new Map(read('starsea').map((r) => [r.id, r.name]));
+
+test('途径带星海区时，途径类型（钓鱼、赶海、捕虫等）和区名都显示', async ({ page }) => {
+  expect(REGION_ONLY.length).toBeGreaterThan(0);
+  for (const type of new Set(REGION_ONLY.map(({ o }) => o.type))) {
+    const { it, o } = REGION_ONLY.find((x) => x.o.type === type);
+    await page.goto(`${HOST}${hash(it.id)}`);
+    const row = field(page, '从哪获得').locator('li', { has: page.getByRole('link', { name: regionName.get(o.region) }) });
+    await expect(row).toHaveCount(1);
+    await expect(row.locator(':scope > span').first()).toHaveText(type);
+  }
+});
+
+test('待确认的物品：原因用次要文字写在标题下面，字段名换成中文', async ({ page }) => {
+  // 正式数据里现在没有待确认的物品：把一个物品改成待确认再打开小卡
+  const id = '竹笋';
+  const note = 'quality：测试用的原因';
+  await page.route('**/data/items.json', async (route) => {
+    const list = await (await route.fetch()).json();
+    Object.assign(list.find((x) => x.id === id), { uncertain: true, uncertain_note: note });
+    await route.fulfill({ json: list });
+  });
+  await page.goto(`${HOST}${hash(id)}`);
+  await expect(card(page).locator('h2 .tag.warn')).toHaveText('待确认');
+  await expect(card(page).locator('.ttl .lab').last()).toHaveText(uncertainText(note));
+  await expect(card(page).locator('.ttl .lab').last()).toHaveText(/^品质：/);
+  await expect(card(page).locator('[title]')).toHaveCount(0);
+});
+
+test('“包括”里两个字的物品：可点区域不小于 44×44', async ({ page }) => {
+  const group = items.find((it) => it.kind === '大类' && items.some((m) => m.groups.includes(it.id) && m.name.length <= 2));
+  await page.goto(`${HOST}${hash(group.id)}`);
+  const links = field(page, '包括').locator('a.go');
+  await expect(links.first()).toBeVisible();
+  for (const a of await links.all()) {
+    if ((await a.innerText()).length <= 2) await expectHitArea(a);
+  }
 });

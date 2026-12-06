@@ -14,7 +14,7 @@
 .ss-hit{display:flex;flex-direction:column;gap:4px}
 .ss-hit-reg{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}
 .ss-hit-reg > .lab{min-width:144px}
-.ss-hits .go[aria-current] .lnk{background:linear-gradient(transparent 58%,var(--mark) 58%);font-weight:700}
+.ss-hits .go[aria-current] .lnk{background:var(--hl);font-weight:700}
 .ss-miss{font-weight:500}
 .ss-hits p{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;min-height:44px}
 .ss .go .n,.ss-detail .n{margin-right:4px}
@@ -23,7 +23,7 @@
 .ss-region{display:flex;flex-direction:column;gap:24px}
 .ss-tabs{display:flex;flex-wrap:wrap;gap:0 24px}
 .ss-tabs a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;white-space:nowrap}
-.ss-tabs a[aria-current] span{background:linear-gradient(transparent 58%,var(--mark) 58%);padding:0 4px;margin:0 -4px;font-weight:700}
+.ss-tabs a[aria-current] span{background:var(--hl);padding:0 4px;margin:0 -4px;font-weight:700}
 
 /* 地图 + 详情 + 清单。竖屏：地图、详情、清单从上到下；横屏：左图右详情 */
 .ss-body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "detail" "list";gap:32px;align-items:start}
@@ -38,7 +38,7 @@
 /* 手机竖屏：地图左右各多用 16px，更大、更好点 */
 @media (max-width:599px){
   .ss-map{margin:0 calc(8px - var(--gutter))}
-  .ss-legend{padding:0 calc(var(--gutter) - 8px)}
+  .ss-legend,.ss-nomap{padding:0 calc(var(--gutter) - 8px)}
 }
 
 /* 地图：点阵纸上手画的星图 */
@@ -69,7 +69,7 @@
 /* 星屿清单（窄屏只显示编号时、没有地图的区） */
 .ss-list{display:flex;flex-wrap:wrap;column-gap:24px}
 .ss-list li{min-width:128px}
-.ss-list a[aria-current] .lnk{background:linear-gradient(transparent 58%,var(--mark) 58%);font-weight:700}
+.ss-list a[aria-current] .lnk{background:var(--hl);font-weight:700}
 .ss-list a[aria-current] .n{background:var(--ink);color:var(--paper)}
 
 /* 星屿详情 */
@@ -78,7 +78,7 @@
 .ss-detail .ss-no{width:32px;height:32px;border-radius:16px;font-size:16px}
 .ss-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:start}
 .ss-dl dt{font-size:14px;color:var(--sub);white-space:nowrap;line-height:44px}
-.ss-dl dd > span,.ss-dl dd > p{display:block;min-height:44px;padding:10px 0;line-height:24px}
+.ss-dl dd > span,.ss-dl dd > p{display:block;min-height:44px;padding:8px 0;line-height:28px}
 .ss-dl .rows li{column-gap:4px}
 .ss-dl .rows.wrap{column-gap:24px}
 
@@ -90,10 +90,10 @@
   .ss-fold{grid-column:1/-1}
 }
 .ss-ov-row{display:flex;flex-direction:column;gap:4px;min-width:0}
-.ss-ov-row h3{font-size:16px;font-weight:700}
+.ss-ov-row h3{font-size:16px;font-weight:500}
 .ss-ov-head,.ss-fold summary{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
 .ss-ov-row > p:not(.lab){line-height:44px}
-.ss-ov-row li.hit .lnk{background:linear-gradient(transparent 58%,var(--mark) 58%);font-weight:700}
+.ss-ov-row li.hit .lnk{background:var(--hl);font-weight:700}
 .ss-fold summary{list-style:none;cursor:pointer;min-height:44px;align-items:center}
 .ss-fold summary::-webkit-details-marker{display:none}
 .ss-chev{display:inline-grid;transform:rotate(90deg);color:var(--sub)}

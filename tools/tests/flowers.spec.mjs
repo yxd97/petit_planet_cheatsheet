@@ -3,7 +3,8 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { routeFor, recipesOf } from '../../js/breeding.js';
-import { watchErrors, expectNoHScroll, expectHitArea, params } from './helpers.mjs';
+import { watchErrors, expectNoHScroll, expectHitArea, params, expectFullyShown } from './helpers.mjs';
+import { uncertainText } from '../../js/util.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
 const flowers = read('flowers');
@@ -233,4 +234,82 @@ test('无横向滚动、控制台无报错、图片全部加载成功', async ({
   }
   await expectNoHScroll(page);
   expect(errors).toEqual([]);
+});
+
+// ---------- G3 修正 ----------
+
+// 步数最多的花色：路线最长，最容易被挤出屏幕
+const [LONG_SP, LONG_C] = [...byName.values()].filter(([sp, c]) => routeFor(sp, c.id).status === 'ok')
+  .sort(([a, x], [b, y]) => routeFor(b, y.id).steps.length - routeFor(a, x.id).steps.length)[0];
+
+/** 配方那块的标题、育种路线的标题和第一步都在屏幕上。 */
+async function expectRouteShown(page) {
+  await expectFullyShown(page, answer(page).locator('.blk h3').first(), '“配方”标题');
+  await expectFullyShown(page, answer(page).locator('.route h3'), '“育种路线”标题');
+  await expectFullyShown(page, answer(page).locator('.route .steps > li').first(), '路线第一步');
+}
+
+test('打开花色的网址、点花色按钮后，配方和育种路线的开头都在屏幕上', async ({ page }) => {
+  await page.goto(url({ species: LONG_SP.id, color: LONG_C.id }));
+  await expectShowing(page, LONG_C);
+  await expectRouteShown(page);
+  await page.goto(url({ species: LONG_SP.id }));
+  await page.locator(`.pickers button[data-color="${LONG_C.id}"]`).click();
+  await expectShowing(page, LONG_C);
+  await expectRouteShown(page);
+});
+
+test('选花色后焦点落到答案的标题；选品种后焦点留在品种按钮上', async ({ page }) => {
+  await page.goto(url({ species: LONG_SP.id }));
+  const colorBtn = page.locator(`.pickers button[data-color="${LONG_C.id}"]`);
+  await colorBtn.focus();
+  await page.keyboard.press('Enter');
+  await expectShowing(page, LONG_C);
+  await expect(answer(page).locator('h2')).toBeFocused();
+  const other = flowers.find((x) => x !== LONG_SP);
+  const spBtn = page.locator(`.pickers button[data-species="${other.id}"]:not([data-color])`);
+  await spBtn.focus();
+  await page.keyboard.press('Enter');
+  await expect(spBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(spBtn).toBeFocused();
+});
+
+test('待确认的原因用次要文字直接显示，字段名换成中文', async ({ page }) => {
+  // 品种待确认（矮牵牛）：原因写在品种标题下面
+  for (const sp of flowers.filter((x) => x.uncertain)) {
+    await page.goto(url({ species: sp.id }));
+    const why = answer(page).locator('.head .ttl .why');
+    await expect(why).toHaveText(uncertainText(sp.uncertain_note));
+    expect(await why.innerText()).not.toMatch(/[a-z]{2,}：/);
+  }
+  // 配方待确认：原因写在“配方”那块的这条配方下面
+  for (const sp of flowers) {
+    for (const r of sp.recipes.filter((x) => x.uncertain)) {
+      const c = sp.colors.find((x) => x.id === r.child);
+      await page.goto(url({ species: sp.id, color: c.id }));
+      const own = answer(page).locator('.blk').first();
+      await expect(own.locator('.why', { hasText: uncertainText(r.uncertain_note) })).toBeVisible();
+      expect(await own.innerText()).not.toMatch(/[a-z]{2,}：/);
+    }
+  }
+  // 攻略节待确认：原因写在节标题下面
+  await page.goto('flowers.html');
+  for (const g of guides.filter((x) => x.uncertain)) {
+    await expect(page.locator(`[data-section="${g.id}"] > p.lab`).first()).toHaveText(uncertainText(g.uncertain_note));
+  }
+});
+
+test('矮牵牛的原因把“recipes：”“origin：”换成“配方：”“来源：”', async ({ page }) => {
+  const sp = flowers.find((x) => x.uncertain && /recipes：/.test(x.uncertain_note) && /origin：/.test(x.uncertain_note));
+  test.skip(!sp, '数据里没有同时带这两个字段名的品种');
+  await page.goto(url({ species: sp.id }));
+  const why = answer(page).locator('.head .ttl .why');
+  await expect(why).toContainText('配方：');
+  await expect(why).toContainText('来源：');
+  await expect(why).not.toContainText('recipes');
+});
+
+test('答案标题里的花色名链接：可点区域不小于 44×44', async ({ page }) => {
+  await page.goto(url({ species: LONG_SP.id, color: LONG_C.id }));
+  await expectHitArea(answer(page).locator('h2 a.lnk'));
 });

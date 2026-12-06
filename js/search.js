@@ -3,7 +3,7 @@
 // 各来源的数据在搜索框第一次获得焦点或开始输入时才加载，不增加页面首次加载的体积。
 
 import { icon } from './icons.js';
-import { esc, itemHash } from './util.js';
+import { esc, itemHash, norm, matchScore, onInput } from './util.js';
 
 const PER_GROUP = 5; // 每组先列这么多条，多出来的点“还有 N 条”再展开
 const sources = [];
@@ -24,18 +24,8 @@ function warm() {
   return Promise.all(sources.map((src) => src.entries));
 }
 
-const norm = (s) => String(s).toLowerCase().replace(/\s+/g, '');
-
 // 越小越靠前：0 完全相同，1 开头相同，2 包含；-1 不匹配
-function score(entry, q) {
-  let best = -1;
-  for (const k of [entry.title, ...(entry.keys ?? [])]) {
-    const t = norm(k);
-    const s = t === q ? 0 : t.startsWith(q) ? 1 : t.includes(q) ? 2 : -1;
-    if (s >= 0 && (best < 0 || s < best)) best = s;
-  }
-  return best;
-}
+const score = (entry, q) => matchScore([entry.title, ...(entry.keys ?? [])], q);
 
 /** 搜索：[{ group, hits }]。有完全相同或开头相同的组排在前面，同档按登记顺序。 */
 async function search(q) {
@@ -52,7 +42,7 @@ async function search(q) {
 function resultHtml(e) {
   const attrs = e.item ? `href="${esc(itemHash(e.item))}" data-item="${esc(e.item)}"` : `href="${esc(e.href)}"`;
   const sub = e.sub ? `<span class="lab">${esc(e.sub)}</span>` : '';
-  return `<li><a class="res" ${attrs}><span class="t">${esc(e.title)}</span>${sub}</a></li>`;
+  return `<li role="presentation"><a class="res" role="option" aria-selected="false" ${attrs}><span class="t">${esc(e.title)}</span>${sub}</a></li>`;
 }
 
 let uid = 0;
@@ -62,8 +52,8 @@ export function createSearch(container, { placeholder = '菜名、食材、花�
   const id = `sr${uid++}`;
   container.innerHTML = `<form class="search-box" role="search">
     <label class="search">${icon('search')}<input type="search" name="q" autocomplete="off" enterkeyhint="search"
-      placeholder="${esc(placeholder)}" aria-label="全站搜索" aria-controls="${id}" aria-autocomplete="list"></label>
-    <div class="results" id="${id}" hidden></div>
+      placeholder="${esc(placeholder)}" aria-label="全站搜索" role="combobox" aria-expanded="false" aria-controls="${id}" aria-autocomplete="list"></label>
+    <div class="results" id="${id}" role="listbox" aria-label="搜索结果" hidden></div>
   </form>`;
   const form = container.querySelector('form');
   const input = form.querySelector('input');
@@ -74,11 +64,20 @@ export function createSearch(container, { placeholder = '菜名、食材、花�
 
   const links = () => [...box.querySelectorAll('.res')];
 
+  /** 结果框展开、收起；读屏软件从 aria-expanded 知道它开着没有。 */
+  function show(on) {
+    box.hidden = !on;
+    input.setAttribute('aria-expanded', String(on));
+  }
+
   /** 选中第 i 条；-1 是不选。 */
   function setActive(i) {
     const all = links();
     active = i;
-    all.forEach((a, n) => a.classList.toggle('on', n === active));
+    all.forEach((a, n) => {
+      a.classList.toggle('on', n === active);
+      a.setAttribute('aria-selected', String(n === active));
+    });
     const cur = all[active];
     if (cur) {
       input.setAttribute('aria-activedescendant', cur.id);
@@ -90,21 +89,21 @@ export function createSearch(container, { placeholder = '菜名、食材、花�
 
   function draw() {
     box.innerHTML = groups.length
-      ? groups.map((g) => {
+      ? groups.map((g, i) => {
         const shown = open.has(g.group) ? g.hits : g.hits.slice(0, PER_GROUP);
         const more = g.hits.length - shown.length;
-        return `<section><h2>${esc(g.group)}</h2><ul>${shown.map(resultHtml).join('')}</ul>${
-          more ? `<button class="more" type="button" data-group="${esc(g.group)}">还有 ${more} 条</button>` : ''}</section>`;
+        return `<section role="group" aria-labelledby="${id}-g${i}"><h2 id="${id}-g${i}">${esc(g.group)}</h2><ul role="presentation">${shown.map(resultHtml).join('')}</ul>${
+          more ? `<button class="more" type="button" role="option" aria-selected="false" data-group="${esc(g.group)}">还有 ${more} 条</button>` : ''}</section>`;
       }).join('')
-      : '<p class="none">没有找到</p>';
+      : '<p class="none" role="option" aria-disabled="true" aria-selected="false">没有找到</p>';
     links().forEach((a, n) => { a.id = `${id}-${n}`; });
-    box.hidden = false;
+    show(true);
     setActive(-1);
   }
 
   async function update() {
     const q = norm(input.value);
-    if (!q) { box.hidden = true; return; }
+    if (!q) { show(false); return; }
     const got = await search(q);
     if (norm(input.value) !== q) return; // 等数据期间又输入了，以后一次为准
     groups = got;
@@ -112,14 +111,14 @@ export function createSearch(container, { placeholder = '菜名、食材、花�
     draw();
   }
 
-  input.addEventListener('input', update);
+  onInput(input, update);
   input.addEventListener('focus', () => {
     warm();
     update();
   });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      box.hidden = true;
+      show(false);
     } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !box.hidden) {
       e.preventDefault();
       const n = links().length;
@@ -131,7 +130,7 @@ export function createSearch(container, { placeholder = '菜名、食材、花�
     (links()[active] ?? links()[0])?.click();
   });
   form.addEventListener('focusout', (e) => {
-    if (!form.contains(e.relatedTarget)) box.hidden = true;
+    if (!form.contains(e.relatedTarget)) show(false);
   });
   // 点结果框里的东西时焦点留在搜索框，结果框不收起
   box.addEventListener('mousedown', (e) => e.preventDefault());
@@ -147,7 +146,7 @@ export function createSearch(container, { placeholder = '菜名、食材、花�
       setActive(before + first);
       return;
     }
-    if (e.target.closest('.res')) box.hidden = true;
+    if (e.target.closest('.res')) show(false);
   });
   return input;
 }

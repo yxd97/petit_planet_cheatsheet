@@ -13,7 +13,7 @@ const regions = read('starsea');
 const itemById = new Map(items.map((it) => [it.id, it]));
 
 const home = (page) => page.locator('.home-search');
-const box = (page) => home(page).getByRole('searchbox', { name: '全站搜索' });
+const box = (page) => home(page).getByRole('combobox', { name: '全站搜索' });
 const group = (page, name) => home(page).locator('.results section', { has: page.locator('h2', { hasText: new RegExp(`^${name}$`) }) });
 const hit = (page, g, title) => group(page, g).locator('.res', { has: page.locator('.t', { hasText: new RegExp(`^${title}$`) }) });
 const card = (page) => page.locator('dialog.itemcard');

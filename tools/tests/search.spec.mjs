@@ -2,7 +2,7 @@
 // 宿主用只引入 site.js 的 tools/host.html，顶栏的搜索框就是全站搜索框。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { watchErrors, expectNoHScroll, params } from './helpers.mjs';
+import { watchErrors, expectNoHScroll, params, startComposing, endComposing } from './helpers.mjs';
 import { visibleSections } from '../../js/crops-config.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
@@ -18,7 +18,7 @@ const HOST = 'tools/host.html';
 const SEARCH_DATA = ['crops.json', 'flower-guides.json', 'flowers.json', 'items.json', 'names.json', 'recipes.json', 'starsea.json'];
 const PER_GROUP = 5;
 
-const box = (page) => page.getByRole('searchbox', { name: '全站搜索' });
+const box = (page) => page.getByRole('combobox', { name: '全站搜索' });
 const results = (page) => page.locator('.site-search .results');
 const group = (page, name) => results(page).locator('section', { has: page.locator('h2', { hasText: new RegExp(`^${name}$`) }) });
 /** 组里标题正好是 title 的结果。 */
@@ -207,4 +207,33 @@ test('点物品结果弹物品小卡，结果框收起', async ({ page }) => {
   await box(page).fill('没有这种东西呀');
   await expect(results(page)).toHaveText('没有找到');
   expect(errors).toEqual([]);
+});
+
+// ---------- G3 修正 ----------
+
+test('输入法组字期间不过滤，组字结束后再过滤', async ({ page }) => {
+  await page.goto(HOST);
+  await startComposing(box(page), 'xx');
+  await expect(results(page)).toBeHidden();
+  await expect(box(page)).toHaveAttribute('aria-expanded', 'false');
+  await endComposing(box(page), RECIPE.name);
+  await expect(hit(page, '菜谱', RECIPE.name)).toBeVisible();
+});
+
+test('读屏语义：组合框、结果列表、展开状态、当前选中项', async ({ page }) => {
+  await page.goto(HOST);
+  const input = box(page);
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
+  const list = page.locator(`#${await input.getAttribute('aria-controls')}`);
+  await expect(list).toHaveAttribute('role', 'listbox');
+  await input.fill(RECIPE.name);
+  await expect(input).toHaveAttribute('aria-expanded', 'true');
+  await expect(list.getByRole('option', { name: RECIPE.name })).toHaveCount(1);
+  await expect(list.getByRole('group', { name: '菜谱' })).toHaveCount(1);
+  await input.press('ArrowDown');
+  const id = await input.getAttribute('aria-activedescendant');
+  await expect(list.locator(`[id="${id}"]`)).toHaveAttribute('aria-selected', 'true');
+  await expect(list.locator('[aria-selected="true"]')).toHaveCount(1);
+  await input.press('Escape');
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
 });

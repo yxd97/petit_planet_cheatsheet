@@ -4,12 +4,14 @@
 //   ?flower=<物品 id>                  物品小卡用：花色全名定位到花色；品种物品 id 定位到品种
 //   ?section=<攻略节 id>                滚到花卉攻略的那一节
 
-import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
+import { loadData, itemLink, icon, esc, getParam, pageHref, uncertainText, headBottom, scrollToEl, reveal } from './site.js';
 import { routeFor, recipesOf, alternatives } from './breeding.js';
 
 const QUALITIES = ['普通', '蓝', '紫', '金'];
 const qText = (q) => (q === '普通' ? '普通' : q ? `${q}品` : '品质待确认');
 const WARN = '<span class="tag warn">待确认</span>';
+/** “待确认”的原因：次要文字，写在标签下面。 */
+const why = (note) => `<span class="lab why">${esc(uncertainText(note))}</span>`;
 
 // 攻略段落里写给数据维护者的话、描述原图版面的话，不显示（原文已列进 T13 汇报）
 const HIDDEN_PARAGRAPHS = new Set([
@@ -43,16 +45,16 @@ function fl(sp, id) {
   return `<span class="fl">${flowerImg(c)}${esc(c.id)}</span>`;
 }
 
-/** 一条配方：亲本 + 亲本 → 产出（品质）。 */
-function equation(sp, r) {
+/** 一条配方：亲本 + 亲本 → 产出（品质）。待确认的配方，原因写在下一行；育种路线里不重复写（上面“配方”那块写了）。 */
+function equation(sp, r, { note = true } = {}) {
   const child = sp.colors.find((c) => c.id === r.child);
   return `<span class="eq">${fl(sp, r.parents[0])}+${fl(sp, r.parents[1])}${icon('arrow')}${fl(sp, r.child)}<span class="lab">${qText(child.quality)}</span>${
-    r.uncertain ? WARN : ''}</span>`;
+    r.uncertain ? `${WARN}${note ? why(r.uncertain_note) : ''}` : ''}</span>`;
 }
 
 function steps(sp, route) {
   return `<ol class="steps">${route.steps.map((s, i) =>
-    `<li><span class="n">${i + 1}</span>${equation(sp, s.recipe)}</li>`).join('')}</ol>`;
+    `<li><span class="n">${i + 1}</span>${equation(sp, s.recipe, { note: false })}</li>`).join('')}</ol>`;
 }
 
 // ---------- 选择器 ----------
@@ -71,7 +73,8 @@ function renderPickers() {
 function speciesHead(sp) {
   const sub = [sp.origin, sp.season].filter(Boolean).join(' · ');
   return `<div class="head"><span class="dish">${speciesImg(sp, 56)}</span>
-    <div class="ttl"><h2><span class="hl">${esc(sp.name)}</span>${sp.uncertain ? ` ${WARN}` : ''}</h2>${sub ? `<span class="lab">${esc(sub)}</span>` : ''}</div></div>`;
+    <div class="ttl"><h2 tabindex="-1"><span class="hl">${esc(sp.name)}</span>${sp.uncertain ? ` ${WARN}` : ''}</h2>${sub ? `<span class="lab">${esc(sub)}</span>` : ''}${
+  sp.uncertain ? why(sp.uncertain_note) : ''}</div></div>`;
 }
 
 function renderSpecies(sp) {
@@ -83,8 +86,8 @@ function renderColor(sp, c) {
   const own = recipesOf(sp, c.id);
   const uses = sp.recipes.filter((r) => r.parents.includes(c.id));
   const head = `<div class="head"><span class="dish">${flowerImg(c, 56)}</span>
-    <div class="ttl"><h2><span class="hl">${itemLink(c.name)}</span>${c.uncertain ? ` ${WARN}` : ''}</h2>
-    <span class="lab">${esc(sp.name)} · ${qText(c.quality)}</span></div></div>`;
+    <div class="ttl"><h2 tabindex="-1"><span class="hl">${itemLink(c.name)}</span>${c.uncertain ? ` ${WARN}` : ''}</h2>
+    <span class="lab">${esc(sp.name)} · ${qText(c.quality)}</span>${c.uncertain ? why(c.uncertain_note) : ''}</div></div>`;
 
   const parts = [head];
   const route = routeFor(sp, c.id);
@@ -179,6 +182,7 @@ function guide(g) {
   const paras = (g.paragraphs ?? []).filter((p) => p !== g.summary && !HIDDEN_PARAGRAPHS.has(p));
   return `<article class="guide sec" id="${esc(`g-${g.id}`)}" data-section="${esc(g.id)}">
     <h3><span class="hl">${esc(g.title)}</span>${g.uncertain ? ` ${WARN}` : ''}</h3>
+    ${g.uncertain ? `<p class="lab">${esc(uncertainText(g.uncertain_note))}</p>` : ''}
     ${g.summary ? `<p class="sum">${esc(g.summary)}</p>` : ''}
     ${paras.length ? `<div class="prose">${paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
     ${(g.tables ?? []).map(table).join('')}
@@ -216,26 +220,36 @@ function render() {
   answer.innerHTML = renderAnswer();
 }
 
-function select(sp, color, { share = true, reveal = false } = {}) {
+/**
+ * 选品种、花色。show：把答案滚进屏幕。focus：焦点放到哪（选择器整块重画了，原来的按钮已经不在）：
+ * 'answer' 是答案的标题（读屏软件读出选中了什么），'picker' 是重画后的同一个按钮。
+ */
+function select(sp, color, { share = true, show = false, focus = null } = {}) {
   state.sp = sp;
   state.color = color;
   render();
   if (share) {
     history.replaceState(null, '', pageHref('flowers', { species: sp?.id, color: color?.id }));
   }
-  // 答案的标题不在屏幕上半截（手机竖屏时它在选择器下面，从品质总表点过来时在上面）：滚过去
-  if (reveal) {
-    const top = answer.getBoundingClientRect().top;
-    if (top < headBottom() || top > innerHeight * 0.5) scrollToEl(answer);
+  if (focus === 'answer') answer.querySelector('h2')?.focus({ preventScroll: true });
+  if (focus === 'picker') {
+    pickers.querySelector(`.chips:not(.colors) [data-species="${CSS.escape(sp.id)}"]`)?.focus({ preventScroll: true });
   }
+  if (show) showAnswer();
 }
 
-// 吸顶顶栏的底边（平板竖屏时顶栏有两行）
-const headBottom = () => document.querySelector('.site-head').getBoundingClientRect().bottom;
-
-/** 把元素滚到顶栏下面，留 24px。 */
-function scrollToEl(el) {
-  scrollTo(0, el.getBoundingClientRect().top + scrollY - headBottom() - 24);
+/**
+ * 答案的标题不在屏幕上半截（手机竖屏时它在选择器下面，从品质总表点过来时在上面）：滚过去。
+ * 再看育种路线：第一步没露出来（手机横屏屏幕矮）就往下滚，但“配方”那块不滚出顶栏。
+ */
+function showAnswer() {
+  const top = answer.getBoundingClientRect().top;
+  if (top < headBottom() || top > innerHeight * 0.5) scrollToEl(answer);
+  const route = answer.querySelector('.route');
+  if (route) {
+    const recipeBlk = answer.querySelector('.blk');
+    reveal([[recipeBlk, route.querySelector('.steps li, p') ?? route], [answer, answer.querySelector('.head')]]);
+  }
 }
 
 main.addEventListener('click', (e) => {
@@ -243,7 +257,7 @@ main.addEventListener('click', (e) => {
   if (btn) {
     const sp = bySpecies.get(btn.dataset.species);
     const color = btn.dataset.color ? sp.colors.find((c) => c.id === btn.dataset.color) : null;
-    select(sp, color, { reveal: !!color });
+    select(sp, color, { show: !!color, focus: color ? 'answer' : 'picker' });
     return;
   }
   const go = e.target.closest('[data-goto]');
@@ -273,6 +287,6 @@ function resolveFlower(v) {
   let color = sp?.colors.find((c) => c.id === getParam('color')) ?? null;
   if (!sp && getParam('flower')) [sp, color] = resolveFlower(getParam('flower'));
   const section = getParam('section');
-  select(sp, color, { share: false, reveal: !!color && !section });
+  select(sp, color, { share: false, show: !!color && !section });
   if (section) goSection(section);
 }

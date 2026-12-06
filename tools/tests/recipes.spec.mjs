@@ -3,7 +3,8 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { watchErrors, expectNoHScroll, expectHitArea, params } from './helpers.mjs';
+import { watchErrors, expectNoHScroll, expectHitArea, params, startComposing, endComposing } from './helpers.mjs';
+import { uncertainText } from '../../js/util.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
 const recipes = read('recipes');
@@ -202,3 +203,30 @@ test('截图 菜谱-展开后点开小卡', async ({ page }, info) => {
   await page.screenshot({ path: path.resolve(DIR, `${info.project.name}-菜谱-小卡.png`) });
 });
 test.use({ deviceScaleFactor: DIR ? 2 : 1 });
+
+// ---------- G3 修正 ----------
+
+test('待确认的菜：原因用次要文字直接写在菜名下面，不靠悬停提示', async ({ page }) => {
+  for (const r of recipes.filter((x) => x.uncertain)) {
+    await page.goto(q(r.name));
+    const head = page.locator(`details.rcp[data-id="${r.id}"] summary`);
+    await expect(head.locator('.tag.warn')).toHaveText('待确认');
+    const why = head.locator('.ttl > .lab').last();
+    await expect(why).toHaveText(uncertainText(r.uncertain_note));
+    await expect(why).toBeVisible();
+    await expect(head.locator('[title]')).toHaveCount(0);
+  }
+});
+
+test('菜谱搜索：输入法组字期间不过滤、不改网址，组字结束后再过滤', async ({ page }) => {
+  await page.goto('recipes.html');
+  const box = page.getByRole('searchbox', { name: '搜索菜谱' });
+  await expect(cards(page)).toHaveCount(recipes.length);
+  await startComposing(box, "fan'qie");
+  await expect(page.locator('.rcp-empty')).toBeHidden();
+  await expect(cards(page)).toHaveCount(recipes.length);
+  expect(params(page)).toEqual({});
+  await endComposing(box, WITH_STAMINA.name);
+  await expect(cards(page)).toHaveCount(1);
+  expect(params(page)).toEqual({ q: WITH_STAMINA.name });
+});
