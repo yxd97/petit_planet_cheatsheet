@@ -286,7 +286,7 @@ test('内容很长时在小卡内部滚动，不撑破屏幕', async ({ page }) 
 test('数据文件只请求一次；空壳页不加载数据', async ({ page }) => {
   const dataRequests = [];
   page.on('request', (r) => { if (r.url().includes('/data/')) dataRequests.push(decodeURIComponent(r.url())); });
-  await page.goto('crops.html');
+  await page.goto('about.html');
   await page.waitForLoadState('networkidle');
   expect(dataRequests).toEqual([]);
 
