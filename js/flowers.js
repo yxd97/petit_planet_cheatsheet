@@ -22,7 +22,7 @@ const HIDDEN_PARAGRAPHS = new Set([
 // 布局说明里描述原图版面的话，不显示
 const HIDDEN_NOTES = new Set(['左上角 2×2 用方框圈出；24 格播种，24 格留空']);
 
-const [flowers, guides, sources] = await Promise.all([loadData('flowers'), loadData('flower-guides'), loadData('sources')]);
+const [flowers, guides] = await Promise.all([loadData('flowers'), loadData('flower-guides')]);
 
 const main = document.getElementById('main');
 const bySpecies = new Map(flowers.map((s) => [s.id, s]));
@@ -134,18 +134,6 @@ function renderTable() {
 
 // ---------- 攻略 ----------
 
-const authorOf = new Map(sources.refs.map((r) => [r.file, r.author]));
-const list = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
-
-function credit(src) {
-  const who = [];
-  if (src.wiki) who.push('B 站星布谷地 wiki');
-  for (const a of new Set(list(src.refs).map((f) => authorOf.get(f) ?? null))) {
-    who.push(a ? `${a}（玩家攻略图）` : '玩家攻略图（未署名）');
-  }
-  return `<p class="lab">出处：${esc(who.join('、'))}</p>`;
-}
-
 function table(t) {
   const head = t.headers.some((h) => h !== '')
     ? `<thead><tr>${t.headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>` : '';
@@ -188,7 +176,6 @@ function guide(g) {
     ${paras.length ? `<div class="prose">${paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
     ${(g.tables ?? []).map(table).join('')}
     ${g.layouts?.length ? `<div class="plots">${g.layouts.map(layout).join('')}</div>` : ''}
-    ${credit(g.source)}
   </article>`;
 }
 

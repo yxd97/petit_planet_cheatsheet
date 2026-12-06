@@ -88,7 +88,7 @@ registerSearchSource({
   group: '攻略',
   load: async () => {
     const [guides, crops, { visibleSections }] = await Promise.all([loadData('flower-guides'), loadData('crops'), import('./crops-config.js')]);
-    // 只收果王页显示的节；标题重名的（wiki 和玩家攻略各一节）在次要文字里标出处，和果王页目录一样
+    // 只收果王页显示的节；标题重名的（wiki 和玩家攻略各一节）在次要文字里用小字分开，和果王页目录一样
     const shown = visibleSections(crops);
     const dup = (s) => shown.filter((x) => x.title === s.title).length > 1;
     return [

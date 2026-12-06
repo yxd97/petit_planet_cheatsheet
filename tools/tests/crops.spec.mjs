@@ -95,25 +95,35 @@ test('点 related_items 的作物弹出物品小卡', async ({ page }) => {
   }
 });
 
-test('配图加载成功，在讲果王的节里，带出处说明', async ({ page }) => {
+test('配图加载成功，在讲果王的节里，图注只写图上是什么', async ({ page }) => {
   await page.goto('crops.html');
   for (const [id, f] of Object.entries(FIGURES)) {
     const img = page.locator(sec(id)).locator(`img[src="${f.src}"]`);
     await expect(img).toHaveCount(1);
     await expect.poll(() => img.evaluate((el) => (el.complete ? el.naturalWidth : 0))).toBe(f.width);
     expect(await img.evaluate((el) => el.naturalHeight)).toBe(f.height);
-    await expect(page.locator(sec(id)).locator('figcaption.lab')).toContainText('星布谷地攻略组');
+    await expect(page.locator(sec(id)).locator('figcaption.lab')).toHaveText(f.alt);
   }
 });
 
-test('出处标签：wiki / 玩家攻略都标出', async ({ page }) => {
+test('不再标出处：节标题旁只有“待确认”；页面上没有作者名', async ({ page }) => {
   await page.goto('crops.html');
   for (const s of secs) {
-    const tags = page.locator(sec(s.id)).locator('.cs-head .tag');
-    const texts = await tags.allTextContents();
-    expect(texts.includes('wiki'), s.id).toBe(!!s.source.wiki);
-    expect(texts.some((t) => t.startsWith('玩家攻略')), s.id).toBe(!!s.source.refs);
+    const head = page.locator(sec(s.id)).locator('.cs-head');
+    await expect(head.locator('a')).toHaveCount(0);
+    await expect(head.locator('.tag')).toHaveCount(s.uncertain ? 1 : 0);
+    await expect(head.locator('.tag.warn')).toHaveCount(s.uncertain ? 1 : 0);
   }
+  await expect(page.locator('.cs-list')).not.toContainText('星布谷地攻略组');
+  await expect(page.locator('.cs-list')).not.toContainText('玩家攻略');
+});
+
+test('标题重名的节，目录里分得清', async ({ page }) => {
+  await page.goto('crops.html');
+  const dups = secs.filter((s) => secs.filter((x) => x.title === s.title).length > 1);
+  expect(dups.length, '数据里有重名的节').toBeGreaterThan(0);
+  const texts = await page.locator('.toc a').allTextContents();
+  expect(new Set(texts).size).toBe(texts.length);
 });
 
 test('无横向滚动、控制台无报错、图片都加载成功', async ({ page }) => {
@@ -147,11 +157,4 @@ test('截图', async ({ page }, info) => {
   await shot('攻略图-作物品质分类', '无表头表格');
   await shot('攻略图-奇异作物', 'ABCD布局');
   await shot('作物图鉴', '图鉴');
-});
-
-test('出处标签“wiki”（外链）：可点区域不小于 44×44', async ({ page }) => {
-  await page.goto('crops.html');
-  const tags = page.locator('.cs-head a.tag');
-  await expect(tags).toHaveCount(secs.filter((s) => s.source.wiki).length);
-  for (const a of await tags.all()) await expectHitArea(a);
 });

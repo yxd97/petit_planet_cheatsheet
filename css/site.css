@@ -133,10 +133,10 @@ img{display:block;max-width:100%}
 
 /* 能点的整行：可点区域至少 44px 高 */
 .go{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:500}
-/* 可能不到 44×44 的链接（两个字的物品名、标题里的花色名、出处标签）：
+/* 可能不到 44×44 的链接（两个字的物品名、标题里的花色名）：
    透明的伪元素以链接为中心把点击范围撑到至少 44×44，样子不变。左右的间距都不小于 12px，撑开后不压到旁边的链接 */
-.rows li > a,.ttl h2 a.lnk,a.tag{position:relative}
-.rows li > a::after,.ttl h2 a.lnk::after,a.tag::after{content:"";position:absolute;inset:min(0px,calc(50% - 22px))}
+.rows li > a,.ttl h2 a.lnk{position:relative}
+.rows li > a::after,.ttl h2 a.lnk::after{content:"";position:absolute;inset:min(0px,calc(50% - 22px))}
 .rows{display:flex;flex-direction:column}
 .rows.wrap{flex-direction:row;flex-wrap:wrap;column-gap:16px}
 .rows li{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;min-height:44px}

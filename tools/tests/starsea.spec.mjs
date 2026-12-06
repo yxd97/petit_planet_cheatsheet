@@ -113,7 +113,7 @@ for (const r of mapRegions) {
   });
 }
 
-test('点星屿：详情列出全部产出，带限定词和“玩家攻略记载”', async ({ page }) => {
+test('点星屿：详情列出全部产出，带限定词；只见于玩家攻略的产出当普通产出显示，不标出处', async ({ page }) => {
   const errors = watchErrors(page);
   // 选一个既有限定词、又有只见于玩家攻略的产出的星屿
   const pick = mapRegions.flatMap((r) => r.islands.map((is) => ({ r, is })))
@@ -129,9 +129,10 @@ test('点星屿：详情列出全部产出，带限定词和“玩家攻略记�
     await expect(li.locator('a')).toHaveText(itemById.get(id).name);
     const n = (is.output_notes ?? []).find((x) => x.item === id) ?? {};
     if (n.qualifier) await expect(li).toContainText(`· ${n.qualifier}`);
-    if (n.only_refs) await expect(li.locator('.lab')).toHaveText('玩家攻略记载');
-    else await expect(li.locator('.lab')).toHaveCount(0);
+    await expect(li.locator('.lab')).toHaveCount(0);
   }
+  await expect(page.locator('.ss-detail')).not.toContainText('玩家攻略');
+  await expect(page.locator('.ss-detail .ss-dl dt')).toHaveText(['产出', '生物', '阶段']);
   await expect(page.locator('.ss-detail')).toContainText(is.creatures.join('、'));
   await expect(page.locator('.ss-detail')).toContainText(is.stage);
   await expect(page.locator('.ss-detail .tag.key')).toHaveCount(is.recommended ? 1 : 0);
@@ -219,6 +220,7 @@ test('搜带限定词的写法（如 三色+花名）：只列带这个限定词
   await search(page).fill(n.qualifier + name);
   const hit = page.locator('.ss-hit', { has: page.locator('h2', { hasText: `${name} · ${n.qualifier}` }) });
   await expect(hit.locator('a.go')).toHaveCount(want.length);
+  await expect(hit).not.toContainText('玩家攻略');
 });
 
 test('搜不到：说明没有星屿产出，有别的获取途径时能打开物品小卡', async ({ page }) => {
@@ -304,7 +306,7 @@ test(`${noMapRegion.id} 只显示清单和“暂无地图”`, async ({ page }) 
   expect(errors).toEqual([]);
 });
 
-test('区域概览：各栏和出处，长清单默认收起、展开后能点开小卡', async ({ page }) => {
+test('区域概览：各栏都在、不标出处，长清单默认收起、展开后能点开小卡', async ({ page }) => {
   const errors = watchErrors(page);
   for (const r of regions) {
     await page.goto(href(r));
@@ -313,9 +315,8 @@ test('区域概览：各栏和出处，长清单默认收起、展开后能点�
     for (const o of r.overview) {
       const row = rows.filter({ has: page.locator('h3', { hasText: new RegExp(`^${o.label}$`) }) });
       await expect(row).toHaveCount(r.overview.filter((x) => x.label === o.label).length);
-      if (o.source.wiki) await expect(row.first()).toContainText('wiki');
-      if (o.source.refs) await expect(row.first()).toContainText('玩家攻略图');
     }
+    for (const w of ['wiki', '玩家攻略', '来自', '原文']) await expect(page.locator('.ss-over')).not.toContainText(w);
     const long = r.overview.find((o) => o.items.length > 12);
     if (!long) continue;
     const fold = page.locator('details.ss-fold');

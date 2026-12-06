@@ -22,8 +22,15 @@ const UNCERTAIN = recipes.find((r) => r.uncertain && unique(r));
 const NO_SLOTS = recipes.find((r) => !r.slots.length && unique(r));
 const WITH_QUALITY = recipes.find((r) => r.slots.some((s) => s.quality) && unique(r));
 const ALIAS = recipes.flatMap((r) => allKeys(r).slice(1).map((alias) => ({ r, alias })))[0];
-// 有固定槽位、又带备注的菜：备注全部显示
-const WITH_NOTE = recipes.find((r) => r.slots.length && r.notes.length && unique(r));
+// 备注里讲出处的话（“体力值 / 难度取自玩家攻略图……”、括号里的“玩家攻略图……”）不显示
+const SOURCE_NOTE = /^(体力值|难度)取自玩家攻略图/;
+const SOURCE_PAREN = /（玩家攻略图[^）]*）/;
+// 有固定槽位、又带备注（不是讲出处的）的菜：备注全部显示
+const WITH_NOTE = recipes.find((r) => r.slots.length && r.notes.some((n) => !SOURCE_NOTE.test(n) && !SOURCE_PAREN.test(n)) && unique(r));
+// 备注只有讲出处的话的菜：不显示“备注”一栏
+const ONLY_SOURCE_NOTE = recipes.find((r) => r.slots.length && r.notes.length && r.notes.every((n) => SOURCE_NOTE.test(n)) && unique(r));
+// 备注括号里交代出处的菜：括号去掉，前面的话照常显示
+const PAREN_NOTE = recipes.find((r) => r.slots.length && r.notes.some((n) => SOURCE_PAREN.test(n)) && unique(r));
 
 const DIR = process.env.SHOTS_DIR;
 const q = (name) => `recipes.html?q=${encodeURIComponent(name)}`;
@@ -33,7 +40,7 @@ const opened = (page) => page.locator('details.rcp[open]');
 const field = (page, name) => opened(page).locator('dt', { hasText: name }).locator('xpath=following-sibling::dd[1]');
 
 test('选出的测试用菜都在数据里', () => {
-  for (const r of [WITH_STAMINA, NO_STAMINA, UNCERTAIN, NO_SLOTS, WITH_QUALITY, WITH_NOTE]) expect(r).toBeTruthy();
+  for (const r of [WITH_STAMINA, NO_STAMINA, UNCERTAIN, NO_SLOTS, WITH_QUALITY, WITH_NOTE, ONLY_SOURCE_NOTE, PAREN_NOTE]) expect(r).toBeTruthy();
   expect(ALIAS).toBeTruthy();
 });
 
@@ -174,6 +181,18 @@ test('有食材槽位的菜：备注全部显示', async ({ page }) => {
   await page.goto(q(WITH_NOTE.name));
   await expect(opened(page)).toHaveCount(1);
   for (const n of WITH_NOTE.notes) await expect(field(page, '备注')).toContainText(n);
+});
+
+test('备注里讲出处的话不显示：整条讲出处的不显示，括号里的出处去掉', async ({ page }) => {
+  await page.goto(q(ONLY_SOURCE_NOTE.name));
+  await expect(opened(page)).toHaveCount(1);
+  await expect(opened(page).locator('dt', { hasText: '备注' })).toHaveCount(0);
+  await expect(opened(page)).not.toContainText('玩家攻略图');
+  await page.goto(q(PAREN_NOTE.name));
+  await expect(opened(page)).toHaveCount(1);
+  const want = PAREN_NOTE.notes.filter((n) => !SOURCE_NOTE.test(n)).map((n) => n.replace(SOURCE_PAREN, ''));
+  await expect(field(page, '备注').locator('p')).toHaveText(want);
+  await expect(field(page, '备注')).not.toContainText('玩家攻略图');
 });
 
 // ---------- 截图（只在设了 SHOTS_DIR 时运行） ----------

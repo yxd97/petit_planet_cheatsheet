@@ -321,6 +321,22 @@ test('途径带星海区时，途径类型（钓鱼、赶海、捕虫等）和�
   }
 });
 
+test('途径说明不写出处：“玩家攻略记载，wiki 未列”不显示，括号里的限定词写成“限定：…”', async ({ page }) => {
+  const RE = /^玩家攻略记载(?:（(.+)）)?，wiki 未列$/;
+  const rows = items.flatMap((it) => it.obtain.filter((o) => RE.test(o.note ?? '')).map((o) => ({ it, q: o.note.match(RE)[1] })));
+  // 带限定词的、不带的各挑一个
+  const picks = [rows.find((x) => x.q), rows.find((x) => !x.q)];
+  for (const p of picks) expect(p).toBeTruthy();
+  for (const { it, q } of picks) {
+    await page.goto(`${HOST}${hash(it.id)}`);
+    const dd = field(page, '从哪获得');
+    await expect(dd).toBeVisible();
+    await expect(dd).not.toContainText('玩家攻略');
+    await expect(dd).not.toContainText('wiki 未列');
+    if (q) await expect(dd).toContainText(`限定：${q}`);
+  }
+});
+
 test('待确认的物品：原因用次要文字写在标题下面，字段名换成中文', async ({ page }) => {
   // 正式数据里现在没有待确认的物品：把一个物品改成待确认再打开小卡
   const id = '竹笋';

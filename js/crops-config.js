@@ -64,12 +64,3 @@ export function legendKeys(layout) {
   for (const k of Object.keys(layout.legend ?? {})) if (!seen.includes(k)) seen.push(k);
   return seen;
 }
-
-/** 出处标签：wiki 链接、玩家攻略。refs 在这个文件里全是 plants/ 下的图，作者是星布谷地攻略组。 */
-export function sourceTags(sec) {
-  const tags = [];
-  const w = sec.source.wiki;
-  if (w) tags.push({ text: 'wiki', href: Array.isArray(w) ? w[0] : w });
-  if (sec.source.refs) tags.push({ text: '玩家攻略 · 星布谷地攻略组' });
-  return tags;
-}

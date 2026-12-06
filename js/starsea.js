@@ -18,24 +18,11 @@ const state = { region: regions[0], island: null, hit: null, numOnly: false };
 
 // ---------- 数据小工具 ----------
 
-/** 星屿某个产出的说明：{ qualifier, only_refs }，没有时为空对象。 */
+/** 星屿某个产出的说明：{ qualifier }，没有时为空对象。 */
 const outNote = (is, id) => (is.output_notes ?? []).find((n) => n.item === id) ?? {};
-
-// 星屿和区的 notes 里混有写给数据维护者的话。只显示下面这几种给玩家看的，其余不显示。
-const ISLAND_NOTES = [/^玩家攻略图“特产”栏原文：/];
-const REGION_NOTES = [/^wiki 自述数据来源：/];
-const shown = (notes, keep) => (notes ?? []).filter((n) => keep.some((re) => re.test(n)));
 
 /** 星屿的称呼。没有地图的区，编号是数据里按 wiki 表格顺序暂编的，不是游戏内编号，所以不显示。 */
 const islandText = (r, is) => (r.has_map ? `${is.no} ${is.name}` : is.name);
-
-/** 来源标注：wiki / 玩家攻略图。 */
-function srcText(source) {
-  const s = [];
-  if (source?.wiki) s.push('wiki');
-  if (source?.refs) s.push('玩家攻略图');
-  return s.length ? `来自 ${s.join(' · ')}` : '';
-}
 
 /**
  * 一个物品在星海的出处：[{ region, island }] 或 [{ region, label }]（指向区）。
@@ -106,10 +93,9 @@ function search(q) {
 function placeLink(p, item) {
   if (p.island) {
     const href = pageHref('starsea', { region: p.region.id, island: p.island.no });
-    const n = outNote(p.island, item.id);
-    const extra = [n.qualifier, n.only_refs ? '玩家攻略记载' : null].filter(Boolean).join(' · ');
+    const { qualifier } = outNote(p.island, item.id);
     return `<li><a class="go" href="${esc(href)}">${p.region.has_map ? `<span class="n">${p.island.no}</span>` : ''}<span class="lnk">${esc(p.island.name)}</span></a>${
-      extra ? `<span class="lab">${esc(extra)}</span>` : ''}</li>`;
+      qualifier ? `<span class="lab">${esc(qualifier)}</span>` : ''}</li>`;
   }
   return `<li><a class="go" href="${esc(pageHref('starsea', { region: p.region.id }))}" data-hit="${esc(item.id)}">${icon('pin')}<span class="lnk">${esc(p.label)}</span></a></li>`;
 }
@@ -316,8 +302,7 @@ function renderList() {
 
 function outputRow(is, id) {
   const n = outNote(is, id);
-  return `<li>${itemLink(id, itemName(id))}${n.qualifier ? `<span>· ${esc(n.qualifier)}</span>` : ''}${
-    n.only_refs ? '<span class="lab">玩家攻略记载</span>' : ''}</li>`;
+  return `<li>${itemLink(id, itemName(id))}${n.qualifier ? `<span>· ${esc(n.qualifier)}</span>` : ''}</li>`;
 }
 
 const none = '<span class="none">暂无资料</span>';
@@ -327,14 +312,12 @@ function renderDetail() {
   const is = state.island;
   el.detail.hidden = !is;
   if (!is) { el.detail.innerHTML = ''; return; }
-  const sub = [r.name, ...(is.aliases?.length ? [`玩家攻略写作 ${is.aliases.join('、')}`] : [])].join(' · ');
-  const notes = shown(is.notes, ISLAND_NOTES);
+  const sub = [r.name, ...(is.aliases?.length ? [`也写作 ${is.aliases.join('、')}`] : [])].join(' · ');
   const rows = [
     ['产出', is.outputs.length ? `<ul class="rows wrap">${is.outputs.map((id) => outputRow(is, id)).join('')}</ul>` : none],
     ['生物', is.creatures?.length ? `<span>${esc(is.creatures.join('、'))}</span>` : none],
     ['阶段', is.stage ? `<span>${esc(is.stage)}</span>` : none],
   ];
-  if (notes.length) rows.push(['备注', notes.map((n) => `<p>${esc(n)}</p>`).join('')]);
   el.detail.innerHTML = `<div class="head">${r.has_map ? `<span class="n ss-no">${is.no}</span>` : ''}
       <div class="ttl"><h2 id="ss-detail-title"><span class="hl">${esc(is.name)}</span></h2><span class="lab">${esc(sub)}</span></div>
       ${is.recommended ? '<span class="tag key">推荐先去</span>' : ''}</div>
@@ -352,19 +335,16 @@ function renderOverview() {
   const rows = [];
   if (r.neighbors?.length) rows.push(`<div class="ss-ov-row"><h3>分布友邻</h3><p>${esc(r.neighbors.join('、'))}</p></div>`);
   for (const o of r.overview) {
-    const src = srcText(o.source);
-    const note = o.note ? `<p class="lab">${esc(o.note)}</p>` : '';
-    const head = `<h3>${esc(o.label)}</h3><span class="lab">${o.items.length > FOLD ? `${o.items.length} 种 · ` : ''}${esc(src)}</span>`;
+    const head = `<h3>${esc(o.label)}</h3>`;
     if (o.items.length > FOLD) {
       const open = o.items.includes(state.hit) ? ' open' : '';
-      rows.push(`<details class="ss-ov-row ss-fold"${open}><summary>${head}<span class="ss-chev">${icon('arrow')}</span></summary>${links(o.items)}${note}</details>`);
+      rows.push(`<details class="ss-ov-row ss-fold"${open}><summary>${head}<span class="lab">${o.items.length} 种</span><span class="ss-chev">${icon('arrow')}</span></summary>${links(o.items)}</details>`);
     } else {
-      rows.push(`<div class="ss-ov-row"><div class="ss-ov-head">${head}</div>${links(o.items)}${note}</div>`);
+      rows.push(`<div class="ss-ov-row">${head}${links(o.items)}</div>`);
     }
   }
-  const notes = shown(r.notes, REGION_NOTES);
   el.over.innerHTML = `<h2 id="ss-over-title"><span class="hl">区域概览</span> <span class="lab">${esc(r.name)}</span></h2>
-    <div class="ss-ov">${rows.join('')}</div>${notes.map((n) => `<p class="lab">${esc(n)}</p>`).join('')}`;
+    <div class="ss-ov">${rows.join('')}</div>`;
 }
 
 // ---------- 状态切换 ----------

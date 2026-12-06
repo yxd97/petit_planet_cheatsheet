@@ -2,7 +2,7 @@
 import { loadData, itemLink, icon, esc, getParam } from './site.js';
 import {
   FIGURES, ITEM_LIST, visibleSections, visibleParas, visibleTables, hasHeader,
-  noteShown, cleanLegend, cellKind, legendKeys, sourceTags,
+  noteShown, cleanLegend, cellKind, legendKeys,
 } from './crops-config.js';
 
 function layoutHtml(l) {
@@ -28,7 +28,7 @@ function tableHtml(t, solo) {
 
 function figureHtml(f) {
   return `<figure class="fig"><img src="${f.src}" width="${f.width}" height="${f.height}" alt="${esc(f.alt)}">
-    <figcaption class="lab">${esc(f.alt)} · 截自玩家攻略图（星布谷地攻略组）</figcaption></figure>`;
+    <figcaption class="lab">${esc(f.alt)}</figcaption></figure>`;
 }
 
 function sectionHtml(sec) {
@@ -36,9 +36,6 @@ function sectionHtml(sec) {
   const fig = FIGURES[sec.id];
   const tables = visibleTables(sec);
   const paras = visibleParas(sec);
-  const tags = sourceTags(sec).map((t) => (t.href
-    ? `<a class="tag" href="${esc(t.href)}" target="_blank" rel="noopener">${esc(t.text)}</a>`
-    : `<span class="tag">${esc(t.text)}</span>`)).join('');
   const vis = [
     layouts.length ? `<div class="lays">${layouts.map(layoutHtml).join('')}</div>` : '',
     fig ? figureHtml(fig) : '',
@@ -48,7 +45,7 @@ function sectionHtml(sec) {
     ? `<ul class="items">${sec.related_items.map((id) => `<li>${itemLink(id, id)}</li>`).join('')}</ul>` : '';
   const txt = paras.map((p) => `<p>${esc(p)}</p>`).join('') + items;
   return `<section class="cs${layouts.length || fig ? ' side' : ''}" id="${esc(sec.id)}" aria-labelledby="h-${esc(sec.id)}">
-    <div class="cs-head"><h2 id="h-${esc(sec.id)}">${esc(sec.title)}</h2>${tags}${sec.uncertain ? '<span class="tag warn">待确认</span>' : ''}</div>
+    <div class="cs-head"><h2 id="h-${esc(sec.id)}">${esc(sec.title)}</h2>${sec.uncertain ? '<span class="tag warn">待确认</span>' : ''}</div>
     ${sec.summary ? `<p class="sum">${esc(sec.summary)}</p>` : ''}
     ${vis ? `<div class="vis">${vis}</div>` : ''}
     ${txt ? `<div class="txt">${txt}</div>` : ''}
@@ -56,7 +53,7 @@ function sectionHtml(sec) {
 }
 
 const secs = visibleSections(await loadData('crops'));
-// 目录里标题重名的节（wiki 和玩家攻略各一节），在后面标出出处
+// 目录里标题重名的节（wiki 和玩家攻略各一节），在后面用小字分开，免得两条分不清
 const dup = (s) => secs.filter((x) => x.title === s.title).length > 1;
 const tocName = (s) => `${esc(s.title)}${dup(s) ? `<span class="lab">${s.source.wiki ? 'wiki' : '玩家攻略'}</span>` : ''}`;
 const main = document.getElementById('main');

@@ -195,10 +195,20 @@ test('花卉攻略：每节标题都在；布局格子数和数据一致；表�
       await expect(tables.nth(i).locator('tbody tr')).toHaveCount(t.rows.length);
       await expect(tables.nth(i).locator('thead')).toHaveCount(t.headers.some((h) => h !== '') ? 1 : 0);
     }
-    // 来自玩家攻略图的节标出处作者
-    if (g.source.refs) await expect(art).toContainText('远行四刻');
+    // 不再逐节写出处
+    await expect(art).not.toContainText('出处：');
+    await expect(art).not.toContainText('远行四刻');
   }
   await expectNoHScroll(page);
+});
+
+test('不加载来源数据文件 sources.json', async ({ page }) => {
+  const requests = [];
+  page.on('request', (r) => requests.push(new URL(r.url()).pathname));
+  await page.goto('flowers.html');
+  await expect(page.locator('#guides article.guide').first()).toBeAttached();
+  await page.waitForLoadState('networkidle');
+  expect(requests.filter((p) => p.endsWith('/data/sources.json'))).toEqual([]);
 });
 
 test('?section= 滚到那一节；目录链接也能跳', async ({ page }) => {

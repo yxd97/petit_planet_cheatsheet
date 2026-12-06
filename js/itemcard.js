@@ -65,8 +65,12 @@ const FLOWER_CATEGORIES = new Set(['花', '花卉品种']);
 // 大类的 notes 里只有这种句子是给玩家看的（成员没列全）；其余是数据维护说明，不显示
 const PARTIAL_NOTE = /^wiki 自述共 \d+ 种/;
 
+// 途径说明“玩家攻略记载，wiki 未列”讲的是出处，不显示；括号里的限定词照别的途径写成“限定：三色”
+const obtainNote = (n) => n?.replace(/^玩家攻略记载(?:（(.+)）)?，wiki 未列$/, (m, q) => (q ? `限定：${q}` : ''));
+
 function obtainRow(o, idx) {
-  const note = o.note ? ` <span class="lab">${esc(o.note)}</span>` : '';
+  const text = obtainNote(o.note);
+  const note = text ? ` <span class="lab">${esc(text)}</span>` : '';
   const hit = o.island && idx.islands.get(o.island);
   if (hit) {
     const href = pageHref('starsea', { region: hit.region.id, island: hit.island.no });

@@ -35,8 +35,12 @@ function slotHtml(s, names) {
     esc(names.get(s.group) ?? s.need)}</span></a>${quality}${s.count > 1 ? `<span class="lab">×${esc(s.count)}</span>` : ''}</li>`;
 }
 
+// 备注里讲出处的话不显示：“体力值 / 难度取自玩家攻略图……”整条不显示；括号里交代出处的去掉括号
+const notesShown = (notes) => notes.filter((n) => !/^(体力值|难度)取自玩家攻略图/.test(n))
+  .map((n) => n.replace(/（玩家攻略图[^）]*）/, ''));
+
 function detailHtml(r, names) {
-  const { notes } = r;
+  const notes = notesShown(r.notes);
   const paras = notes.length ? notes.map((n) => `<p>${esc(n)}</p>`).join('') : text(null);
   const rows = r.slots.length
     ? [['食材', `<ul class="slots">${r.slots.map((s) => slotHtml(s, names)).join('')}</ul>`]]
