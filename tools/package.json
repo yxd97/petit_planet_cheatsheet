@@ -5,7 +5,7 @@
   "scripts": {
     "serve": "node server.mjs",
     "test": "playwright test",
-    "size": "node size-check.mjs"
+    "size": "playwright test size --project=电脑横屏"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2"

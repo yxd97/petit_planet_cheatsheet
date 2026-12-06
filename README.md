@@ -15,8 +15,6 @@ node tools/server.mjs
 
 打开 `http://127.0.0.1:4173/petit_planet_cheatsheet/`。服务器把本目录挂在 `/petit_planet_cheatsheet/` 下，和线上 GitHub Pages 的子路径一样。所以页面里的路径一律写相对路径，不写 `/css/…` 这种绝对路径。
 
-**示例数据代替正式数据**：`data/<名字>.json` 不存在时，本地服务器返回 `data/examples/<名字>.json`。这只是本地服务器的行为，页面代码始终只读 `data/<名字>.json`。正式数据到位后自动改用正式数据，不用改任何代码。
-
 ## 测试
 
 ```
@@ -24,16 +22,21 @@ cd tools
 npm install
 npx playwright test                 # 四种视口 × 全部测试
 npx playwright test smoke           # 只跑冒烟测试
+npm run size                        # 只跑体积检查
 SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.png
 ```
 
 - 浏览器用系统装的 Edge（`playwright.config.mjs` 里的 `channel: 'msedge'`），不另下载内核。
 - 四种视口：手机竖屏 390×844、手机横屏 844×390、平板竖屏 768×1024、电脑横屏 1280×800。
 - 单个测试超时 30 秒，整轮超时 10 分钟。本地服务器由 Playwright 启动，跑完自动关掉。
+- 测试对着正式数据 `data/*.json` 跑。测试里的物品、菜名都是正式数据里有的。
 - 测试文件在 `tools/tests/`：
   - `smoke`：每页能打开、控制台没有报错、没有横向滚动、导航够得着且互通。
   - `itemcard`：物品小卡。`search`：全站搜索框外壳。
-  - `size`：体积检查，每页首次加载除图片外不超过 500KB（按未压缩的大小算），另测 `#item=` 打开小卡的情况。只在电脑横屏跑。
+  - `recipes-using`：单测“能做的菜”的判断（`js/itemcard.js` 的 `fitsSlot`、`recipesUsing`，纯函数，不开页面）。只在电脑横屏跑。
+  - `size`：体积检查，每页首次加载除图片外不超过 500KB，另测 `#item=` 打开小卡的情况。只在电脑横屏跑。
+    - **按传输大小算**：GitHub Pages 会对 HTML、CSS、JS、JSON 做 gzip 压缩，玩家下载的是压缩后的字节。所以把每个非图片响应的内容用 gzip（默认压缩级别）压一遍，累加压缩后的字节数，和 500KB 比。本地服务器本身不压缩。
+    - 输出里每页打印未压缩和 gzip 后的总数，以及每个文件的“未压缩/gzip 后”KB 数。
   - `screens`：截图，只在设了 `SHOTS_DIR` 时运行。
 - 写新页面的测试时，可以用 `tests/helpers.mjs` 里的 `watchErrors`、`expectNoHScroll`、`expectHitArea`、`params`。
 
@@ -103,7 +106,12 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
   - 标题行：图标（`has_icon` 为 `true` 时读 `assets/items/<id>.webp`，否则显示占位格，不发请求）、名称、类别和品质。标了 `uncertain` 的显示“待确认”。
   - 从哪获得（`kind` 为 `大类` 时不显示）：每条途径一行。星屿产出跳到 `starsea.html?region=<区>&island=<编号>`；只写了区的跳到 `starsea.html?region=<区>`；其他途径只显示文字和说明。
   - 包括：别的物品在 `groups` 里列了它，就列出这些物品，点了换成它们的小卡。`大类` 总是显示这一栏。
-  - 能做的菜：槽位的 `options` 里有它，或槽位的 `group` 是它本身或它所属的大类。点菜名跳到 `recipes.html?q=<菜名>`。
+  - 花卉（`category` 为 `花` 或 `花卉品种` 时，放在第一栏）：跳到 `flowers.html?flower=<物品 id>`。小卡不加载 `flowers.json`。
+  - 能做的菜：点菜名跳到 `recipes.html?q=<菜名>`。判断规则是 `js/itemcard.js` 的 `fitsSlot`（纯函数）：
+    - 槽位的 `options` 里有它：算，不看品质。
+    - 槽位的 `group` 是它本身或它所属的大类：槽位没有 `quality` 时算；有 `quality`（如 `紫`）时，物品的 `quality` 要和它一样才算。
+    - 例外：`大类` 没有品质。槽位的 `group` 就是这个大类时，不看品质也算（大类的小卡列的是用到这一类的菜）。
+    - 这道菜只靠带品质要求的槽位对上时，菜名后面标出要求，如“需紫色”。
   - 没有资料的栏写“暂无资料”。
 - 交互：手机竖屏（宽度小于 600px）从底部弹起，其他视口居中。按 Esc、点关闭按钮、点小卡外面都能关闭；关闭后焦点回到打开它的链接。可点区域都不小于 44×44。
 
@@ -140,6 +148,7 @@ registerSearchSource({
 | `recipes.html?q=番茄龙虾汤` | 菜谱页带入搜索词。搜到唯一一道菜时直接展开 |
 | `flowers.html?species=月季&color=黑绒` | 花卉页定位到品种和花色（花种 id、品种内的花色 id） |
 | `flowers.html?species=月季` | 只定位到品种 |
+| `flowers.html?flower=黑绒月季` | 值是花色全名或品种名对应的物品 id（如 `黑绒月季`、`月季`、`紫罗兰（品种）`），由花卉页解析成品种和花色。物品小卡用它 |
 | `flowers.html?section=杂交方式` | 跳到花卉攻略的某一节（`flower-guides.json` 的节 id） |
 | `crops.html?section=果王` | 跳到果王攻略的某一节（`crops.json` 的节 id） |
 | `starsea.html?region=H83` | 星海页切到某个区（星海区 id） |

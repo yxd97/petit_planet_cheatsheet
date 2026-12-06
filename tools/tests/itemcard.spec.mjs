@@ -1,53 +1,76 @@
-// 物品小卡。用示例数据（本地服务器在正式数据不存在时用 data/examples 代替）。
+// 物品小卡。对着正式数据 data/*.json。
+// 物品图标文件还没有（要等后面的任务），正式数据里 has_icon 都是 false：小卡不许请求图标，每个测试都查。
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { watchErrors, expectNoHScroll, expectHitArea, expectHash, params, withSite } from './helpers.mjs';
+import { recipesUsing } from '../../js/itemcard.js';
 
-// 示例数据里 苹果、番茄 标了 has_icon，但图标文件要等 T10 才有；只放过这两个文件的 404。
-const MISSING_ICONS = [/assets\/items\/(苹果|番茄)\.webp$/];
+const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
+const items = read('items');
+const recipes = read('recipes');
+const byId = new Map(items.map((it) => [it.id, it]));
+const dishNames = (id) => recipesUsing(byId.get(id), recipes).map(({ recipe }) => recipe.name);
 
 const card = (page) => page.locator('dialog.itemcard');
+const hash = (id) => `#item=${encodeURIComponent(id)}`;
 
-test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号', async ({ page }) => {
-  const errors = watchErrors(page, MISSING_ICONS);
-  await page.goto(`index.html#item=${encodeURIComponent('苹果')}`);
-  await expect(card(page)).toBeVisible();
-  await expect(card(page).locator('h2')).toHaveText('苹果');
-  await expect(card(page).locator('img')).toHaveAttribute('src', `assets/items/${encodeURIComponent('苹果')}.webp`);
-  await expect(card(page).locator('dt')).toHaveText(['从哪获得', '能做的菜']);
-  await expect(card(page).locator('dd').nth(1)).toHaveText('暂无资料');
+/** 记下对 assets/ 的请求（图标）。 */
+function watchAssets(page) {
+  const urls = [];
+  page.on('request', (r) => { if (r.url().includes('/assets/')) urls.push(decodeURIComponent(r.url())); });
+  return urls;
+}
 
-  // 每条途径一行：3 个星屿 + 1 条采集
-  const rows = card(page).locator('dd').first().locator('li');
-  await expect(rows).toHaveCount(4);
-  await expect(rows.nth(3)).toContainText('采集');
-  await expect(rows.nth(3)).toContainText('摇晃果树或伐木后拾取');
-
-  await expectHitArea(card(page).getByRole('button', { name: '关闭' }));
-  for (const a of await card(page).locator('a.go').all()) await expectHitArea(a);
-  await expectNoHScroll(page);
-  // 小卡完整落在视口内（顶部胶带也算）
+/** 便签完整落在视口内（顶部胶带也算）。 */
+async function expectNoteInViewport(page) {
   const box = await card(page).locator('.note').boundingBox();
   const vp = page.viewportSize();
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
   expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
+}
+
+test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号', async ({ page }) => {
+  const errors = watchErrors(page);
+  const assets = watchAssets(page);
+  await page.goto(`index.html${hash('苹果')}`);
+  await expect(card(page)).toBeVisible();
+  await expect(card(page).locator('h2')).toHaveText('苹果');
+  await expect(card(page).locator('.thumb.empty')).toBeVisible();
+  await expect(card(page).locator('img')).toHaveCount(0);
+  await expect(card(page).locator('dt')).toHaveText(['从哪获得', '能做的菜']);
+
+  // 每条途径一行：1 条采集 + 12 个星屿
+  const rows = card(page).locator('dd').first().locator('li');
+  await expect(rows).toHaveCount(byId.get('苹果').obtain.length);
+  await expect(rows.first()).toContainText('采集');
+  await expect(rows.first()).toContainText('摇晃果树或伐木后拾取获得');
+  await expect(card(page).locator('dd').nth(1).locator('a .lnk')).toHaveText(dishNames('苹果'));
+
+  await expectHitArea(card(page).getByRole('button', { name: '关闭' }));
+  for (const a of await card(page).locator('a.go').all()) {
+    await a.scrollIntoViewIfNeeded();
+    await expectHitArea(a);
+  }
+  await expectNoHScroll(page);
+  await expectNoteInViewport(page);
 
   await rows.filter({ hasText: '海岸小憩之屿' }).getByRole('link').click();
   await expect(page).toHaveURL(/\/starsea\.html\?/);
   expect(params(page)).toEqual({ region: 'H83', island: '11' });
 
   // 区内通用产出跳到区
-  await page.goto(`index.html#item=${encodeURIComponent('树胶')}`);
+  await page.goto(`index.html${hash('树胶')}`);
   await card(page).getByRole('link', { name: '禾夏‑H84区（沐雪季）' }).click();
   expect(params(page)).toEqual({ region: 'H84' });
+  expect(assets).toEqual([]);
   expect(errors).toEqual([]);
 });
 
 test('点物品链接弹小卡；Esc 关闭后焦点回到链接、网址片段清掉；没有图标时不请求图标', async ({ page }) => {
   const errors = watchErrors(page);
-  const iconRequests = [];
-  page.on('request', (r) => { if (r.url().includes('/assets/')) iconRequests.push(r.url()); });
+  const assets = watchAssets(page);
   await page.goto('recipes.html');
   await withSite(page, (m) => document.querySelector('main').insertAdjacentHTML('beforeend', `<p>${m.itemLink('瘦小番茄')}</p>`));
 
@@ -56,7 +79,7 @@ test('点物品链接弹小卡；Esc 关闭后焦点回到链接、网址片段�
   await expect(card(page)).toBeVisible();
   await expect(card(page).locator('h2')).toHaveText('瘦小番茄');
   await expect(card(page).locator('.thumb.empty')).toBeVisible();
-  await expectHash(page, `#item=${encodeURIComponent('瘦小番茄')}`);
+  await expectHash(page, hash('瘦小番茄'));
 
   await page.keyboard.press('Escape');
   await expect(card(page)).toBeHidden();
@@ -78,13 +101,13 @@ test('点物品链接弹小卡；Esc 关闭后焦点回到链接、网址片段�
   await page.mouse.click(2, 2);
   await expect(card(page)).toBeHidden();
 
-  expect(iconRequests).toEqual([]);
+  expect(assets).toEqual([]);
   expect(errors).toEqual([]);
 });
 
 test('能做的菜跳到菜谱页，网址参数正确编码', async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto(`starsea.html#item=${encodeURIComponent('瘦小番茄')}`);
+  await page.goto(`starsea.html${hash('瘦小番茄')}`);
   const dish = card(page).getByRole('link', { name: '番茄龙虾汤' });
   await expect(dish).toHaveAttribute('href', `recipes.html?q=${encodeURIComponent('番茄龙虾汤')}`);
   await dish.click();
@@ -93,20 +116,108 @@ test('能做的菜跳到菜谱页，网址参数正确编码', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
-test('大类列出成员，点成员换成成员的小卡', async ({ page }) => {
-  const errors = watchErrors(page, MISSING_ICONS);
-  await page.goto(`flowers.html#item=${encodeURIComponent('蔬菜')}`);
-  await expect(card(page).locator('dt')).toHaveText(['包括', '能做的菜']);
-  await expect(card(page).locator('dd').first().getByRole('link')).toHaveText(['番茄', '瘦小番茄']);
-  await expect(card(page).locator('dd').nth(1)).toHaveText('暂无资料');
+test('能做的菜看品质：品质不符的不列，靠品质要求对上的标出品质', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(`index.html${hash('瑰黄果王黄瓜')}`);
+  const dd = card(page).locator('dd').nth(1);
+  await expect(dd.locator('a .lnk')).toHaveText(dishNames('瑰黄果王黄瓜'));
+  for (const name of ['健康金玉沙拉', '时蔬烧烤派对', '冬虫夏草煲', '珍蔬麦饮']) {
+    await expect(dd.getByRole('link', { name })).toHaveCount(0);
+  }
+  await expect(dd.locator('li', { hasText: '梦幻锦绣香蔬宴' }).locator('.lab')).toHaveText('需金色');
+  await expect(dd.locator('li', { hasText: '梦幻舒身沙拉' }).locator('.lab')).toHaveText('需金色');
+  await expect(dd.locator('li', { hasText: '果蔬沙拉' }).locator('.lab')).toHaveCount(0);
+  await expect(dd.locator('.lab')).toHaveCount(2);
 
-  await card(page).getByRole('link', { name: '番茄', exact: true }).click();
+  // 大类：要求紫色蔬菜的菜也列出，标“需紫色”
+  await page.evaluate((h) => { location.hash = h; }, hash('蔬菜'));
+  await expect(card(page).locator('h2')).toHaveText('蔬菜');
+  await expect(card(page).locator('dd').nth(1).locator('li', { hasText: '冬虫夏草煲' }).locator('.lab')).toHaveText('需紫色');
+  expect(errors).toEqual([]);
+});
+
+test('大类列出成员，点成员换成成员的小卡', async ({ page }) => {
+  const errors = watchErrors(page);
+  const assets = watchAssets(page);
+  await page.goto(`flowers.html${hash('蔬菜')}`);
+  await expect(card(page).locator('dt')).toHaveText(['包括', '能做的菜']);
+  const members = items.filter((it) => it.groups.includes('蔬菜')).map((it) => it.name);
+  await expect(card(page).locator('dd').first().getByRole('link')).toHaveText(members);
+  await expect(card(page).locator('dd').nth(1).locator('a .lnk')).toHaveText(dishNames('蔬菜'));
+
+  const tomato = card(page).getByRole('link', { name: '番茄', exact: true });
+  await tomato.scrollIntoViewIfNeeded();
+  await tomato.click();
   await expect(card(page).locator('h2')).toHaveText('番茄');
-  await expectHash(page, `#item=${encodeURIComponent('番茄')}`);
-  // 番茄 是物品，又被 瘦小番茄 列为所属大类：三栏都有
+  await expectHash(page, hash('番茄'));
+  // 番茄 是物品，又被 瘦小番茄 等列为所属大类：三栏都有
   await expect(card(page).locator('dt')).toHaveText(['从哪获得', '包括', '能做的菜']);
-  await expect(card(page).getByRole('link', { name: '番茄龙虾汤' })).toBeVisible();
+  await expect(card(page).getByRole('link', { name: '番茄龙虾汤' })).toBeAttached();
   await expectNoHScroll(page);
+  expect(assets).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('花色和花卉品种的小卡能跳到花卉页', async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const id of ['黑绒月季', '紫罗兰（品种）']) {
+    await page.goto(`index.html${hash(id)}`);
+    await expect(card(page).locator('dt').first()).toHaveText('花卉');
+    const link = card(page).locator('dd').first().getByRole('link');
+    await expect(link).toHaveAttribute('href', `flowers.html?flower=${encodeURIComponent(id)}`);
+    await expectHitArea(link);
+    await link.click();
+    await expect(page).toHaveURL(/\/flowers\.html\?flower=/);
+    expect(params(page)).toEqual({ flower: id });
+  }
+  // 不是花的没有这一栏
+  await page.goto(`index.html${hash('番茄')}`);
+  await expect(card(page).locator('dt')).toHaveText(['从哪获得', '包括', '能做的菜']);
+  expect(errors).toEqual([]);
+});
+
+test('特别的 id（含“或”、全角括号）能编码、解码、打开', async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const id of ['素菜或荤菜', '水果或鲜花', '紫罗兰（品种）']) {
+    // 编码过的片段
+    await page.goto(`index.html${hash(id)}`);
+    await expect(card(page).locator('h2')).toHaveText(byId.get(id).name);
+    await expectHash(page, hash(id));
+    // 没编码的片段（玩家手打或别处复制来的）
+    await page.goto('about.html');
+    await page.goto(`index.html#item=${id}`);
+    await expect(card(page).locator('h2')).toHaveText(byId.get(id).name);
+    // itemLink 生成的链接
+    await page.keyboard.press('Escape');
+    await withSite(page, (m, i) => document.querySelector('main').insertAdjacentHTML('beforeend', `<p>${m.itemLink(i)}</p>`), id);
+    await page.locator(`main a[data-item="${id}"]`).click();
+    await expect(card(page).locator('h2')).toHaveText(byId.get(id).name);
+    await expectHash(page, hash(id));
+  }
+  // 从大类的成员点到品种
+  await page.locator('dialog.itemcard').getByRole('link', { name: '紫罗兰', exact: true }).click();
+  await expect(card(page).locator('h2')).toHaveText('紫罗兰');
+  expect(errors).toEqual([]);
+});
+
+test('内容很长时在小卡内部滚动，不撑破屏幕', async ({ page }) => {
+  const errors = watchErrors(page);
+  // 石块：36 条获取途径；小麦：55 道菜；蔬菜：73 个成员
+  for (const id of ['石块', '小麦', '蔬菜']) {
+    await page.goto(`index.html${hash(id)}`);
+    await expect(card(page).locator('h2')).toHaveText(id);
+    await expectNoteInViewport(page);
+    const body = card(page).locator('.note-body');
+    const { sh, ch } = await body.evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight }));
+    expect(sh, '内容比小卡高，应该在小卡内部滚动').toBeGreaterThan(ch);
+    // 滚到最后一行（最后一栏的最后一条，或“暂无资料”），它要完整露在小卡的可见区域里
+    const last = card(page).locator('dd').last().locator('li, .none').last();
+    await last.scrollIntoViewIfNeeded();
+    const [b, l] = [await body.boundingBox(), await last.boundingBox()];
+    expect(l.y).toBeGreaterThanOrEqual(b.y);
+    expect(l.y + l.height).toBeLessThanOrEqual(b.y + b.height + 1);
+    await expectNoHScroll(page);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -118,7 +229,7 @@ test('数据文件只请求一次；空壳页不加载数据', async ({ page }) 
   expect(dataRequests).toEqual([]);
 
   for (const id of ['螯龙虾', '医生虾', '螯龙虾']) {
-    await page.evaluate((h) => { location.hash = h; }, `item=${encodeURIComponent(id)}`);
+    await page.evaluate((h) => { location.hash = h; }, hash(id));
     await expect(card(page)).toBeVisible();
     await expect(card(page).locator('h2')).toHaveText(id);
     await page.keyboard.press('Escape');

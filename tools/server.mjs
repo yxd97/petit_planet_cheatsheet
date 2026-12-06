@@ -1,6 +1,5 @@
 // 本地静态服务器：把 site 目录挂在 /petit_planet_cheatsheet/ 下，模拟 GitHub Pages 的子路径。
 // 用法：node tools/server.mjs        （端口默认 4173，可用环境变量 PORT 改）
-// 正式数据 data/<名字>.json 还不存在时，用 data/examples/<名字>.json 代替（只在本服务器里，页面代码不知道）。
 
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -30,13 +29,7 @@ async function isFile(p) {
 async function resolveFile(rel) {
   const file = path.join(ROOT, rel);
   if (file !== ROOT && !file.startsWith(ROOT + path.sep)) return null;
-  if (await isFile(file)) return file;
-  const m = /^data\/([^/]+\.json)$/.exec(rel);
-  if (m) {
-    const example = path.join(ROOT, 'data', 'examples', m[1]);
-    if (await isFile(example)) return example;
-  }
-  return null;
+  return (await isFile(file)) ? file : null;
 }
 
 const server = http.createServer(async (req, res) => {

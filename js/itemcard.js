@@ -36,11 +36,32 @@ function buildIndex() {
   return indexPromise;
 }
 
-// 能做的菜：槽位的可选食材里有它，或者槽位要的大类就是它、或是它所属的大类。
-function recipesUsing(item, recipes) {
-  const keys = new Set([item.id, ...item.groups]);
-  return recipes.filter((r) => r.slots.some((s) => s.options.includes(item.id) || keys.has(s.group)));
+/**
+ * 物品能不能放进这个槽位。纯函数，不碰页面。
+ * - 槽位的 options 里点名了它：能放（不看品质）。
+ * - 槽位的 group 是它本身或它所属的大类：槽位没有品质要求时能放；有品质要求时，它的品质要和槽位的一样。
+ * - 例外：大类本身没有品质。大类的小卡列的是“用到这一类的菜”，所以槽位的 group 就是这个大类时不看品质。
+ */
+export function fitsSlot(item, slot) {
+  if (slot.options.includes(item.id)) return true;
+  if (slot.group !== item.id && !item.groups.includes(slot.group)) return false;
+  return !slot.quality || slot.quality === item.quality || (item.kind === '大类' && slot.group === item.id);
 }
+
+/**
+ * 能做的菜：[{ recipe, quality }]，按 recipes 的顺序。纯函数，不碰页面。
+ * quality：它能放进的槽位都有品质要求时，是这个要求（如“紫”）；有一个槽位不要求品质就是 null。
+ */
+export function recipesUsing(item, recipes) {
+  const out = [];
+  for (const recipe of recipes) {
+    const hits = recipe.slots.filter((s) => fitsSlot(item, s));
+    if (hits.length) out.push({ recipe, quality: hits.every((s) => s.quality) ? hits[0].quality : null });
+  }
+  return out;
+}
+
+const FLOWER_CATEGORIES = new Set(['花', '花卉品种']);
 
 function obtainRow(o, idx) {
   const note = o.note ? ` <span class="lab">${esc(o.note)}</span>` : '';
@@ -70,13 +91,18 @@ function render(item, idx) {
   const warn = item.uncertain ? ` <span class="tag warn" title="${esc(item.uncertain_note)}">待确认</span>` : '';
 
   const rows = [];
+  // 花色和花卉品种：去花卉页，由花卉页把 id 解析成品种和花色
+  if (FLOWER_CATEGORIES.has(item.category)) {
+    rows.push(['花卉', `<a class="go" href="${esc(pageHref('flowers', { flower: id }))}">${icon('flower')}<span class="lnk">${esc(item.name)}</span></a>`]);
+  }
   if (item.kind !== '大类') rows.push(['从哪获得', list(item.obtain.map((o) => obtainRow(o, idx)))]);
   if (item.kind === '大类' || members.length) {
     rows.push(['包括', list(members.map((m) =>
       `<li><a class="go" href="${esc(itemHash(m.id))}" data-item="${esc(m.id)}"><span class="lnk">${esc(m.name)}</span></a></li>`), 'rows wrap')]);
   }
-  rows.push(['能做的菜', list(recipesUsing(item, idx.recipes).map((r) =>
-    `<li><a class="go" href="${esc(pageHref('recipes', { q: r.name }))}">${icon('pot')}<span class="lnk">${esc(r.name)}</span></a></li>`), 'rows wrap')]);
+  rows.push(['能做的菜', list(recipesUsing(item, idx.recipes).map(({ recipe: r, quality }) =>
+    `<li><a class="go" href="${esc(pageHref('recipes', { q: r.name }))}">${icon('pot')}<span class="lnk">${esc(r.name)}</span></a>${
+      quality ? `<span class="lab">需${esc(quality)}色</span>` : ''}</li>`), 'rows wrap')]);
 
   return `<article class="note">
     <div class="head">${thumb}
