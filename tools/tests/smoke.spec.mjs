@@ -71,7 +71,7 @@ test('站点根地址跳到子路径首页', async ({ page }) => {
   await expect(page.locator('.site-nav a')).toHaveCount(5);
 });
 
-// ---------- 坏网址、数据读不到（G3 S18、S20） ----------
+// ---------- 坏网址、数据读不到 ----------
 
 // 每页打开后一定有的内容（数据渲染出来的东西）
 const READY = {

@@ -236,7 +236,7 @@ test('无横向滚动、控制台无报错、图片全部加载成功', async ({
   expect(errors).toEqual([]);
 });
 
-// ---------- G3 修正 ----------
+// ---------- 定位和焦点、待确认的原因、花色名链接的可点区域 ----------
 
 // 步数最多的花色：路线最长，最容易被挤出屏幕
 const [LONG_SP, LONG_C] = [...byName.values()].filter(([sp, c]) => routeFor(sp, c.id).status === 'ok')

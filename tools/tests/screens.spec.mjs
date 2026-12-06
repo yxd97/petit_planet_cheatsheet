@@ -1,5 +1,5 @@
 // 截图（渲染验收用）。只在设了环境变量 SHOTS_DIR 时运行，图存到该目录：<视口>-<名字>.png。
-// 例：SHOTS_DIR=../../work/logs/T11b_screens npx playwright test screens
+// 例：SHOTS_DIR=<截图目录> npx playwright test screens
 // 小卡截图用正式数据：作物、大类、生物、花色、花卉品种，以及途径很多（石块）、菜很多（小麦）的长小卡。
 // 长小卡另截一张“滚到底”的，看小卡内部滚动后最后一行有没有被遮住。
 // 按 2 倍像素密度截图，看高分屏上图标糊不糊。

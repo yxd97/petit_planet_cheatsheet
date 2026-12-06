@@ -5,7 +5,7 @@
     python tools/validate_data.py --check-assets      # 另查图标文件
     python tools/validate_data.py --data-dir data/examples --assets-dir <目录>
 
-依赖：jsonschema（装在 work/.venv：pip install jsonschema）。
+依赖：jsonschema（pip install jsonschema；建虚拟环境的步骤见 README.md 的“数据”一节）。
 有问题时打印每一条问题（哪个文件、哪条记录、什么问题），退出码 1；没问题退出码 0。
 
 检查内容：

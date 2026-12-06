@@ -47,6 +47,8 @@ document.getElementById('ab-upstream').innerHTML =
 
 // ---------- 玩家攻略图：按文件夹（主题）分组 ----------
 const TOPIC = { cooking: '菜谱', flowers: '花卉', plants: '果王', exploration: '星海' };
+/** 平台只写图上看得到的；数据里没写或写“未标明”的显示“平台未标明”。 */
+const platformText = (p) => (!p || p.includes('未标明') ? '平台未标明' : p);
 const refGroups = new Map();
 for (const r of sources.refs) {
   const topic = TOPIC[r.file.split('/')[0]];
@@ -55,7 +57,7 @@ for (const r of sources.refs) {
   refGroups.get(key).n += 1;
 }
 document.getElementById('ab-refs-list').innerHTML = [...refGroups.values()].map((g) =>
-  `<li><span class="ab-who">${g.author ? esc(g.author) : '未署名'}</span><span class="lab">${esc(g.topic)} · ${g.n} 张 · ${esc(g.platform)}${g.author ? '' : '截图'}</span></li>`).join('');
+  `<li><span class="ab-who">${g.author ? esc(g.author) : '未署名'}</span><span class="lab">${esc(g.topic)} · ${g.n} 张 · ${esc(platformText(g.platform))}</span></li>`).join('');
 // 体力值 wiki 暂无、取自菜谱截图的菜（数据里备注写“体力值取自玩家攻略图”）
 fill('refsStamina', recipes.filter((r) => r.notes?.some((n) => n.startsWith('体力值取自玩家攻略图'))).length);
 

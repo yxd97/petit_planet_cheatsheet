@@ -1,5 +1,5 @@
 // 星海页截图（渲染验收用）。只在设了 SHOTS_DIR 时运行，图存到该目录：<视口>-星海-<名字>.png。
-// 例：SHOTS_DIR=../../work/logs/T15_screens npx playwright test starsea-screens
+// 例：SHOTS_DIR=<截图目录> npx playwright test starsea-screens
 import { test } from '@playwright/test';
 import path from 'node:path';
 

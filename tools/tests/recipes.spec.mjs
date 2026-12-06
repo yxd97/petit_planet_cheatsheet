@@ -204,7 +204,7 @@ test('截图 菜谱-展开后点开小卡', async ({ page }, info) => {
 });
 test.use({ deviceScaleFactor: DIR ? 2 : 1 });
 
-// ---------- G3 修正 ----------
+// ---------- 待确认的原因、输入法组字 ----------
 
 test('待确认的菜：原因用次要文字直接写在菜名下面，不靠悬停提示', async ({ page }) => {
   for (const r of recipes.filter((x) => x.uncertain)) {

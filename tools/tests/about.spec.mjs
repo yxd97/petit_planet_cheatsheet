@@ -48,7 +48,22 @@ test('要点 1 数据来源：wiki 链接；玩家攻略图的作者；菜谱截
   for (const author of new Set(sources.refs.map((r) => r.author).filter(Boolean))) await expect(list).toContainText(author);
   const unnamed = sources.refs.filter((r) => !r.author);
   expect(unnamed.every((r) => r.file.startsWith('cooking/'))).toBe(true);
-  await expect(list.locator('li', { hasText: '未署名' })).toContainText(`菜谱 · ${unnamed.length} 张`);
+  // 按“主题 | 作者 | 平台”分组，每组一行；平台照数据写，没写或写“未标明”的显示“平台未标明”
+  const TOPIC = { cooking: '菜谱', flowers: '花卉', plants: '果王', exploration: '星海' };
+  const groups = new Map();
+  for (const r of sources.refs) {
+    const key = `${TOPIC[r.file.split('/')[0]]}|${r.author ?? ''}|${r.platform ?? ''}`;
+    groups.set(key, (groups.get(key) ?? 0) + 1);
+  }
+  const want = [...groups].map(([k, n]) => {
+    const [topic, author, platform] = k.split('|');
+    return `${author || '未署名'}${topic} · ${n} 张 · ${!platform || platform.includes('未标明') ? '平台未标明' : platform}`;
+  });
+  expect(await list.locator('li').evaluateAll((els) => els.map((e) => e.textContent))).toEqual(want);
+  // 概括的句子里不写平台
+  for (const id of ['#ab-from', 'section:has(#ab-refs) p']) {
+    for (const t of await page.locator(id).allTextContents()) expect(t).not.toMatch(/小红书|平台/);
+  }
   // 体力值取自未署名菜谱截图的菜：数字一致，而且这些菜引用的攻略图都是未署名的菜谱截图
   await expect(num(page, 'refsStamina')).toHaveText(String(staminaFromRefs.length));
   expect(staminaFromRefs.length).toBeGreaterThan(0);

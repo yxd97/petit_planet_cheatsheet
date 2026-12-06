@@ -304,7 +304,7 @@ test('数据文件只请求一次；宿主页不加载数据', async ({ page }) 
   expect(dataRequests.map((u) => u.split('/').pop()).sort()).toEqual(['items.json', 'recipes.json', 'starsea.json']);
 });
 
-// ---------- G3 修正 ----------
+// ---------- 途径类型、待确认的原因、两个字的物品名的可点区域 ----------
 
 // 途径只写了区、类型不是星屿产出的物品（钓鱼、赶海、捕虫等）：每种类型挑一个
 const REGION_ONLY = items.flatMap((it) => it.obtain.filter((o) => o.region && !o.island && o.type !== '星屿产出').map((o) => ({ it, o })));

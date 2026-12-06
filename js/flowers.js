@@ -13,7 +13,7 @@ const WARN = '<span class="tag warn">待确认</span>';
 /** “待确认”的原因：次要文字，写在标签下面。 */
 const why = (note) => `<span class="lab why">${esc(uncertainText(note))}</span>`;
 
-// 攻略段落里写给数据维护者的话、描述原图版面的话，不显示（原文已列进 T13 汇报）
+// 攻略段落里写给数据维护者的话、描述原图版面的话，不显示（逐条列在下面）
 const HIDDEN_PARAGRAPHS = new Set([
   '花色页“用途”一栏：白矮牵牛写“演出道具”，黑绒月季写“演出道具、杂交花”。',
   '14 种花 • 48 组配方',

@@ -1,5 +1,5 @@
 // 花卉页截图（渲染验收用）。只在设了环境变量 SHOTS_DIR 时运行，图存到该目录：<视口>-花卉-<名字>.png。
-// 例：SHOTS_DIR=../../work/logs/T13_screens npx playwright test flowers-screens
+// 例：SHOTS_DIR=<截图目录> npx playwright test flowers-screens
 // 按 2 倍像素密度截图，看高分屏上图标糊不糊。整页长截图另存一张“全页”。
 import { test } from '@playwright/test';
 import path from 'node:path';

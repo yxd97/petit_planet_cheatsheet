@@ -21,7 +21,7 @@ const state = { region: regions[0], island: null, hit: null, numOnly: false };
 /** 星屿某个产出的说明：{ qualifier, only_refs }，没有时为空对象。 */
 const outNote = (is, id) => (is.output_notes ?? []).find((n) => n.item === id) ?? {};
 
-// 星屿和区的 notes 里混有写给数据维护者的话。只显示下面这几种给玩家看的，其余不显示（原文列在 T15 汇报里）。
+// 星屿和区的 notes 里混有写给数据维护者的话。只显示下面这几种给玩家看的，其余不显示。
 const ISLAND_NOTES = [/^玩家攻略图“特产”栏原文：/];
 const REGION_NOTES = [/^wiki 自述数据来源：/];
 const shown = (notes, keep) => (notes ?? []).filter((n) => keep.some((re) => re.test(n)));

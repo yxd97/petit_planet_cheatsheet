@@ -1,4 +1,4 @@
-// 全流程测试：对应工作计划第 1.2 节的原则。“从输入关键词到看到答案最多点 2 下”：打字不算，点击用 tap() 记数。
+// 全流程测试：对应本站的设计原则“从输入关键词到看到答案最多点 2 下”：打字不算，点击用 tap() 记数。
 // 期望值都从 data/*.json 读。四种视口都跑。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';

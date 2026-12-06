@@ -9,3 +9,6 @@ tools/.cache/
 # Python
 __pycache__/
 *.pyc
+
+# Python 虚拟环境（README 让读者在仓库目录里建）
+.venv/
