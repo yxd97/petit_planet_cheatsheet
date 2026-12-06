@@ -54,6 +54,17 @@ test('六个页面通过导航互相跳转', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// 图片加载失败（如图标 404）也算报错：上面每页的“无报错”检查和小卡测试都靠 watchErrors 抓它。
+test('图片 404 会被记成报错', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('index.html');
+  await page.waitForLoadState('networkidle');
+  expect(errors).toEqual([]);
+  await page.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend',
+    '<img alt="" src="assets/items/%E4%B8%8D%E5%AD%98%E5%9C%A8.webp">'));
+  await expect.poll(() => errors.some((e) => e.includes('HTTP 404') && e.includes('assets/items/不存在.webp'))).toBe(true);
+});
+
 test('站点根地址跳到子路径首页', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/petit_planet_cheatsheet\/$/);

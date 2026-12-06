@@ -2,11 +2,13 @@
 // 例：SHOTS_DIR=../../work/logs/T11b_screens npx playwright test screens
 // 小卡截图用正式数据：作物、大类、生物、花色、花卉品种，以及途径很多（石块）、菜很多（小麦）的长小卡。
 // 长小卡另截一张“滚到底”的，看小卡内部滚动后最后一行有没有被遮住。
+// 按 2 倍像素密度截图，看高分屏上图标糊不糊。
 import { test } from '@playwright/test';
 import path from 'node:path';
 import { PAGES, withSite } from './helpers.mjs';
 
 const DIR = process.env.SHOTS_DIR;
+test.use({ deviceScaleFactor: 2 });
 const card = (id, page = 'index.html') => `${page}#item=${encodeURIComponent(id)}`;
 const SHOTS = [
   ...PAGES.map((p) => [p.replace('.html', ''), p]),
@@ -19,6 +21,7 @@ const SHOTS = [
   ['小卡-紫罗兰（品种）', card('紫罗兰（品种）', 'flowers.html')],
   ['小卡-石块', card('石块')],
   ['小卡-小麦', card('小麦')],
+  ['小卡-苹果树', card('苹果树')], // 没有图标
   ['部件样例', 'tools/parts.html'],
 ];
 const SCROLLED = ['蔬菜', '石块', '小麦'];

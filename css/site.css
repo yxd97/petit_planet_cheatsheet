@@ -122,6 +122,8 @@ img{display:block;max-width:100%}
 .rows{display:flex;flex-direction:column}
 .rows.wrap{flex-direction:row;flex-wrap:wrap;column-gap:16px}
 .rows li{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;min-height:44px}
+/* 每条的第一段（链接或文字）占满 44px 高：说明折到下一行时，第一行仍和左边的栏名（dt，行高 44px）对齐 */
+.rows li > :first-child{display:inline-flex;align-items:center;min-height:44px}
 
 /* ---------- 表格 ---------- */
 .table-wrap{overflow-x:auto}

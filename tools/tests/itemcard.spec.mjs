@@ -1,5 +1,6 @@
 // 物品小卡。对着正式数据 data/*.json。
-// 物品图标文件还没有（要等后面的任务），正式数据里 has_icon 都是 false：小卡不许请求图标，每个测试都查。
+// 图标看 has_icon：为 true 时小卡请求 assets/items/<物品 id>.webp，要返回 200 并真的显示出来；
+// 不为 true 时显示占位格，不许请求图标。期望值都从数据里读，不写死哪个物品有没有图标。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { watchErrors, expectNoHScroll, expectHitArea, expectHash, params, withSite } from './helpers.mjs';
@@ -16,12 +17,41 @@ const card = (page) => page.locator('dialog.itemcard');
 const field = (page, name) => card(page).locator('dt', { hasText: name }).locator('xpath=following-sibling::dd[1]');
 const hash = (id) => `#item=${encodeURIComponent(id)}`;
 
-/** 记下对 assets/ 的请求（图标）。 */
+/** 记下对 assets/ 的响应：[{ path: 'assets/…'（已解码）, status }]。 */
 function watchAssets(page) {
-  const urls = [];
-  page.on('request', (r) => { if (r.url().includes('/assets/')) urls.push(decodeURIComponent(r.url())); });
-  return urls;
+  const list = [];
+  page.on('response', (r) => {
+    const p = decodeURIComponent(new URL(r.url()).pathname);
+    const i = p.indexOf('/assets/');
+    if (i >= 0) list.push({ path: p.slice(i + 1), status: r.status() });
+  });
+  return list;
 }
+
+const hasIcon = (id) => byId.get(id).has_icon === true;
+
+/** 小卡标题行的图标按 has_icon：有图标就要加载成功、真的显示（自然宽度大于 0）；没有就是占位格、没有 img。 */
+async function expectThumb(page, id) {
+  if (hasIcon(id)) {
+    const img = card(page).locator('.thumb img');
+    await expect(img).toHaveAttribute('src', `assets/items/${encodeURIComponent(id)}.webp`);
+    await expect.poll(() => img.evaluate((el) => (el.complete ? el.naturalWidth : 0))).toBeGreaterThan(0);
+    await expect(card(page).locator('.thumb.empty')).toHaveCount(0);
+  } else {
+    await expect(card(page).locator('.thumb.empty')).toBeVisible();
+    await expect(card(page).locator('img')).toHaveCount(0);
+  }
+}
+
+/** 请求过的图标正好是打开过的、有图标的物品的图标，并且都返回 200。 */
+function expectIconRequests(assets, ids) {
+  const want = [...new Set(ids.filter(hasIcon).map((id) => `assets/items/${id}.webp`))].sort();
+  expect([...new Set(assets.map((a) => a.path))].sort()).toEqual(want);
+  for (const a of assets) expect(a.status, a.path).toBe(200);
+}
+
+// 没有图标的物品：从数据里挑一种树
+const NO_ICON = items.find((it) => it.kind === '物品' && it.category === '树木' && it.has_icon !== true)?.id;
 
 /** 便签完整落在视口内（顶部胶带也算）。 */
 async function expectNoteInViewport(page) {
@@ -39,8 +69,7 @@ test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号'
   await page.goto(`index.html${hash('苹果')}`);
   await expect(card(page)).toBeVisible();
   await expect(card(page).locator('h2')).toHaveText('苹果');
-  await expect(card(page).locator('.thumb.empty')).toBeVisible();
-  await expect(card(page).locator('img')).toHaveCount(0);
+  await expectThumb(page, '苹果');
   await expect(card(page).locator('dt')).toHaveText(['从哪获得', '能做的菜']);
 
   // 每条途径一行：1 条采集 + 12 个星屿
@@ -66,11 +95,11 @@ test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号'
   await page.goto(`index.html${hash('树胶')}`);
   await field(page, '从哪获得').getByRole('link', { name: '禾夏‑H84区（沐雪季）' }).click();
   expect(params(page)).toEqual({ region: 'H84' });
-  expect(assets).toEqual([]);
+  expectIconRequests(assets, ['苹果', '树胶']);
   expect(errors).toEqual([]);
 });
 
-test('点物品链接弹小卡；Esc 关闭后焦点回到链接、网址片段清掉；没有图标时不请求图标', async ({ page }) => {
+test('点物品链接弹小卡；Esc 关闭后焦点回到链接、网址片段清掉', async ({ page }) => {
   const errors = watchErrors(page);
   const assets = watchAssets(page);
   await page.goto('recipes.html');
@@ -80,7 +109,7 @@ test('点物品链接弹小卡；Esc 关闭后焦点回到链接、网址片段�
   await link.click();
   await expect(card(page)).toBeVisible();
   await expect(card(page).locator('h2')).toHaveText('瘦小番茄');
-  await expect(card(page).locator('.thumb.empty')).toBeVisible();
+  await expectThumb(page, '瘦小番茄');
   await expectHash(page, hash('瘦小番茄'));
 
   await page.keyboard.press('Escape');
@@ -103,6 +132,18 @@ test('点物品链接弹小卡；Esc 关闭后焦点回到链接、网址片段�
   await page.mouse.click(2, 2);
   await expect(card(page)).toBeHidden();
 
+  expectIconRequests(assets, ['瘦小番茄']);
+  expect(errors).toEqual([]);
+});
+
+test('没有图标的物品显示占位格，不请求任何图标', async ({ page }) => {
+  expect(NO_ICON, '数据里应该有没有图标的树').toBeTruthy();
+  const errors = watchErrors(page);
+  const assets = watchAssets(page);
+  await page.goto(`index.html${hash(NO_ICON)}`);
+  await expect(card(page).locator('h2')).toHaveText(byId.get(NO_ICON).name);
+  await expectThumb(page, NO_ICON);
+  await page.waitForLoadState('networkidle');
   expect(assets).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -143,6 +184,7 @@ test('大类列出成员，点成员换成成员的小卡', async ({ page }) => 
   const assets = watchAssets(page);
   await page.goto(`flowers.html${hash('蔬菜')}`);
   await expect(card(page).locator('dt')).toHaveText(['包括', '能做的菜']);
+  await expectThumb(page, '蔬菜');
   const members = items.filter((it) => it.groups.includes('蔬菜')).map((it) => it.name);
   await expect(field(page, '包括').getByRole('link')).toHaveText(members);
   await expect(field(page, '能做的菜').locator('a .lnk')).toHaveText(dishNames('蔬菜'));
@@ -152,11 +194,12 @@ test('大类列出成员，点成员换成成员的小卡', async ({ page }) => 
   await tomato.click();
   await expect(card(page).locator('h2')).toHaveText('番茄');
   await expectHash(page, hash('番茄'));
+  await expectThumb(page, '番茄');
   // 番茄 是物品，又被 瘦小番茄 等列为所属大类：三栏都有
   await expect(card(page).locator('dt')).toHaveText(['从哪获得', '包括', '能做的菜']);
   await expect(field(page, '能做的菜').getByRole('link', { name: '番茄龙虾汤' })).toBeAttached();
   await expectNoHScroll(page);
-  expect(assets).toEqual([]);
+  expectIconRequests(assets, ['蔬菜', '番茄']);
   expect(errors).toEqual([]);
 });
 
