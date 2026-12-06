@@ -8,54 +8,21 @@
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/about.css">
 <script type="module" src="js/site.js"></script>
-<script type="module" src="js/about.js"></script>
 </head>
 <body>
 <main class="page about" id="main">
-  <!-- 带 data-n 的数字和 id 为 ab-quotes、ab-upstream 的内容由 js/about.js 填：
-       数字从 data/sources.json、data/items.json、data/recipes.json 算；wiki 页面上写的出处读 data/wiki-statements.json。 -->
   <section class="sec" aria-labelledby="ab-top">
     <h1 id="ab-top"><span class="hl">关于</span></h1>
     <dl class="ab-sum">
       <dt>这是什么</dt>
       <dd id="ab-what">玩家整理的《星布谷地》非官方攻略站。数据可能有错或过时，以游戏内为准。</dd>
       <dt>数据来源</dt>
-      <dd id="ab-from">整理自 <a class="lnk" href="https://wiki.biligame.com/xbgd/%E9%A6%96%E9%A1%B5">B 站《星布谷地》wiki</a> 和玩家攻略图。本站自己没有对游戏做解包等逆向操作。</dd>
+      <dd id="ab-from">整理自 <a class="lnk" href="https://wiki.biligame.com/xbgd/%E9%A6%96%E9%A1%B5">B 站《星布谷地》wiki</a> 和玩家社区攻略，包括远行四刻、星布谷地攻略组、猫冲冲等玩家的攻略图。</dd>
       <dt>许可</dt>
-      <dd id="ab-license">数据和攻略文字沿用 wiki 首页的 <a class="lnk" href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a> 协议（署名、相同方式共享）。转载请注明出处，并沿用同一协议。</dd>
+      <dd id="ab-license">数据和攻略文字采用 <a class="lnk" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 协议（署名、非商业性使用、相同方式共享）。转载请注明出处，不得商用，并沿用同一协议。</dd>
       <dt>素材版权</dt>
       <dd id="ab-art">游戏内的美术素材和名称，版权归游戏官方所有。</dd>
     </dl>
-  </section>
-
-  <section class="sec" aria-labelledby="ab-text">
-    <h2 id="ab-text"><span class="hl">文字数据</span></h2>
-    <div class="blk">
-      <p>菜谱、物品、花卉配方、星屿产出等基础数据整理自 wiki 的 <b data-n="pages">…</b> 个页面。</p>
-      <p>这些页面上写的出处，按页面类别列在下面，引号里是页面上的原话。这些资料怎么采集的，wiki 没有写明，本站不替它们下结论。</p>
-      <dl class="ab-quotes" id="ab-quotes"></dl>
-      <p id="ab-upstream"></p>
-      <p>每种写法的例子见<a class="lnk" href="data/wiki-statements.json">出处统计文件</a>（<span data-n="statDate">…</span> 统计）。</p>
-    </div>
-  </section>
-
-  <section class="sec" aria-labelledby="ab-refs">
-    <h2 id="ab-refs"><span class="hl">玩家攻略图</span></h2>
-    <div class="blk">
-      <p>种植布局、果王攻略、星海地图上的星屿位置等内容，也整理自玩家攻略图。</p>
-      <ul class="ab-refs" id="ab-refs-list"></ul>
-      <p id="ab-refs-stamina"><b data-n="refsStamina">…</b> 道菜的体力值 wiki 暂无，取自上面未署名的菜谱截图。</p>
-    </div>
-  </section>
-
-  <section class="sec" aria-labelledby="ab-icons">
-    <h2 id="ab-icons"><span class="hl">图标</span></h2>
-    <div class="blk">
-      <p>本站用到 <b data-n="assets">…</b> 张图：<b data-n="assetsWiki">…</b> 张来自 wiki 的文件页，<b data-n="assetsRefs">…</b> 张配图截自玩家攻略图（<span data-n="refsAssetAuthor">…</span>）。本站自己没有对游戏做解包。</p>
-      <p>wiki 文件页对这些图的来路写法不一样，按原话分开说：</p>
-      <dl class="ab-icons" id="ab-icons-list"></dl>
-      <p>每张图的出处记在<a class="lnk" href="data/sources.json">来源数据文件</a>里。</p>
-    </div>
   </section>
 
   <section class="sec" aria-labelledby="ab-marks">
@@ -63,22 +30,18 @@
     <dl class="ab-marks">
       <dt><span class="tag warn">待确认</span></dt>
       <dd>资料读不清或拿不准的地方。</dd>
-      <dt><span class="lab">玩家攻略记载</span></dt>
-      <dd>星屿产出里，玩家攻略图上有、wiki 没列的。</dd>
-      <dt>钓鱼、赶海、捕虫</dt>
-      <dd>鱼、海岸生物、陆地生物的获取方式，是按 wiki 图鉴的分类归的，wiki 页面上没有明说。</dd>
-      <dt>没有图标</dt>
-      <dd><span data-n="noIcon">…</span> 个物品没有图标：wiki 上没有，或者 wiki 上的图和名字对不上，所以没放。</dd>
     </dl>
   </section>
 
   <section class="sec" aria-labelledby="ab-more">
     <h2 id="ab-more"><span class="hl">其他</span></h2>
     <div class="blk">
-      <p id="ab-license-note">wiki 的“关于本站”页另写着 CC BY-NC-SA 3.0，和首页的说法不一致。本站按首页的 CC BY-SA 4.0。两处原文都记在<a class="lnk" href="data/sources.json">来源数据文件</a>的许可说明里。</p>
-      <p>wiki 自述部分资料是测试版本的记录，可能和正式服不一样。</p>
+      <p>部分资料是测试版本的记录，可能和正式服不一样。</p>
+      <p>鱼、海岸生物、陆地生物的获取方式（钓鱼、赶海、捕虫），是按 wiki 图鉴的分类归的。</p>
+      <p>有些物品没有图标。</p>
       <p>不要账号，没有广告和统计脚本。</p>
       <p>仓库：<a class="lnk" href="https://github.com/yxd97/petit_planet_cheatsheet">github.com/yxd97/petit_planet_cheatsheet</a></p>
+      <p id="ab-talk">有问题、发现数据错误，到仓库的 <a class="lnk" href="https://github.com/yxd97/petit_planet_cheatsheet/discussions">Discussions</a> 留言。</p>
     </div>
   </section>
 </main>

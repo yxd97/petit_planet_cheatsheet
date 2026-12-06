@@ -80,7 +80,7 @@ const READY = {
   'flowers.html': '.pickers button[data-species]',
   'crops.html': 'section.cs',
   'starsea.html': '.ss-tabs a',
-  'about.html': '#ab-refs-list li',
+  'about.html': '#ab-license a',
 };
 // 截坏的值：“竹笋”编码后截掉最后 3 个字符
 const BROKEN = '%E7%AB%B9%E7%AC';

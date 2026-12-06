@@ -274,7 +274,7 @@
 | `islands[].no` | 是 | 区内编号，网址参数 `island=` 用它。用 refs 地图上的编号；没有地图资料的区按 wiki 表格顺序从 1 编 |
 | `islands[].name` / `aliases` | name | 星屿名 |
 | `islands[].outputs` | 是 | 产出（物品 id），照 wiki 顺序；只有 refs 列了的产出接在后面。搜索和物品小卡只看这一项 |
-| `islands[].output_notes` | | 可选，给 `outputs` 里的个别产出加说明：`[{ "item", "qualifier", "only_refs" }]`。`item` 必须也在 `outputs` 里；`qualifier` 是限定词，照来源写（如 refs 的“紫罗兰三色”记成 `{"item": "紫罗兰", "qualifier": "三色"}`）；`only_refs: true` 表示只有 refs 列了、wiki 没列，页面显示“玩家攻略记载”（声明页说明这个标记的意思） |
+| `islands[].output_notes` | | 可选，给 `outputs` 里的个别产出加说明：`[{ "item", "qualifier", "only_refs" }]`。`item` 必须也在 `outputs` 里；`qualifier` 是限定词，照来源写（如 refs 的“紫罗兰三色”记成 `{"item": "紫罗兰", "qualifier": "三色"}`）；`only_refs: true` 表示只有 refs 列了、wiki 没列（只做记录，页面不显示） |
 | `islands[].creatures` | | 生物，照来源的文字写，如 `虫群`、`河鱼/海鱼群`。不指向物品 |
 | `islands[].stage` | | `基础` / `2阶段` / `null` |
 | `islands[].recommended` | | refs 标了“推荐先去” |
@@ -342,12 +342,12 @@
 
 | 键 | 说明 |
 |---|---|
-| `wiki` | `site` 首页网址、`license` 许可、`license_url`、`license_note`（许可说法不一致时照录原文）、`pages` 用到的页面：`{ "title", "url", "fetched_at": "YYYY-MM-DD", "wiki_says_datamined", "note" }` |
+| `wiki` | `site` 首页网址、`license` 本站数据和攻略文字的许可（`CC BY-NC-SA 4.0`）、`license_url`、`license_note`（许可的补充说明）、`pages` 用到的页面：`{ "title", "url", "fetched_at": "YYYY-MM-DD", "wiki_says_datamined", "note" }` |
 | `refs` | 每张图：`{ "file", "author"（未署名写 null）, "platform", "note" }` |
 | `web` | 其他网络来源：`{ "url", "title", "fetched_at", "note" }` |
 | `assets` | `site/assets` 下每个文件一条：`{ "path"（相对 assets）, "from": "wiki"/"refs"/"web", "url"（wiki/web 必填）, "refs_file"（refs 必填）, "wiki_says_datamined", "note" }` |
 
-`assets[].wiki_says_datamined`：wiki 文件页的说明或上传摘要写着“客户端解包”时填 `true`。声明页据此写明哪些图标据 wiki 自述来自解包。
+`assets[].wiki_says_datamined`：wiki 文件页的说明或上传摘要写着“客户端解包”时填 `true`。只做记录，页面不显示。
 
 示例（两条图标记录）：
 
@@ -385,22 +385,3 @@ python tools/test_validate_data.py                  # 校验脚本自测
 
 有错误时，每条错误打印一行（哪个文件、哪条记录、什么问题），退出码 1。
 
----
-
-## wiki-statements.json：wiki 页面上写的出处（统计结果）
-
-声明页“文字数据”一节列出本站用到的 wiki 页面上写的出处，页数和原话都读这个文件。它不是从 wiki 抓下来的数据，而是统计结果：仓库外的统计脚本逐页读这些 wiki 页面的原始源码（页面清单同 `sources.json` 的 `wiki.pages`），抽出每页写的出处说明，按“页面类别 × 原话”计数。本仓库只保存结果；wiki 页面或页面清单变了，要重新统计后整个替换，不要手改。
-
-| 键 | 说明 |
-|---|---|
-| `note` | 文件说明 |
-| `generated_at` | 统计日期 |
-| `pages_total` | 统计的页面数，应和 `sources.json` 的 `wiki.pages` 条数相同 |
-| `categories[]` | 页面类别：`id`、`name`（显示名）、`pages`（这类有多少页）、`pages_without_source`（没写出处的页数）、`without_source_examples`（最多 3 个页名） |
-| `categories[].statements[]` | 这类页面上的一种写法：`text`（原话，页面上显示的文字，wiki 链接只留文字）、`is_source`（`false` = 不是出处，如页面末尾“游戏内容版本均为测试版本”那句）、`pages`（多少页这么写）、`examples`（最多 3 个页名） |
-| `upstream[]` | 原话里点名的站外来源：`name`、`pages`（多少页的原话提到它）、`examples` |
-| `unnamed[]` | 提到站外来源但没点名的说法：`text`、`pages`、`examples` |
-
-一页可以有好几句出处（如每种作物的页面有三句），所以一类里各写法的页数加起来可以大于这类的页数。
-
-校验脚本 `tools/validate_data.py` 不查这个文件；测试 `tools/tests/about.spec.mjs` 核对声明页和 `README.md` 上的数字、原话和它一致，并检查 `pages_total` 等于 `sources.json` 的页面数。

@@ -1,9 +1,9 @@
 {
 "wiki":{
 "site":"https://wiki.biligame.com/xbgd/首页",
-"license":"CC BY-SA 4.0",
-"license_url":"https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
-"license_note":"wiki 上有两处许可说明，说法不一致，原文照录。① 首页：“版权协议：除另有说明外，本站文本内容均采用 CC BY-SA 4.0 协议（署名-相同方式共享）发布，转载或演绎请注明出处并沿用相同协议；游戏内美术、音频与名称等素材版权归原权利方所有。”（链接 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）② “星布谷地:关于本站”页：“本站文字采用 CC BY-NC-SA 3.0 共享；游戏内文字、图像、音频版权归上海米哈游影铁科技有限公司所有，本站仅作介绍与查询用途。”（链接 https://creativecommons.org/licenses/by-nc-sa/3.0/deed.zh）本站按首页的说法，采用 CC BY-SA 4.0。",
+"license":"CC BY-NC-SA 4.0",
+"license_url":"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans",
+"license_note":"本站数据和攻略文字采用 CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享）。数据整理自 wiki 和玩家社区攻略；涉及玩家攻略，所以加了非商业性使用条款。",
 "pages":[
 {"title":"一叶竹溪","url":"https://wiki.biligame.com/xbgd/一叶竹溪","fetched_at":"2026-12-06"},
 {"title":"一眉道人鱼","url":"https://wiki.biligame.com/xbgd/一眉道人鱼","fetched_at":"2026-12-06"},
