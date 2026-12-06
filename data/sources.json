@@ -754,15 +754,15 @@
 ]
 },
 "refs":[
-{"file":"cooking/ScreenShot_2026-12-05_215011_484.png","author":null,"platform":"小红书","note":"简单菜谱·低品质（一）。截图上没有署名"},
-{"file":"cooking/ScreenShot_2026-12-05_215028_168.png","author":null,"platform":"小红书","note":"简单菜谱·低品质（二）。截图上没有署名"},
-{"file":"cooking/ScreenShot_2026-12-05_215036_776.png","author":null,"platform":"小红书","note":"简单菜谱·中/高品质。截图上没有署名"},
-{"file":"cooking/ScreenShot_2026-12-05_215047_569.png","author":null,"platform":"小红书","note":"招牌菜谱·全品质（一）。截图上没有署名"},
-{"file":"cooking/ScreenShot_2026-12-05_215058_459.png","author":null,"platform":"小红书","note":"招牌菜谱·全品质（二）。截图上没有署名"},
-{"file":"cooking/ScreenShot_2026-12-05_215107_673.png","author":null,"platform":"小红书","note":"招牌菜谱·全品质（三）。截图上没有署名"},
-{"file":"cooking/ScreenShot_2026-12-05_215115_323.png","author":null,"platform":"小红书","note":"宴客菜谱·全品质（一）。截图上没有署名"},
-{"file":"cooking/ScreenShot_2026-12-05_215124_320.png","author":null,"platform":"小红书","note":"宴客菜谱·全品质（二）。截图上没有署名"},
-{"file":"cooking/ScreenShot_2026-12-05_215131_508.png","author":null,"platform":"小红书","note":"奇迹盛宴·高品质。截图上没有署名"},
+{"file":"cooking/ScreenShot_2026-12-05_215011_484.png","author":null,"platform":"小红书","note":"简单菜谱·低品质（一）。截图上没有作者署名；右下角有“小红书”水印和小红书号"},
+{"file":"cooking/ScreenShot_2026-12-05_215028_168.png","author":null,"platform":null,"note":"简单菜谱·低品质（二）。截图上没有作者署名，也没有平台标记"},
+{"file":"cooking/ScreenShot_2026-12-05_215036_776.png","author":null,"platform":null,"note":"简单菜谱·中/高品质。截图上没有作者署名，也没有平台标记"},
+{"file":"cooking/ScreenShot_2026-12-05_215047_569.png","author":null,"platform":"小红书","note":"招牌菜谱·全品质（一）。截图上没有作者署名；右下角有“小红书”水印和小红书号"},
+{"file":"cooking/ScreenShot_2026-12-05_215058_459.png","author":null,"platform":"小红书","note":"招牌菜谱·全品质（二）。截图上没有作者署名；右下角有“小红书”水印和小红书号"},
+{"file":"cooking/ScreenShot_2026-12-05_215107_673.png","author":null,"platform":null,"note":"招牌菜谱·全品质（三）。截图上没有作者署名，也没有平台标记"},
+{"file":"cooking/ScreenShot_2026-12-05_215115_323.png","author":null,"platform":"小红书","note":"宴客菜谱·全品质（一）。截图上没有作者署名；右下角有“小红书”水印和小红书号"},
+{"file":"cooking/ScreenShot_2026-12-05_215124_320.png","author":null,"platform":null,"note":"宴客菜谱·全品质（二）。截图上没有作者署名，也没有平台标记"},
+{"file":"cooking/ScreenShot_2026-12-05_215131_508.png","author":null,"platform":null,"note":"奇迹盛宴·高品质。截图上没有作者署名，也没有平台标记"},
 {"file":"flowers/99837a560e23d7283fef9fb762b82679.jpg","author":"远行四刻","platform":"小红书","note":"花朵杂交配色一图流（配方总表：14 种花、48 组配方）"},
 {"file":"flowers/cb328321cc136b9de04277420e647752.jpg","author":"远行四刻","platform":"小红书","note":"14种花的花色品质一图流（品质总表：93 个花色）"},
 {"file":"flowers/63d8881da29cf19d606100a1d428612c.jpg","author":"远行四刻","platform":"小红书","note":"三色小丽花种在同一块田（种植布局）"},
@@ -775,9 +775,9 @@
 {"file":"plants/3098cb39052f947affeb60525df7ae2a.jpg","author":"星布谷地攻略组","platform":"小红书","note":"果王种植 问田攻略：PAGE 02（丰硕作物、奇异作物）"},
 {"file":"plants/9942d4ced6e5cad27d0308ca2656530f.jpg","author":"星布谷地攻略组","platform":"小红书","note":"果王种植 问田攻略：PAGE 03（种植果王）"},
 {"file":"plants/6b41c5bc1d1bc62caf945cd9bb128a50.jpg","author":"星布谷地攻略组","platform":"小红书","note":"果王种植 问田攻略：PAGE 04（梦幻炫彩果王）"},
-{"file":"exploration/cee8f3ec9d3db864b692337686c60c14.jpg","author":"猫冲冲","platform":"小红书","note":"星海旅行特产分布（禾夏 H83、塔法 T31 两区总览）。手机截屏，图上只有作者名、没有平台标记；平台按收集这张图时的出处记为小红书"},
-{"file":"exploration/0e60372c5b0a51236bbcb78115466a72.jpg","author":"猫冲冲","platform":"小红书","note":"星海地图-禾夏H83区（地图 + 12 个星屿的表格）。手机截屏，图上只有作者名、没有平台标记；平台按收集这张图时的出处记为小红书"},
-{"file":"exploration/68af46873cd5c7daa034552f0784c4de.jpg","author":"猫冲冲","platform":"小红书","note":"星海地图-塔法T31区（地图 + 12 个星屿的表格）。手机截屏，图上只有作者名、没有平台标记；平台按收集这张图时的出处记为小红书"}
+{"file":"exploration/cee8f3ec9d3db864b692337686c60c14.jpg","author":"猫冲冲","platform":null,"note":"星海旅行特产分布（禾夏 H83、塔法 T31 两区总览）。手机截屏；图上只有标题里的作者名“猫冲冲的星布谷地攻略”，没有平台标记"},
+{"file":"exploration/0e60372c5b0a51236bbcb78115466a72.jpg","author":"猫冲冲","platform":null,"note":"星海地图-禾夏H83区（地图 + 12 个星屿的表格）。手机截屏；图上只有作者名“@猫冲冲”，没有平台标记"},
+{"file":"exploration/68af46873cd5c7daa034552f0784c4de.jpg","author":"猫冲冲","platform":null,"note":"星海地图-塔法T31区（地图 + 12 个星屿的表格）。手机截屏；图上只有作者名“@猫冲冲”，没有平台标记"}
 ],
 "web":[],
 "assets":[
