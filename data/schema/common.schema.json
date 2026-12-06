@@ -37,7 +37,7 @@
         "refs": { "$ref": "#/$defs/strOrList" },
         "web": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
         "wiki_says_datamined": {
-          "description": "true = 来源 wiki 页面自述含客户端解包内容（见 work/wiki/摸底报告.md）。只做记录，校验不额外检查。",
+          "description": "true = 来源 wiki 页面自述含客户端解包内容：wiki 页面上字面写着“解包”的才标。只做记录，校验不额外检查。",
           "type": "boolean"
         }
       },
