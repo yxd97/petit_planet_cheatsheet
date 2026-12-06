@@ -12,6 +12,8 @@ const byId = new Map(items.map((it) => [it.id, it]));
 const dishNames = (id) => recipesUsing(byId.get(id), recipes).map(({ recipe }) => recipe.name);
 
 const card = (page) => page.locator('dialog.itemcard');
+/** 小卡里某一栏（dt 文字为 name）的内容 dd。按栏找，不靠位置，也不在整张小卡里按名字碰运气。 */
+const field = (page, name) => card(page).locator('dt', { hasText: name }).locator('xpath=following-sibling::dd[1]');
 const hash = (id) => `#item=${encodeURIComponent(id)}`;
 
 /** 记下对 assets/ 的请求（图标）。 */
@@ -42,11 +44,11 @@ test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号'
   await expect(card(page).locator('dt')).toHaveText(['从哪获得', '能做的菜']);
 
   // 每条途径一行：1 条采集 + 12 个星屿
-  const rows = card(page).locator('dd').first().locator('li');
+  const rows = field(page, '从哪获得').locator('li');
   await expect(rows).toHaveCount(byId.get('苹果').obtain.length);
   await expect(rows.first()).toContainText('采集');
   await expect(rows.first()).toContainText('摇晃果树或伐木后拾取获得');
-  await expect(card(page).locator('dd').nth(1).locator('a .lnk')).toHaveText(dishNames('苹果'));
+  await expect(field(page, '能做的菜').locator('a .lnk')).toHaveText(dishNames('苹果'));
 
   await expectHitArea(card(page).getByRole('button', { name: '关闭' }));
   for (const a of await card(page).locator('a.go').all()) {
@@ -62,7 +64,7 @@ test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号'
 
   // 区内通用产出跳到区
   await page.goto(`index.html${hash('树胶')}`);
-  await card(page).getByRole('link', { name: '禾夏‑H84区（沐雪季）' }).click();
+  await field(page, '从哪获得').getByRole('link', { name: '禾夏‑H84区（沐雪季）' }).click();
   expect(params(page)).toEqual({ region: 'H84' });
   expect(assets).toEqual([]);
   expect(errors).toEqual([]);
@@ -108,7 +110,7 @@ test('点物品链接弹小卡；Esc 关闭后焦点回到链接、网址片段�
 test('能做的菜跳到菜谱页，网址参数正确编码', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(`starsea.html${hash('瘦小番茄')}`);
-  const dish = card(page).getByRole('link', { name: '番茄龙虾汤' });
+  const dish = field(page, '能做的菜').getByRole('link', { name: '番茄龙虾汤' });
   await expect(dish).toHaveAttribute('href', `recipes.html?q=${encodeURIComponent('番茄龙虾汤')}`);
   await dish.click();
   await expect(page).toHaveURL(/\/recipes\.html\?q=/);
@@ -119,7 +121,7 @@ test('能做的菜跳到菜谱页，网址参数正确编码', async ({ page }) 
 test('能做的菜看品质：品质不符的不列，靠品质要求对上的标出品质', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(`index.html${hash('瑰黄果王黄瓜')}`);
-  const dd = card(page).locator('dd').nth(1);
+  const dd = field(page, '能做的菜');
   await expect(dd.locator('a .lnk')).toHaveText(dishNames('瑰黄果王黄瓜'));
   for (const name of ['健康金玉沙拉', '时蔬烧烤派对', '冬虫夏草煲', '珍蔬麦饮']) {
     await expect(dd.getByRole('link', { name })).toHaveCount(0);
@@ -132,7 +134,7 @@ test('能做的菜看品质：品质不符的不列，靠品质要求对上的�
   // 大类：要求紫色蔬菜的菜也列出，标“需紫色”
   await page.evaluate((h) => { location.hash = h; }, hash('蔬菜'));
   await expect(card(page).locator('h2')).toHaveText('蔬菜');
-  await expect(card(page).locator('dd').nth(1).locator('li', { hasText: '冬虫夏草煲' }).locator('.lab')).toHaveText('需紫色');
+  await expect(field(page, '能做的菜').locator('li', { hasText: '冬虫夏草煲' }).locator('.lab')).toHaveText('需紫色');
   expect(errors).toEqual([]);
 });
 
@@ -142,19 +144,33 @@ test('大类列出成员，点成员换成成员的小卡', async ({ page }) => 
   await page.goto(`flowers.html${hash('蔬菜')}`);
   await expect(card(page).locator('dt')).toHaveText(['包括', '能做的菜']);
   const members = items.filter((it) => it.groups.includes('蔬菜')).map((it) => it.name);
-  await expect(card(page).locator('dd').first().getByRole('link')).toHaveText(members);
-  await expect(card(page).locator('dd').nth(1).locator('a .lnk')).toHaveText(dishNames('蔬菜'));
+  await expect(field(page, '包括').getByRole('link')).toHaveText(members);
+  await expect(field(page, '能做的菜').locator('a .lnk')).toHaveText(dishNames('蔬菜'));
 
-  const tomato = card(page).getByRole('link', { name: '番茄', exact: true });
+  const tomato = field(page, '包括').locator(`[data-item="番茄"]`);
   await tomato.scrollIntoViewIfNeeded();
   await tomato.click();
   await expect(card(page).locator('h2')).toHaveText('番茄');
   await expectHash(page, hash('番茄'));
   // 番茄 是物品，又被 瘦小番茄 等列为所属大类：三栏都有
   await expect(card(page).locator('dt')).toHaveText(['从哪获得', '包括', '能做的菜']);
-  await expect(card(page).getByRole('link', { name: '番茄龙虾汤' })).toBeAttached();
+  await expect(field(page, '能做的菜').getByRole('link', { name: '番茄龙虾汤' })).toBeAttached();
   await expectNoHScroll(page);
   expect(assets).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('大类成员没列全时，在“包括”下面写出 wiki 自述的总数；维护说明不显示', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(`index.html${hash('海鲜')}`);
+  const note = byId.get('海鲜').notes.find((n) => n.startsWith('wiki 自述共'));
+  expect(note).toBeTruthy();
+  await expect(field(page, '包括').locator('p.lab')).toHaveText(note);
+  await expect(card(page)).not.toContainText('成员依据');
+  // 列全了的大类不写
+  await page.goto(`index.html${hash('蔬菜')}`);
+  await expect(field(page, '包括').locator('p.lab')).toHaveCount(0);
+  await expect(card(page)).not.toContainText('成员依据');
   expect(errors).toEqual([]);
 });
 
@@ -163,7 +179,8 @@ test('花色和花卉品种的小卡能跳到花卉页', async ({ page }) => {
   for (const id of ['黑绒月季', '紫罗兰（品种）']) {
     await page.goto(`index.html${hash(id)}`);
     await expect(card(page).locator('dt').first()).toHaveText('花卉');
-    const link = card(page).locator('dd').first().getByRole('link');
+    const link = field(page, '花卉').getByRole('link');
+    await expect(link).toHaveText('配方与育种');
     await expect(link).toHaveAttribute('href', `flowers.html?flower=${encodeURIComponent(id)}`);
     await expectHitArea(link);
     await link.click();
@@ -187,6 +204,7 @@ test('特别的 id（含“或”、全角括号）能编码、解码、打开',
     await page.goto('about.html');
     await page.goto(`index.html#item=${id}`);
     await expect(card(page).locator('h2')).toHaveText(byId.get(id).name);
+    await expectHash(page, hash(id));
     // itemLink 生成的链接
     await page.keyboard.press('Escape');
     await withSite(page, (m, i) => document.querySelector('main').insertAdjacentHTML('beforeend', `<p>${m.itemLink(i)}</p>`), id);
@@ -194,9 +212,10 @@ test('特别的 id（含“或”、全角括号）能编码、解码、打开',
     await expect(card(page).locator('h2')).toHaveText(byId.get(id).name);
     await expectHash(page, hash(id));
   }
-  // 从大类的成员点到品种
-  await page.locator('dialog.itemcard').getByRole('link', { name: '紫罗兰', exact: true }).click();
-  await expect(card(page).locator('h2')).toHaveText('紫罗兰');
+  // 从品种的成员点到花色“紫罗兰”（品种的显示名也是“紫罗兰”，所以按 id 认）
+  await field(page, '包括').locator('[data-item="紫罗兰"]').click();
+  await expectHash(page, hash('紫罗兰'));
+  await expect(card(page).locator('dt').first()).toHaveText('花卉');
   expect(errors).toEqual([]);
 });
 

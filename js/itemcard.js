@@ -62,6 +62,8 @@ export function recipesUsing(item, recipes) {
 }
 
 const FLOWER_CATEGORIES = new Set(['花', '花卉品种']);
+// 大类的 notes 里只有这种句子是给玩家看的（成员没列全）；其余是数据维护说明，不显示
+const PARTIAL_NOTE = /^wiki 自述共 \d+ 种/;
 
 function obtainRow(o, idx) {
   const note = o.note ? ` <span class="lab">${esc(o.note)}</span>` : '';
@@ -93,12 +95,14 @@ function render(item, idx) {
   const rows = [];
   // 花色和花卉品种：去花卉页，由花卉页把 id 解析成品种和花色
   if (FLOWER_CATEGORIES.has(item.category)) {
-    rows.push(['花卉', `<a class="go" href="${esc(pageHref('flowers', { flower: id }))}">${icon('flower')}<span class="lnk">${esc(item.name)}</span></a>`]);
+    rows.push(['花卉', `<a class="go" href="${esc(pageHref('flowers', { flower: id }))}">${icon('flower')}<span class="lnk">配方与育种</span></a>`]);
   }
   if (item.kind !== '大类') rows.push(['从哪获得', list(item.obtain.map((o) => obtainRow(o, idx)))]);
   if (item.kind === '大类' || members.length) {
+    const partial = item.kind === '大类' ? (item.notes ?? []).filter((n) => PARTIAL_NOTE.test(n)) : [];
     rows.push(['包括', list(members.map((m) =>
-      `<li><a class="go" href="${esc(itemHash(m.id))}" data-item="${esc(m.id)}"><span class="lnk">${esc(m.name)}</span></a></li>`), 'rows wrap')]);
+      `<li><a class="go" href="${esc(itemHash(m.id))}" data-item="${esc(m.id)}"><span class="lnk">${esc(m.name)}</span></a></li>`), 'rows wrap')
+      + partial.map((n) => `<p class="lab">${esc(n)}</p>`).join('')]);
   }
   rows.push(['能做的菜', list(recipesUsing(item, idx.recipes).map(({ recipe: r, quality }) =>
     `<li><a class="go" href="${esc(pageHref('recipes', { q: r.name }))}">${icon('pot')}<span class="lnk">${esc(r.name)}</span></a>${

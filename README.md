@@ -49,7 +49,7 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
 | `js/site.js` | 每页都引入的入口：注入顶栏、导航、搜索框、物品小卡；转出全部公共接口 |
 | `js/data.js` `js/util.js` `js/icons.js` `js/search.js` `js/itemcard.js` | 公共模块，页面代码不直接引用，统一从 `site.js` 取 |
 | `data/` | 数据（JSON）、schema、示例数据 |
-| `assets/` | 图标和配图。图标路径由 id 推出，见 `data/README.md` |
+| `assets/` | 图标和配图，路径由 id 推出。物品图标（花色物品也算物品）：`assets/items/<物品 id>.webp`，`has_icon` 为 `true` 才有。品种图标：`assets/flowers/<品种 id>.webp`，只给花卉页用，物品小卡不用。菜品图标：`assets/dishes/<菜谱 id>.webp` |
 | `tools/` | 校验脚本、本地服务器、Playwright 测试、部件样例页 `parts.html` |
 
 ## 写一个页面
@@ -105,8 +105,8 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 - 内容：
   - 标题行：图标（`has_icon` 为 `true` 时读 `assets/items/<id>.webp`，否则显示占位格，不发请求）、名称、类别和品质。标了 `uncertain` 的显示“待确认”。
   - 从哪获得（`kind` 为 `大类` 时不显示）：每条途径一行。星屿产出跳到 `starsea.html?region=<区>&island=<编号>`；只写了区的跳到 `starsea.html?region=<区>`；其他途径只显示文字和说明。
-  - 包括：别的物品在 `groups` 里列了它，就列出这些物品，点了换成它们的小卡。`大类` 总是显示这一栏。
-  - 花卉（`category` 为 `花` 或 `花卉品种` 时，放在第一栏）：跳到 `flowers.html?flower=<物品 id>`。小卡不加载 `flowers.json`。
+  - 包括：别的物品在 `groups` 里列了它，就列出这些物品，点了换成它们的小卡。`大类` 总是显示这一栏。`大类` 的 `notes` 里有“wiki 自述共 N 种……”（成员没列全）时，这句话用次要文字写在本栏下面；`notes` 的其他内容是数据维护说明，不显示。
+  - 花卉（`category` 为 `花` 或 `花卉品种` 时，放在第一栏）：链接文字固定写“配方与育种”，跳到 `flowers.html?flower=<物品 id>`。小卡不加载 `flowers.json`。
   - 能做的菜：点菜名跳到 `recipes.html?q=<菜名>`。判断规则是 `js/itemcard.js` 的 `fitsSlot`（纯函数）：
     - 槽位的 `options` 里有它：算，不看品质。
     - 槽位的 `group` 是它本身或它所属的大类：槽位没有 `quality` 时算；有 `quality`（如 `紫`）时，物品的 `quality` 要和它一样才算。

@@ -13,6 +13,7 @@ const SHOTS = [
   ['小卡-番茄', card('番茄')],
   ['小卡-瑰黄果王黄瓜', card('瑰黄果王黄瓜', 'recipes.html')],
   ['小卡-蔬菜', card('蔬菜', 'recipes.html')],
+  ['小卡-海鲜', card('海鲜', 'recipes.html')],
   ['小卡-月亮鱼', card('月亮鱼', 'starsea.html')],
   ['小卡-黑绒月季', card('黑绒月季', 'flowers.html')],
   ['小卡-紫罗兰（品种）', card('紫罗兰（品种）', 'flowers.html')],
