@@ -1,0 +1,228 @@
+"""校验 site/data 下的数据文件。
+
+用法：
+    python tools/validate_data.py                     # 校验 site/data
+    python tools/validate_data.py --check-assets      # 另查图标文件
+    python tools/validate_data.py --data-dir data/examples --assets-dir <目录>
+
+依赖：jsonschema（装在 work/.venv：pip install jsonschema）。
+有问题时打印每一条问题（哪个文件、哪条记录、什么问题），退出码 1；没问题退出码 0。
+
+检查内容：
+1. 每个数据文件按 data/schema 下对应的 schema 校验。
+2. id 不重复。
+3. 引用：菜谱槽位的可选食材和大类、物品的大类、星屿产出和生物、攻略提到的物品 → items.json；
+   物品获取途径的区和星屿 → starsea.json；花卉配方的亲本和产出 → 同一品种的花色。
+   被引用的文件不存在时，跳过这类检查并打印提示（数据分批合成时会出现）。
+4. --check-assets：菜谱、花种、花色的图标必须存在；has_icon 为 true 的物品必须有图标，
+   有图标的物品 has_icon 必须为 true；sources.json 的 assets 和 site/assets 下的文件一一对应。
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+
+SITE = Path(__file__).resolve().parents[1]
+FILES = ["recipes", "items", "flowers", "flower-guides", "crops", "starsea", "names", "sources"]
+ICON_EXT = ".webp"
+
+
+class Report:
+    def __init__(self):
+        self.errors = []
+
+    def err(self, where, msg):
+        self.errors.append(f"{where}：{msg}")
+
+
+def load_schemas(schema_dir):
+    resources = []
+    schemas = {}
+    for p in sorted(schema_dir.glob("*.schema.json")):
+        s = json.loads(p.read_text(encoding="utf-8"))
+        resources.append((s["$id"], Resource.from_contents(s)))
+        schemas[p.name.removesuffix(".schema.json")] = s
+    return schemas, Registry().with_resources(resources)
+
+
+def label(data, path):
+    """把 jsonschema 的错误路径写成“[序号]（id=…）.字段.…”。"""
+    parts = list(path)
+    if not parts:
+        return "（整个文件）"
+    head = parts[0]
+    text = f"[{head}]"
+    if isinstance(head, int) and isinstance(data, list) and head < len(data) and isinstance(data[head], dict):
+        rec = data[head]
+        key = rec.get("id") or rec.get("name") or rec.get("path")
+        if key:
+            text += f"（id={key}）"
+    return text + "".join(f".{p}" for p in parts[1:])
+
+
+def check_schema(name, data, schemas, registry, rep):
+    v = Draft202012Validator(schemas[name], registry=registry)
+    for e in sorted(v.iter_errors(data), key=lambda e: list(map(str, e.absolute_path))):
+        rep.err(f"{name}.json {label(data, e.absolute_path)}", e.message)
+
+
+def dup_ids(where, ids, rep):
+    seen = set()
+    for i in ids:
+        if i in seen:
+            rep.err(where, f"id 重复：{i}")
+        seen.add(i)
+
+
+def check_refs(d, rep, notes):
+    items = d.get("items")
+    item_ids = {x["id"] for x in items} if items is not None else None
+    regions = d.get("starsea")
+
+    def need_item(where, ref):
+        if item_ids is not None and ref is not None and ref not in item_ids:
+            rep.err(where, f"物品 id 不存在：{ref}")
+
+    if item_ids is None:
+        notes.append("缺少 items.json，跳过“指向物品”的引用检查")
+    if regions is None:
+        notes.append("缺少 starsea.json，跳过“指向星海区 / 星屿”的引用检查")
+
+    if items is not None:
+        dup_ids("items.json", [x["id"] for x in items], rep)
+        island_region = {}
+        if regions is not None:
+            for r in regions:
+                for isl in r["islands"]:
+                    island_region[isl["id"]] = r["id"]
+        region_ids = {r["id"] for r in regions} if regions is not None else set()
+        for x in items:
+            w = f"items.json（id={x['id']}）"
+            for g in x["groups"]:
+                need_item(f"{w}.groups", g)
+            for o in x["obtain"]:
+                if regions is None:
+                    continue
+                if "region" in o and o["region"] not in region_ids:
+                    rep.err(f"{w}.obtain", f"星海区 id 不存在：{o['region']}")
+                if "island" in o:
+                    if o["island"] not in island_region:
+                        rep.err(f"{w}.obtain", f"星屿 id 不存在：{o['island']}")
+                    elif "region" in o and island_region[o["island"]] != o["region"]:
+                        rep.err(f"{w}.obtain", f"星屿 {o['island']} 不在区 {o['region']} 里")
+
+    if "recipes" in d:
+        dup_ids("recipes.json", [x["id"] for x in d["recipes"]], rep)
+        for x in d["recipes"]:
+            for n, s in enumerate(x["slots"], 1):
+                w = f"recipes.json（id={x['id']}）槽位 {n}"
+                need_item(w, s.get("group"))
+                for o in s["options"]:
+                    need_item(w, o)
+
+    if "flowers" in d:
+        dup_ids("flowers.json", [x["id"] for x in d["flowers"]], rep)
+        for f in d["flowers"]:
+            w = f"flowers.json（id={f['id']}）"
+            cids = [c["id"] for c in f["colors"]]
+            dup_ids(f"{w}.colors", cids, rep)
+            for n, r in enumerate(f["recipes"], 1):
+                for c in [*r["parents"], r["child"]]:
+                    if c is not None and c not in cids:
+                        rep.err(f"{w}配方 {n}", f"花色 id 不存在：{c}")
+
+    if regions is not None:
+        dup_ids("starsea.json", [r["id"] for r in regions], rep)
+        dup_ids("starsea.json 星屿", [i["id"] for r in regions for i in r["islands"]], rep)
+        for r in regions:
+            dup_ids(f"starsea.json（id={r['id']}）星屿编号", [i["no"] for i in r["islands"]], rep)
+            for ov in r.get("overview", []):
+                for it in ov["items"]:
+                    need_item(f"starsea.json（id={r['id']}）概览“{ov['label']}”", it)
+            for i in r["islands"]:
+                for it in i["outputs"]:
+                    need_item(f"starsea.json（id={i['id']}）", it)
+
+    for g in ("flower-guides", "crops"):
+        if g in d:
+            dup_ids(f"{g}.json", [s["id"] for s in d[g]], rep)
+            for s in d[g]:
+                for it in s.get("related_items", []):
+                    need_item(f"{g}.json（id={s['id']}）", it)
+
+
+def check_assets(d, assets_dir, rep, notes):
+    def need_file(where, rel):
+        if not (assets_dir / rel).is_file():
+            rep.err(where, f"缺图标文件 assets/{rel}")
+
+    for x in d.get("recipes", []):
+        need_file(f"recipes.json（id={x['id']}）", f"dishes/{x['id']}{ICON_EXT}")
+    for f in d.get("flowers", []):
+        need_file(f"flowers.json（id={f['id']}）", f"flowers/{f['id']}{ICON_EXT}")
+        for c in f["colors"]:
+            need_file(f"flowers.json（id={f['id']}）花色 {c['id']}", f"flowers/{f['id']}-{c['id']}{ICON_EXT}")
+    for x in d.get("items", []):
+        rel = f"items/{x['id']}{ICON_EXT}"
+        exists = (assets_dir / rel).is_file()
+        if x.get("has_icon") and not exists:
+            rep.err(f"items.json（id={x['id']}）", f"has_icon 为 true，但缺图标文件 assets/{rel}")
+        if exists and not x.get("has_icon"):
+            rep.err(f"items.json（id={x['id']}）", f"有图标文件 assets/{rel}，但 has_icon 不是 true")
+
+    if "sources" not in d:
+        notes.append("缺少 sources.json，跳过“图标都记了来源”的检查")
+        return
+    listed = [a["path"] for a in d["sources"]["assets"]]
+    dup_ids("sources.json assets", listed, rep)
+    for p in listed:
+        if not (assets_dir / p).is_file():
+            rep.err("sources.json assets", f"记了来源但文件不存在：assets/{p}")
+    on_disk = {p.relative_to(assets_dir).as_posix() for p in assets_dir.rglob("*") if p.is_file()} if assets_dir.is_dir() else set()
+    for p in sorted(on_disk - set(listed)):
+        rep.err("sources.json assets", f"文件没有记来源：assets/{p}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="校验 site/data 下的数据文件")
+    ap.add_argument("--data-dir", type=Path, default=SITE / "data")
+    ap.add_argument("--assets-dir", type=Path, default=SITE / "assets")
+    ap.add_argument("--check-assets", action="store_true", help="另查图标文件是否齐全、是否都记了来源")
+    args = ap.parse_args(argv)
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows 控制台默认编码打不出中文
+
+    schemas, registry = load_schemas(SITE / "data" / "schema")
+    rep, notes, d = Report(), [], {}
+    for name in FILES:
+        p = args.data_dir / f"{name}.json"
+        if not p.is_file():
+            notes.append(f"没有 {name}.json，未检查")
+            continue
+        try:
+            d[name] = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            rep.err(f"{name}.json", f"不是合法 JSON：{e}")
+            continue
+        before = len(rep.errors)
+        check_schema(name, d[name], schemas, registry, rep)
+        if len(rep.errors) > before:
+            del d[name]  # 结构不对的文件不再做引用检查，免得报一串连带错误
+            notes.append(f"{name}.json 没通过 schema，跳过它的引用检查")
+
+    check_refs(d, rep, notes)
+    if args.check_assets:
+        check_assets(d, args.assets_dir, rep, notes)
+
+    for n in notes:
+        print(f"提示：{n}")
+    for e in rep.errors:
+        print(f"错误：{e}")
+    print(f"共检查 {len(d)} 个文件，{len(rep.errors)} 个错误。")
+    return 1 if rep.errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

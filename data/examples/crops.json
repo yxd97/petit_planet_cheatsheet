@@ -1,0 +1,27 @@
+[
+  {
+    "id": "丰硕",
+    "title": "丰硕作物",
+    "summary": "同种作物 3×3 九宫格集中种，最容易出丰硕。",
+    "layouts": [
+      { "title": "丰硕 · 九宫格", "cells": [["A", "A", "A"], ["A", "A", "A"], ["A", "A", "A"]], "legend": { "A": "同种作物" } }
+    ],
+    "related_items": ["番茄"],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/变异作物" }
+  },
+  {
+    "id": "果王",
+    "title": "果王",
+    "summary": "先种出同种的丰硕和奇异，成熟后在旁边补种同种幼苗并持续浇水，有概率长出占 4 格的梦幻果王。",
+    "paragraphs": ["奇异与丰硕的位置可以互换。"],
+    "layouts": [
+      {
+        "title": "果王布局",
+        "cells": [["A", "A", "A"], ["奇异A", "丰硕A", "奇异A"], ["A", "A", "A"]],
+        "legend": { "A": "同种作物" }
+      }
+    ],
+    "related_items": ["梦幻果王草莓"],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/果王" }
+  }
+]

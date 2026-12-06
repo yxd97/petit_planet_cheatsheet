@@ -1,0 +1,63 @@
+[
+  {
+    "id": "H83",
+    "name": "禾夏‑H83区",
+    "aliases": ["禾夏 H83"],
+    "season": null,
+    "neighbors": [],
+    "overview": [
+      { "label": "通用产出", "items": ["露芽", "树胶"], "note": "示例省略了“漂流流星”", "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
+      { "label": "花卉", "items": ["小丽花", "雏菊", "风铃草", "紫罗兰"], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } }
+    ],
+    "has_map": true,
+    "islands": [
+      {
+        "id": "海岸小憩之屿",
+        "no": 11,
+        "name": "海岸小憩之屿",
+        "aliases": ["滩岸小憩之屿"],
+        "outputs": ["苹果树", "紫罗兰", "苹果", "树胶", "石块"],
+        "creatures": ["海岸生物群"],
+        "stage": "2阶段",
+        "recommended": false,
+        "map_pos": { "x": 0.42, "y": 0.18 },
+        "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出", "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg" },
+        "uncertain": true,
+        "uncertain_note": "map_pos：示例数值，不是量出来的"
+      },
+      {
+        "id": "海滨之屿",
+        "no": 1,
+        "name": "海滨之屿",
+        "outputs": ["苹果树", "风铃草", "苹果", "树胶", "雏菊", "石块"],
+        "creatures": ["虫群"],
+        "stage": "基础",
+        "map_pos": null,
+        "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出", "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg" }
+      }
+    ],
+    "notes": ["wiki 自述星屿产出是“测试版本记录”"],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" }
+  },
+  {
+    "id": "H84",
+    "name": "禾夏‑H84区（沐雪季）",
+    "season": "沐雪季",
+    "neighbors": [],
+    "overview": [],
+    "has_map": false,
+    "islands": [
+      {
+        "id": "夜栀之屿",
+        "no": 1,
+        "name": "夜栀之屿",
+        "outputs": ["苹果树", "小丽花", "苹果", "树胶", "雏菊", "石块"],
+        "creatures": [],
+        "stage": null,
+        "map_pos": null,
+        "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" }
+      }
+    ],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" }
+  }
+]

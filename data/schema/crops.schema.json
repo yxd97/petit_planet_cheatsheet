@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xbgd.invalid/schema/crops.schema.json",
+  "title": "果王攻略 crops.json",
+  "description": "按章节排：作物品质分类、丰硕、奇异、果王、梦幻炫彩果王。每节的结构见 common.schema.json 的 guideSection。",
+  "type": "array",
+  "items": { "$ref": "common.schema.json#/$defs/guideSection" }
+}

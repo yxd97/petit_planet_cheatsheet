@@ -1,0 +1,380 @@
+# 数据文件说明
+
+本目录放网站用的结构化数据。每个文件的精确定义在 `schema/<文件名>.schema.json`（JSON Schema 2020-12）。本文件说明每个字段的含义，每种数据附 2 条示例。
+
+`examples/` 下是一套能通过校验的示例数据（字段写法照 wiki，部分数值是示例）。正式数据合成之前，页面开发可以先用它。
+
+## 通用约定
+
+| 约定 | 说明 |
+|---|---|
+| 文件格式 | UTF-8 JSON。`sources.json` 是对象，其余文件都是数组，一条记录一个元素 |
+| `id` | 用 wiki 正名（中文）。不能有空白和 `/ \ ? # % &`。图标路径由 id 推出，数据里不存路径 |
+| `name` | 页面上显示的名称，用 wiki 正名 |
+| `aliases` | 别名：refs 或其他来源的写法。搜索时认别名 |
+| 品质 | 统一写 `普通` / `蓝` / `紫` / `金`。wiki 的“白色 / 灰色品质”记成 `普通` |
+| 没有资料 | 单值字段写 `null`，列表字段写 `[]`。页面显示“暂无资料” |
+| 不用的字段 | 每个对象只能有 schema 里列出的字段，多写的字段会被校验脚本报错 |
+
+### `source`：每条记录都要写来源
+
+```json
+{ "wiki": "https://wiki.biligame.com/xbgd/番茄龙虾汤" }
+{ "wiki": "https://wiki.biligame.com/xbgd/星屿产出", "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg" }
+```
+
+| 字段 | 说明 |
+|---|---|
+| `wiki` | wiki 页面网址。一个或多个（字符串或数组） |
+| `refs` | refs 图片，写相对 `refs/` 的路径，如 `flowers/99837a56….jpg`。一个或多个 |
+| `web` | 其他网络来源的网址数组 |
+| `wiki_says_datamined` | `true` = 来源 wiki 页面自述含客户端解包内容。只做记录，校验不额外检查。哪些页面算，见 `work/wiki/摸底报告.md` 第 2 节 |
+
+`wiki`、`refs`、`web` 至少写一个。
+
+### `uncertain`：读不清时标出来
+
+任何记录（菜谱、物品、花种、花色、配方、星海区、星屿、攻略节）都可以加：
+
+| 字段 | 说明 |
+|---|---|
+| `uncertain` | `true` = 有读不清或拿不准的地方。页面显示“待确认” |
+| `uncertain_note` | `uncertain` 为 `true` 时必填。写明哪个字段、为什么。例：`"stamina：wiki 自述暂无公开数据"` |
+
+### 图标路径（由 id 推出）
+
+| 图标 | 路径 | 什么时候必须有 |
+|---|---|---|
+| 菜品 | `assets/dishes/<菜谱 id>.webp` | 每道菜 |
+| 花种 | `assets/flowers/<花 id>.webp` | 每种花 |
+| 花色 | `assets/flowers/<花 id>-<花色 id>.webp` | 每个花色 |
+| 物品 | `assets/items/<物品 id>.webp` | 只在 `has_icon` 为 `true` 时 |
+| 其他配图 | `assets/crops/`、`assets/starsea/`、`assets/guides/` | 不由 id 推出；只要求记进 `sources.json` |
+
+---
+
+## recipes.json 菜谱
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` / `name` / `aliases` | id、name | 见通用约定 |
+| `cookware` | 是 | 厨具：煮锅 / 烤箱 / 榨汁机 / 通用，照 wiki 写 |
+| `recipe_type` | | 菜谱类型：常规 / 隐藏/秘制 / 节日等，照 wiki 写 |
+| `dish_category` | 是 | 菜品分类：主食 / 汤羹 / 甜点 / 烧烤 / 炖菜 / 饮品 / 炒菜 / 炸物等 |
+| `difficulty` | 是 | 难度：简单 / 招牌 / 宴客。秘制菜 wiki 常不写，写 `null` |
+| `stamina` | 是 | 恢复体力（整数）。wiki 有约 51 道菜没有体力数据，写 `null` |
+| `effect` | | 其他效果，如 `大力播洒二阶*20秒` |
+| `unlock` | | 菜谱怎么获得，如 `纸飞机奖池`、`哈佩诺友邻事件获得` |
+| `slots` | 是 | 食材槽位，按 wiki 槽位顺序。奇迹盛宴这类没有固定槽位的写 `[]`，规则写进 `notes` |
+| `slots[].need` | 是 | 槽位要求原文，如 `紫色稻米`、`番茄`、`素菜 / 荤菜` |
+| `slots[].group` | | `need` 对应的物品或大类 id（指向 `items.json`）。对不上写 `null` |
+| `slots[].quality` | | 品质要求，没有写 `null` |
+| `slots[].count` | 是 | 数量 |
+| `slots[].options` | 是 | 可选食材（物品 id 数组）。wiki 写“—”时为 `[]` |
+| `slots[].options_note` | | 可选食材的说明。wiki 详情页最多列 14 种，后面写“等共 N 种”，没列全时在这里写明 |
+| `notes` | | 备注，如 refs 上的“自由模式”“其中一项需紫色” |
+
+示例 1（简单菜，有体力）：
+
+```json
+{
+  "id": "番茄龙虾汤", "name": "番茄龙虾汤", "aliases": [],
+  "cookware": "煮锅", "recipe_type": "常规", "dish_category": "汤羹", "difficulty": "简单",
+  "stamina": 40, "effect": "大力播洒一阶*10秒", "unlock": "纸飞机奖池",
+  "slots": [
+    { "need": "番茄", "group": "番茄", "quality": null, "count": 1, "options": ["瘦小番茄", "番茄"],
+      "options_note": "示例只列 2 种；wiki 原页列了 9 种" },
+    { "need": "龙虾", "group": "龙虾", "quality": null, "count": 1, "options": ["螯龙虾", "蓝龙虾"] }
+  ],
+  "notes": [],
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/番茄龙虾汤" }
+}
+```
+
+示例 2（体力暂无资料，带品质要求和疑点）：
+
+```json
+{
+  "id": "梦幻水果烤虾拼盘", "name": "梦幻水果烤虾拼盘", "aliases": [],
+  "cookware": "烤箱", "recipe_type": "常规", "dish_category": "烧烤", "difficulty": "宴客",
+  "stamina": null, "effect": null, "unlock": null,
+  "slots": [
+    { "need": "金色水果", "group": "金色水果", "quality": "金", "count": 1, "options": ["梦幻果王草莓"],
+      "options_note": "示例只列 1 种；wiki 原页列出 14 种，自述共 30 种" },
+    { "need": "虾", "group": "虾", "quality": null, "count": 1, "options": ["医生虾"] },
+    { "need": "虾", "group": "虾", "quality": null, "count": 1, "options": ["医生虾"] }
+  ],
+  "notes": ["refs 宴客菜谱（二）上有两道菜都写作“梦幻水果烤虾拼盘”，食材不同（示例备注）"],
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/梦幻水果烤虾拼盘",
+              "refs": "cooking/ScreenShot_2026-12-05_215124_320.png" },
+  "uncertain": true, "uncertain_note": "stamina：wiki 自述“体力与效果暂无公开数据”"
+}
+```
+
+## items.json 物品
+
+只收会出现在菜谱槽位、星屿产出、攻略里的物品，以及食材大类。家具、服饰不收。
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` / `name` / `aliases` | id、name | 见通用约定 |
+| `kind` | 是 | `物品` = 具体的东西；`大类` = 抽象的食材大类（如“蔬菜”“红色水果”“虾”） |
+| `category` | | wiki 的类别 / 子类：作物、花、采摘材料、材料、水生生物、海岸生物、陆地生物等 |
+| `quality` | | 品质。作物形态、生物有品质时填 |
+| `groups` | 是 | 它属于哪些大类，写大类或物品的 id。例：`瘦小番茄` 属于 `番茄`、`蔬菜`。一个物品被别的物品列进 `groups`，它就有“成员”，物品小卡列出这些成员 |
+| `obtain` | 是 | 获取途径数组，没有资料写 `[]` |
+| `obtain[].type` | 是 | `星屿产出` / `种植` / `采集` / `钓鱼` / `赶海` / `捕虫` / `杂交` / `烹饪` / `商店` / `其他` |
+| `obtain[].region` | | 星海区 id。区内通用产出只写区 |
+| `obtain[].island` | | 星屿 id。同时写了 `region` 时，星屿必须在这个区里 |
+| `obtain[].note` / `obtain[].source` | | 说明；这条途径另有来源时写 |
+| `has_icon` | | `true` = 有 `assets/items/<id>.webp`。默认 `false` |
+| `notes` | | 备注 |
+
+示例 1（具体物品，有星屿产出）：
+
+```json
+{
+  "id": "苹果", "name": "苹果", "aliases": [], "kind": "物品", "category": "野果与蘑菇",
+  "groups": [],
+  "obtain": [
+    { "type": "星屿产出", "island": "海岸小憩之屿" },
+    { "type": "采集", "note": "摇晃果树或伐木后拾取" }
+  ],
+  "has_icon": true,
+  "source": { "wiki": ["https://wiki.biligame.com/xbgd/苹果", "https://wiki.biligame.com/xbgd/星屿产出"],
+              "wiki_says_datamined": true }
+}
+```
+
+示例 2（食材大类）：
+
+```json
+{ "id": "龙虾", "name": "龙虾", "kind": "大类", "category": null, "groups": [], "obtain": [],
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/番茄龙虾汤" } }
+```
+
+## flowers.json 花卉
+
+每种花一条。花色和配方挂在品种下面，配方只在同一品种内配对。
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` / `name` / `aliases` | id、name | 品种，用 wiki 品种页名，如 `月季`、`大花马齿苋` |
+| `origin` | | 来源，照 wiki 杂交表的“分类”：禾夏初始花种 / 塔法初始花种 / 赛季限定花卉 / 星海花种花卉 |
+| `season` | | 限定赛季，如 `沐雪季`。不限定写 `null` |
+| `colors` | 是 | 花色数组 |
+| `colors[].id` | 是 | 花色短名，品种内唯一，如 `黑绒`、`白` |
+| `colors[].name` | 是 | 花色全名（wiki 物品名），如 `黑绒月季` |
+| `colors[].quality` | 是 | 品质。不知道写 `null` 并标 `uncertain` |
+| `recipes` | 是 | 配方数组 |
+| `recipes[].parents` | 是 | 两个亲本花色 id。亲本相同 = 自交。待确认写 `null`，这时必须标 `uncertain` |
+| `recipes[].child` | 是 | 产出花色 id |
+| `recipes[].note` | | 备注。wiki 一格写了多组亲本（如“绯粉+绯粉/绯粉+淡蓝”）时拆成多条 |
+| `notes` | | 杂项备注，如售价、“季前参考” |
+
+示例 1：
+
+```json
+{
+  "id": "月季", "name": "月季", "aliases": [], "origin": "禾夏初始花种", "season": null,
+  "colors": [
+    { "id": "粉", "name": "粉月季", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/月季" } },
+    { "id": "蓝", "name": "蓝月季", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/月季" } },
+    { "id": "紫霞", "name": "紫霞月季", "quality": "蓝", "source": { "wiki": "https://wiki.biligame.com/xbgd/杂交" } },
+    { "id": "黑绒", "name": "黑绒月季", "quality": "紫", "source": { "wiki": "https://wiki.biligame.com/xbgd/杂交" } }
+  ],
+  "recipes": [
+    { "parents": ["蓝", "粉"], "child": "紫霞", "source": { "wiki": "https://wiki.biligame.com/xbgd/杂交" } },
+    { "parents": ["紫霞", "紫霞"], "child": "黑绒", "source": { "wiki": "https://wiki.biligame.com/xbgd/杂交" } }
+  ],
+  "notes": [],
+  "source": { "wiki": ["https://wiki.biligame.com/xbgd/月季", "https://wiki.biligame.com/xbgd/杂交"] }
+}
+```
+
+示例 2（亲本待确认）：
+
+```json
+{
+  "id": "矮牵牛", "name": "矮牵牛", "aliases": [], "origin": null, "season": null,
+  "colors": [
+    { "id": "白", "name": "白矮牵牛", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/矮牵牛" } },
+    { "id": "朝颜", "name": "朝颜矮牵牛", "quality": null, "source": { "wiki": "https://wiki.biligame.com/xbgd/矮牵牛" },
+      "uncertain": true, "uncertain_note": "quality：wiki 杂交表没有矮牵牛（示例）" }
+  ],
+  "recipes": [
+    { "parents": [null, null], "child": "朝颜", "source": { "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg" },
+      "uncertain": true, "uncertain_note": "parents：refs 写“待确认”，wiki 杂交表没有矮牵牛（示例）" }
+  ],
+  "notes": [],
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/矮牵牛" }
+}
+```
+
+## flower-guides.json 花卉攻略、crops.json 果王攻略
+
+两个文件结构相同：一个数组，一个元素是攻略的一节。
+
+- `flower-guides.json` 的节：杂交方式、种植布局、鲜花用途、采摘次数等。
+- `crops.json` 的节：作物品质分类、丰硕、奇异、果王、梦幻炫彩果王。
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` / `title` | 是 | 节的 id 和标题 |
+| `summary` | | 一两句话的结论（“怎么种”），页面放在本节最前面 |
+| `paragraphs` | | 正文段落 |
+| `tables` | | 表格：`{ "title", "headers": [...], "rows": [[...], ...] }` |
+| `layouts` | | 布局网格：`{ "title", "cells", "legend", "note" }`。`cells` 是行的列表；格子写 `A` / `B` / `奇异A` 等，空格写 `null`。行数、列数由 `cells` 得出 |
+| `related_items` | | 本节提到的物品 id，页面上可点开物品小卡 |
+
+示例 1（flower-guides.json，带布局）：
+
+```json
+{
+  "id": "杂交方式", "title": "杂交方式",
+  "summary": "同种花、同品质才能配对；八格内相邻并浇水，就可能长出下一品质的花。",
+  "layouts": [
+    { "title": "两色杂交 · 棋盘格", "cells": [["A","B","A"],["B","A","B"],["A","B","A"]],
+      "legend": { "A": "花色 A", "B": "同种的花色 B" } },
+    { "title": "两色杂交 · 四角 + 中心", "cells": [["A",null,"A"],[null,"B",null],["A",null,"A"]] }
+  ],
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/杂交" }
+}
+```
+
+示例 2（crops.json）：
+
+```json
+{
+  "id": "果王", "title": "果王",
+  "summary": "先种出同种的丰硕和奇异，成熟后在旁边补种同种幼苗并持续浇水，有概率长出占 4 格的梦幻果王。",
+  "layouts": [
+    { "title": "果王布局", "cells": [["A","A","A"],["奇异A","丰硕A","奇异A"],["A","A","A"]], "legend": { "A": "同种作物" } }
+  ],
+  "related_items": ["梦幻果王草莓"],
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/果王" }
+}
+```
+
+## starsea.json 星海
+
+每个星海区一条，星屿挂在区下面。
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` | 是 | 区 id，如 `T31`、`H83`、`H84`。网址参数 `region=` 用它 |
+| `name` / `aliases` | name | 区名照 wiki 写，如 `禾夏‑H84区（沐雪季）` |
+| `season` | | 赛季区写赛季名 |
+| `neighbors` | | 分布友邻（名字数组） |
+| `overview` | | 区域概览：`[{ "label", "items": [物品 id], "note", "source" }]`。label 如 通用产出 / 树种 / 花卉 / 果实 / 特产植物 / 特产动物 |
+| `has_map` | 是 | 有没有星屿地图位置资料。`false` 时页面只列清单 |
+| `islands` | 是 | 星屿数组 |
+| `islands[].id` | 是 | 用 wiki 星屿名，全局唯一，如 `海滨之屿`。编号变了 id 也不变 |
+| `islands[].no` | 是 | 区内编号，网址参数 `island=` 用它。用 refs 地图上的编号；没有地图资料的区按 wiki 表格顺序从 1 编 |
+| `islands[].name` / `aliases` | name | 星屿名 |
+| `islands[].outputs` | 是 | 产出（物品 id），照 wiki 顺序 |
+| `islands[].creatures` | | 生物，照来源的文字写，如 `虫群`、`河鱼/海鱼群`。不指向物品 |
+| `islands[].stage` | | `基础` / `2阶段` / `null` |
+| `islands[].recommended` | | refs 标了“推荐先去” |
+| `islands[].map_pos` | 是 | `{ "x", "y" }`，地图框里的相对位置，左上 (0,0)、右下 (1,1)。没有资料写 `null` |
+
+示例 1（有地图的区）：
+
+```json
+{
+  "id": "H83", "name": "禾夏‑H83区", "aliases": ["禾夏 H83"], "season": null, "neighbors": [],
+  "overview": [ { "label": "花卉", "items": ["小丽花", "雏菊", "风铃草", "紫罗兰"],
+                  "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } } ],
+  "has_map": true,
+  "islands": [
+    { "id": "海岸小憩之屿", "no": 11, "name": "海岸小憩之屿", "aliases": ["滩岸小憩之屿"],
+      "outputs": ["苹果树", "紫罗兰", "苹果", "树胶", "石块"], "creatures": ["海岸生物群"], "stage": "2阶段", "recommended": false,
+      "map_pos": { "x": 0.42, "y": 0.18 },
+      "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出", "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg" } }
+  ],
+  "notes": ["wiki 自述星屿产出是“测试版本记录”"],
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" }
+}
+```
+
+示例 2（没有地图的区）：
+
+```json
+{
+  "id": "H84", "name": "禾夏‑H84区（沐雪季）", "season": "沐雪季", "neighbors": [], "overview": [],
+  "has_map": false,
+  "islands": [
+    { "id": "夜栀之屿", "no": 1, "name": "夜栀之屿", "outputs": ["苹果树", "小丽花", "苹果", "树胶", "雏菊", "石块"],
+      "creatures": [], "stage": null, "map_pos": null, "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } }
+  ],
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" }
+}
+```
+
+## names.json 名称统一表
+
+正名（wiki 写法）和别名（refs 等其他写法）的对应。拿不准是不是同一个东西的不写进来，写进疑点清单。
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `name` | 是 | 正名 |
+| `aliases` | 是 | 别名数组 |
+| `type` | 是 | `菜谱` / `物品` / `花卉` / `花色` / `星屿` / `星海区` / `用词` |
+| `note` | | 说明 |
+
+示例：
+
+```json
+{ "name": "体力", "aliases": ["力气"], "type": "用词", "note": "wiki 写“体力”，refs 菜谱图写“力气”",
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/烹饪", "refs": "cooking/ScreenShot_2026-12-05_215011_484.png" } }
+{ "name": "大花马齿苋", "aliases": ["马齿苋"], "type": "花卉", "note": "wiki 杂交表和 refs 写“马齿苋”",
+  "source": { "wiki": ["https://wiki.biligame.com/xbgd/大花马齿苋", "https://wiki.biligame.com/xbgd/杂交"] } }
+```
+
+## sources.json 来源
+
+一个对象，有 4 个键：
+
+| 键 | 说明 |
+|---|---|
+| `wiki` | `site` 首页网址、`license` 许可、`license_url`、`license_note`（许可说法不一致时照录原文）、`pages` 用到的页面：`{ "title", "url", "fetched_at": "YYYY-MM-DD", "wiki_says_datamined", "note" }` |
+| `refs` | 每张图：`{ "file", "author"（未署名写 null）, "platform", "note" }` |
+| `web` | 其他网络来源：`{ "url", "title", "fetched_at", "note" }` |
+| `assets` | `site/assets` 下每个文件一条：`{ "path"（相对 assets）, "from": "wiki"/"refs"/"web", "url"（wiki/web 必填）, "refs_file"（refs 必填）, "wiki_says_datamined", "note" }` |
+
+`assets[].wiki_says_datamined`：wiki 文件页的说明或上传摘要写着“客户端解包”时填 `true`。声明页据此写明哪些图标据 wiki 自述来自解包。
+
+示例（两条图标记录）：
+
+```json
+{ "path": "dishes/番茄龙虾汤.webp", "from": "wiki", "url": "https://wiki.biligame.com/xbgd/文件:番茄龙虾汤.png",
+  "note": "文件页说明：菜谱立绘（pid.im 攻略百科）" }
+{ "path": "flowers/月季-黑绒.webp", "from": "wiki", "url": "https://wiki.biligame.com/xbgd/文件:黑绒月季.png",
+  "wiki_says_datamined": true, "note": "文件页说明：客户端解包图标（Texture2D/Sprite）" }
+```
+
+---
+
+## 校验
+
+```
+python tools/validate_data.py                       # 校验 data/
+python tools/validate_data.py --check-assets        # 另查图标
+python tools/validate_data.py --data-dir data/examples
+python tools/test_validate_data.py                  # 校验脚本自测
+```
+
+依赖 `jsonschema`。本工程把它装在 `work/.venv`：`work/.venv/Scripts/python.exe tools/validate_data.py`。
+
+校验内容：
+
+1. 每个文件按 schema 校验（类型、必填字段、多写的字段、`uncertain` 必须带说明、亲本为 `null` 必须标 `uncertain`）。
+2. id 不重复（菜谱、物品、花种、品种内花色、星海区、星屿、星屿编号、攻略节）。
+3. 引用都能对上：
+   - 菜谱槽位的 `group` 和 `options`、物品的 `groups`、星屿的 `outputs`、区域概览、攻略的 `related_items` → `items.json`。
+   - 物品获取途径的 `region`、`island` → `starsea.json`。
+   - 花卉配方的亲本和产出 → 同一品种的花色。
+   - 被引用的文件还不存在时（数据分批合成），跳过这类检查并打印“提示”。
+4. `--check-assets`：菜品、花种、花色图标必须存在；物品图标和 `has_icon` 一致；`sources.json` 的 `assets` 和 `site/assets` 下的文件一一对应。
+
+有错误时，每条错误打印一行（哪个文件、哪条记录、什么问题），退出码 1。

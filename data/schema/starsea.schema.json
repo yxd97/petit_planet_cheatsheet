@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xbgd.invalid/schema/starsea.schema.json",
+  "title": "星海 starsea.json",
+  "description": "每个星海区一条，星屿挂在区下面。",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "allOf": [{ "$ref": "common.schema.json#/$defs/uncertainFields" }],
+    "properties": {
+      "id": { "description": "区 id，如“T31”“H83”“H84”。网址参数 region= 用它。", "$ref": "common.schema.json#/$defs/id" },
+      "name": { "description": "区名，照 wiki 写，如“禾夏‑H84区（沐雪季）”。", "$ref": "common.schema.json#/$defs/name" },
+      "aliases": { "$ref": "common.schema.json#/$defs/aliases" },
+      "season": { "type": ["string", "null"] },
+      "neighbors": { "description": "分布友邻（名字）。", "type": "array", "items": { "type": "string", "minLength": 1 } },
+      "overview": {
+        "description": "区域概览，按标签分组：wiki 的 通用产出 / 树种 / 花卉 / 果实，refs 的 特产植物 / 特产动物 等。",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": { "type": "string", "minLength": 1 },
+            "items": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+            "note": { "type": "string" },
+            "source": { "$ref": "common.schema.json#/$defs/source" }
+          },
+          "required": ["label", "items"],
+          "additionalProperties": false
+        }
+      },
+      "has_map": { "description": "有没有星屿地图位置资料。false 时页面只列清单。", "type": "boolean" },
+      "islands": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "allOf": [{ "$ref": "common.schema.json#/$defs/uncertainFields" }],
+          "properties": {
+            "id": { "description": "星屿 id，用 wiki 星屿名（全局唯一），如“海滨之屿”。编号变了 id 也不变。", "$ref": "common.schema.json#/$defs/id" },
+            "no": { "description": "区内编号，网址参数 island= 用它。用 refs 地图上的编号；没有地图资料的区按 wiki 表格顺序从 1 编。", "type": "integer", "minimum": 1 },
+            "name": { "$ref": "common.schema.json#/$defs/name" },
+            "aliases": { "$ref": "common.schema.json#/$defs/aliases" },
+            "outputs": { "description": "产出（物品 id），照 wiki 顺序。", "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+            "creatures": { "description": "生物，照来源写的文字，如“虫群”“河鱼/海鱼群”。不指向物品。没有资料写空数组。", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "stage": { "description": "基础 / 2阶段。没有资料写 null。", "enum": ["基础", "2阶段", null] },
+            "recommended": { "description": "refs 标了“推荐先去”。", "type": "boolean" },
+            "map_pos": {
+              "description": "星屿在地图框里的相对位置，左上 (0,0)，右下 (1,1)。没有资料写 null。",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "x": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "y": { "type": "number", "minimum": 0, "maximum": 1 }
+                  },
+                  "required": ["x", "y"],
+                  "additionalProperties": false
+                },
+                { "type": "null" }
+              ]
+            },
+            "notes": { "$ref": "common.schema.json#/$defs/notes" },
+            "source": { "$ref": "common.schema.json#/$defs/source" },
+            "uncertain": true,
+            "uncertain_note": true
+          },
+          "required": ["id", "no", "name", "outputs", "map_pos", "source"],
+          "additionalProperties": false
+        }
+      },
+      "notes": { "$ref": "common.schema.json#/$defs/notes" },
+      "source": { "$ref": "common.schema.json#/$defs/source" },
+      "uncertain": true,
+      "uncertain_note": true
+    },
+    "required": ["id", "name", "has_map", "islands", "source"],
+    "additionalProperties": false
+  }
+}

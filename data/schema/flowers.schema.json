@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xbgd.invalid/schema/flowers.schema.json",
+  "title": "花卉 flowers.json",
+  "description": "每种花一条。花色和配方都挂在品种下面；配方只在同一品种内配对。",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "allOf": [{ "$ref": "common.schema.json#/$defs/uncertainFields" }],
+    "properties": {
+      "id": { "description": "品种 id，用 wiki 品种页名，如“月季”“大花马齿苋”。", "$ref": "common.schema.json#/$defs/id" },
+      "name": { "$ref": "common.schema.json#/$defs/name" },
+      "aliases": { "$ref": "common.schema.json#/$defs/aliases" },
+      "origin": { "description": "来源，照 wiki 杂交表的“分类”写：禾夏初始花种 / 塔法初始花种 / 赛季限定花卉 / 星海花种花卉；refs 另有说法的写进 notes。", "type": ["string", "null"] },
+      "season": { "description": "限定赛季，如“沐雪季”。不限定写 null。", "type": ["string", "null"] },
+      "colors": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "allOf": [{ "$ref": "common.schema.json#/$defs/uncertainFields" }],
+          "properties": {
+            "id": { "description": "花色 id，品种内唯一，用花色短名，如“黑绒”“白”。", "$ref": "common.schema.json#/$defs/id" },
+            "name": { "description": "花色全名，即 wiki 物品名，如“黑绒月季”。", "$ref": "common.schema.json#/$defs/name" },
+            "aliases": { "$ref": "common.schema.json#/$defs/aliases" },
+            "quality": { "anyOf": [{ "$ref": "common.schema.json#/$defs/quality" }, { "type": "null" }] },
+            "source": { "$ref": "common.schema.json#/$defs/source" },
+            "uncertain": true,
+            "uncertain_note": true
+          },
+          "required": ["id", "name", "quality", "source"],
+          "additionalProperties": false
+        }
+      },
+      "recipes": {
+        "description": "配方。wiki 一格写了多组亲本（如“绯粉+绯粉/绯粉+淡蓝”）时拆成多条。亲本相同 = 自交。",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "allOf": [
+            { "$ref": "common.schema.json#/$defs/uncertainFields" },
+            {
+              "if": { "properties": { "parents": { "contains": { "type": "null" } } } },
+              "then": { "required": ["uncertain"], "properties": { "uncertain": { "const": true } } }
+            }
+          ],
+          "properties": {
+            "parents": {
+              "description": "两个亲本花色 id（同一品种内）。亲本待确认时写 null，并标 uncertain。",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "anyOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "type": "null" }] }
+            },
+            "child": { "$ref": "common.schema.json#/$defs/id" },
+            "note": { "type": "string" },
+            "source": { "$ref": "common.schema.json#/$defs/source" },
+            "uncertain": true,
+            "uncertain_note": true
+          },
+          "required": ["parents", "child", "source"],
+          "additionalProperties": false
+        }
+      },
+      "notes": { "description": "杂项备注，如售价、“季前参考”。", "$ref": "common.schema.json#/$defs/notes" },
+      "source": { "$ref": "common.schema.json#/$defs/source" },
+      "uncertain": true,
+      "uncertain_note": true
+    },
+    "required": ["id", "name", "colors", "recipes", "source"],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "番茄龙虾汤",
+    "name": "番茄龙虾汤",
+    "aliases": [],
+    "cookware": "煮锅",
+    "recipe_type": "常规",
+    "dish_category": "汤羹",
+    "difficulty": "简单",
+    "stamina": 40,
+    "effect": "大力播洒一阶*10秒",
+    "unlock": "纸飞机奖池",
+    "slots": [
+      {
+        "need": "番茄",
+        "group": "番茄",
+        "quality": null,
+        "count": 1,
+        "options": ["瘦小番茄", "番茄"],
+        "options_note": "示例只列 2 种；wiki 原页列了 9 种"
+      },
+      {
+        "need": "龙虾",
+        "group": "龙虾",
+        "quality": null,
+        "count": 1,
+        "options": ["螯龙虾", "蓝龙虾"],
+        "options_note": "示例只列 2 种；wiki 原页列了 14 种"
+      }
+    ],
+    "notes": [],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/番茄龙虾汤" }
+  },
+  {
+    "id": "梦幻水果烤虾拼盘",
+    "name": "梦幻水果烤虾拼盘",
+    "aliases": [],
+    "cookware": "烤箱",
+    "recipe_type": "常规",
+    "dish_category": "烧烤",
+    "difficulty": "宴客",
+    "stamina": null,
+    "effect": null,
+    "unlock": null,
+    "slots": [
+      {
+        "need": "金色水果",
+        "group": "金色水果",
+        "quality": "金",
+        "count": 1,
+        "options": ["梦幻果王草莓"],
+        "options_note": "示例只列 1 种；wiki 原页列出 14 种，自述共 30 种"
+      },
+      { "need": "虾", "group": "虾", "quality": null, "count": 1, "options": ["医生虾"] },
+      { "need": "虾", "group": "虾", "quality": null, "count": 1, "options": ["医生虾"] }
+    ],
+    "notes": ["refs 宴客菜谱（二）上有两道菜都写作“梦幻水果烤虾拼盘”，食材不同（示例备注）"],
+    "source": {
+      "wiki": "https://wiki.biligame.com/xbgd/梦幻水果烤虾拼盘",
+      "refs": "cooking/ScreenShot_2026-12-05_215124_320.png"
+    },
+    "uncertain": true,
+    "uncertain_note": "stamina：wiki 自述“体力与效果暂无公开数据”"
+  }
+]

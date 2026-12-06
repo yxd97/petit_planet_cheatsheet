@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xbgd.invalid/schema/recipes.schema.json",
+  "title": "菜谱 recipes.json",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "allOf": [{ "$ref": "common.schema.json#/$defs/uncertainFields" }],
+    "properties": {
+      "id": { "$ref": "common.schema.json#/$defs/id" },
+      "name": { "$ref": "common.schema.json#/$defs/name" },
+      "aliases": { "$ref": "common.schema.json#/$defs/aliases" },
+      "cookware": { "description": "厨具：煮锅 / 烤箱 / 榨汁机 / 通用 等，照 wiki 写。", "type": ["string", "null"] },
+      "recipe_type": { "description": "菜谱类型：常规 / 隐藏/秘制 / 节日 等，照 wiki 写。", "type": ["string", "null"] },
+      "dish_category": { "description": "菜品分类：主食 / 汤羹 / 甜点 / 烧烤 / 炖菜 / 饮品 等。", "type": ["string", "null"] },
+      "difficulty": { "description": "难度：简单 / 招牌 / 宴客。秘制菜 wiki 常不写，留 null。", "type": ["string", "null"] },
+      "stamina": { "description": "恢复体力。没有资料写 null，页面显示“暂无资料”。", "type": ["integer", "null"], "minimum": 0 },
+      "effect": { "description": "其他效果，如“大力播洒二阶*20秒”。没有写 null。", "type": ["string", "null"] },
+      "unlock": { "description": "菜谱怎么获得，如“纸飞机奖池”“哈佩诺友邻事件获得”。", "type": ["string", "null"] },
+      "slots": {
+        "description": "食材槽位，按 wiki 槽位顺序。奇迹盛宴这类没有固定槽位的菜写空数组，规则写进 notes。",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "need": { "description": "槽位要求原文（wiki 写法），如“紫色稻米”“番茄”“素菜 / 荤菜”。", "type": "string", "minLength": 1 },
+            "group": { "description": "need 对应的物品或食材大类 id（指向 items.json）。对不上时写 null。", "anyOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "type": "null" }] },
+            "quality": { "description": "品质要求。没有要求写 null。", "anyOf": [{ "$ref": "common.schema.json#/$defs/quality" }, { "type": "null" }] },
+            "count": { "type": "integer", "minimum": 1 },
+            "options": {
+              "description": "可选食材（物品 id）。wiki 写“—”时为空数组。",
+              "type": "array",
+              "items": { "$ref": "common.schema.json#/$defs/id" },
+              "uniqueItems": true
+            },
+            "options_note": { "description": "可选食材的说明，如“wiki 只列出 14 种，自述共 17 种”。", "type": "string" }
+          },
+          "required": ["need", "count", "options"],
+          "additionalProperties": false
+        }
+      },
+      "notes": { "$ref": "common.schema.json#/$defs/notes" },
+      "source": { "$ref": "common.schema.json#/$defs/source" },
+      "uncertain": true,
+      "uncertain_note": true
+    },
+    "required": ["id", "name", "cookware", "dish_category", "difficulty", "stamina", "slots", "source"],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "月季",
+    "name": "月季",
+    "aliases": [],
+    "origin": "禾夏初始花种",
+    "season": null,
+    "colors": [
+      { "id": "粉", "name": "粉月季", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/月季" } },
+      { "id": "蓝", "name": "蓝月季", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/月季" } },
+      { "id": "青", "name": "青月季", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/月季" } },
+      { "id": "紫霞", "name": "紫霞月季", "quality": "蓝", "source": { "wiki": "https://wiki.biligame.com/xbgd/杂交" } },
+      { "id": "奶黄", "name": "奶黄月季", "quality": "蓝", "source": { "wiki": "https://wiki.biligame.com/xbgd/杂交" } },
+      { "id": "黑绒", "name": "黑绒月季", "quality": "紫", "source": { "wiki": "https://wiki.biligame.com/xbgd/杂交" } }
+    ],
+    "recipes": [
+      { "parents": ["蓝", "粉"], "child": "紫霞", "source": { "wiki": "https://wiki.biligame.com/xbgd/杂交" } },
+      { "parents": ["青", "青"], "child": "奶黄", "source": { "wiki": "https://wiki.biligame.com/xbgd/杂交" } },
+      { "parents": ["紫霞", "紫霞"], "child": "黑绒", "source": { "wiki": "https://wiki.biligame.com/xbgd/杂交" } }
+    ],
+    "notes": [],
+    "source": { "wiki": ["https://wiki.biligame.com/xbgd/月季", "https://wiki.biligame.com/xbgd/杂交"] }
+  },
+  {
+    "id": "矮牵牛",
+    "name": "矮牵牛",
+    "aliases": [],
+    "origin": null,
+    "season": null,
+    "colors": [
+      { "id": "白", "name": "白矮牵牛", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/矮牵牛" } },
+      { "id": "红", "name": "红矮牵牛", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/矮牵牛" } },
+      {
+        "id": "朝颜",
+        "name": "朝颜矮牵牛",
+        "quality": null,
+        "source": { "wiki": "https://wiki.biligame.com/xbgd/矮牵牛" },
+        "uncertain": true,
+        "uncertain_note": "quality：wiki 杂交表没有矮牵牛（示例）"
+      }
+    ],
+    "recipes": [
+      {
+        "parents": [null, null],
+        "child": "朝颜",
+        "source": { "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg" },
+        "uncertain": true,
+        "uncertain_note": "parents：refs 写“待确认”，wiki 杂交表没有矮牵牛（示例）"
+      }
+    ],
+    "notes": [],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/矮牵牛" }
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "wiki": {
+    "site": "https://wiki.biligame.com/xbgd/首页",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+    "license_note": "首页写 CC BY-SA 4.0；“星布谷地:关于本站”页写 CC BY-NC-SA 3.0（示例照录，待协调者定）",
+    "pages": [
+      { "title": "番茄龙虾汤", "url": "https://wiki.biligame.com/xbgd/番茄龙虾汤", "fetched_at": "2026-12-05" },
+      {
+        "title": "苹果",
+        "url": "https://wiki.biligame.com/xbgd/苹果",
+        "fetched_at": "2026-12-05",
+        "wiki_says_datamined": true,
+        "note": "页面原文：数据来源：宠物星球图鉴站（pid.im）与游戏客户端解包图标"
+      }
+    ]
+  },
+  "refs": [
+    { "file": "flowers/99837a560e23d7283fef9fb762b82679.jpg", "author": "远行四刻", "platform": "小红书", "note": "花卉配方总表" },
+    { "file": "cooking/ScreenShot_2026-12-05_215011_484.png", "author": null, "platform": "小红书", "note": "简单菜谱·低品质（一）" }
+  ],
+  "web": [],
+  "assets": [
+    { "path": "dishes/番茄龙虾汤.webp", "from": "wiki", "url": "https://wiki.biligame.com/xbgd/文件:番茄龙虾汤.png", "note": "文件页说明：菜谱立绘（pid.im 攻略百科）" },
+    {
+      "path": "flowers/月季-黑绒.webp",
+      "from": "wiki",
+      "url": "https://wiki.biligame.com/xbgd/文件:黑绒月季.png",
+      "wiki_says_datamined": true,
+      "note": "文件页说明：客户端解包图标（Texture2D/Sprite）"
+    }
+  ]
+}

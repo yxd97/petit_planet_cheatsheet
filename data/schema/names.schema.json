@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xbgd.invalid/schema/names.schema.json",
+  "title": "名称统一表 names.json",
+  "description": "正名（wiki 写法）和别名（refs 等其他写法）的对应。拿不准是不是同一个东西的不写进来。",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "name": { "description": "正名。", "$ref": "common.schema.json#/$defs/name" },
+      "aliases": { "$ref": "common.schema.json#/$defs/aliases" },
+      "type": { "enum": ["菜谱", "物品", "花卉", "花色", "星屿", "星海区", "用词"] },
+      "note": { "type": "string" },
+      "source": { "$ref": "common.schema.json#/$defs/source" }
+    },
+    "required": ["name", "aliases", "type", "source"],
+    "additionalProperties": false
+  }
+}

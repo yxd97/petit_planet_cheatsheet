@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xbgd.invalid/schema/items.schema.json",
+  "title": "物品 items.json",
+  "description": "只收会出现在菜谱槽位、星屿产出、攻略里的物品，以及食材大类。",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "allOf": [{ "$ref": "common.schema.json#/$defs/uncertainFields" }],
+    "properties": {
+      "id": { "$ref": "common.schema.json#/$defs/id" },
+      "name": { "$ref": "common.schema.json#/$defs/name" },
+      "aliases": { "$ref": "common.schema.json#/$defs/aliases" },
+      "kind": {
+        "description": "物品 = 具体的东西；大类 = 食材大类（如“蔬菜”“红色水果”），它的成员是 groups 里列了它的物品。",
+        "enum": ["物品", "大类"]
+      },
+      "category": { "description": "wiki 的类别 / 子类，如 作物、花、采摘材料、材料、水生生物、海岸生物、陆地生物。", "type": ["string", "null"] },
+      "quality": { "anyOf": [{ "$ref": "common.schema.json#/$defs/quality" }, { "type": "null" }] },
+      "groups": {
+        "description": "它属于哪些食材大类（大类的 id）。例：番茄属于“番茄”“蔬菜”“红色蔬菜”。",
+        "type": "array",
+        "items": { "$ref": "common.schema.json#/$defs/id" },
+        "uniqueItems": true
+      },
+      "obtain": {
+        "description": "获取途径。没有资料写空数组，页面显示“暂无资料”。",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": { "enum": ["星屿产出", "种植", "采集", "钓鱼", "赶海", "捕虫", "杂交", "烹饪", "商店", "其他"] },
+            "region": { "description": "星海区 id（指向 starsea.json）。区内通用产出只写区。", "$ref": "common.schema.json#/$defs/id" },
+            "island": { "description": "星屿 id（指向 starsea.json）。", "$ref": "common.schema.json#/$defs/id" },
+            "note": { "type": "string" },
+            "source": { "$ref": "common.schema.json#/$defs/source" }
+          },
+          "required": ["type"],
+          "additionalProperties": false
+        }
+      },
+      "has_icon": { "description": "site/assets/items/<id>.webp 是否存在。wiki 上有图标才做，默认 false。", "type": "boolean" },
+      "notes": { "$ref": "common.schema.json#/$defs/notes" },
+      "source": { "$ref": "common.schema.json#/$defs/source" },
+      "uncertain": true,
+      "uncertain_note": true
+    },
+    "required": ["id", "name", "kind", "groups", "obtain", "source"],
+    "additionalProperties": false
+  }
+}

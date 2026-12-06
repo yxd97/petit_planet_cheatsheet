@@ -1,0 +1,132 @@
+"""validate_data.py 的自测：示例数据应通过，故意写错的示例应报错并指出是哪一条。
+
+用法：python tools/test_validate_data.py   （需要 jsonschema）
+每次调用校验脚本都有 60 秒超时。
+"""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SITE = Path(__file__).resolve().parents[1]
+EXAMPLES = SITE / "data" / "examples"
+SCRIPT = SITE / "tools" / "validate_data.py"
+
+
+def run(data_dir, *extra):
+    r = subprocess.run(
+        [sys.executable, str(SCRIPT), "--data-dir", str(data_dir), *extra],
+        capture_output=True, text=True, encoding="utf-8", timeout=60,
+    )
+    return r.returncode, r.stdout + r.stderr
+
+
+class ValidateDataTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.data = self.tmp / "data"
+        shutil.copytree(EXAMPLES, self.data)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def edit(self, name, fn):
+        p = self.data / f"{name}.json"
+        d = json.loads(p.read_text(encoding="utf-8"))
+        fn(d)
+        p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+
+    def assert_fails(self, *needles, extra=()):
+        code, out = run(self.data, *extra)
+        self.assertNotEqual(code, 0, out)
+        for n in needles:
+            self.assertIn(n, out)
+
+    def test_examples_pass(self):
+        code, out = run(self.data)
+        self.assertEqual(code, 0, out)
+
+    def test_wrong_type(self):
+        self.edit("recipes", lambda d: d[0].update(stamina="四十"))
+        self.assert_fails("recipes.json [0]（id=番茄龙虾汤）.stamina")
+
+    def test_missing_source(self):
+        self.edit("items", lambda d: d[1].pop("source"))
+        self.assert_fails("items.json [1]（id=瘦小番茄）", "source")
+
+    def test_unknown_field(self):
+        self.edit("recipes", lambda d: d[0].update(体力=40))
+        self.assert_fails("id=番茄龙虾汤", "体力")
+
+    def test_uncertain_needs_note(self):
+        self.edit("recipes", lambda d: d[1].pop("uncertain_note"))
+        self.assert_fails("id=梦幻水果烤虾拼盘", "uncertain_note")
+
+    def test_null_parent_needs_uncertain(self):
+        self.edit("flowers", lambda d: d[1]["recipes"][0].pop("uncertain"))
+        self.assert_fails("id=矮牵牛", "uncertain")
+
+    def test_slot_option_missing_item(self):
+        self.edit("recipes", lambda d: d[0]["slots"][1]["options"].append("不存在的虾"))
+        self.assert_fails("recipes.json（id=番茄龙虾汤）槽位 2", "物品 id 不存在：不存在的虾")
+
+    def test_flower_parent_missing(self):
+        self.edit("flowers", lambda d: d[0]["recipes"][0]["parents"].__setitem__(0, "金"))
+        self.assert_fails("flowers.json（id=月季）配方 1", "花色 id 不存在：金")
+
+    def test_obtain_island_missing(self):
+        self.edit("items", lambda d: d[10]["obtain"].append({"type": "星屿产出", "island": "不存在之屿"}))
+        self.assert_fails("items.json（id=苹果）", "星屿 id 不存在：不存在之屿")
+
+    def test_island_output_missing_item(self):
+        self.edit("starsea", lambda d: d[0]["islands"][1]["outputs"].append("竹笋"))
+        self.assert_fails("starsea.json（id=海滨之屿）", "物品 id 不存在：竹笋")
+
+    def test_duplicate_id(self):
+        self.edit("recipes", lambda d: d.append(dict(d[0])))
+        self.assert_fails("recipes.json", "id 重复：番茄龙虾汤")
+
+    def test_bad_json(self):
+        (self.data / "names.json").write_text("[{", encoding="utf-8")
+        self.assert_fails("names.json", "不是合法 JSON")
+
+    def make_assets(self):
+        assets = self.tmp / "assets"
+        rels = []
+        for r in json.loads((self.data / "recipes.json").read_text(encoding="utf-8")):
+            rels.append(f"dishes/{r['id']}.webp")
+        for f in json.loads((self.data / "flowers.json").read_text(encoding="utf-8")):
+            rels.append(f"flowers/{f['id']}.webp")
+            rels += [f"flowers/{f['id']}-{c['id']}.webp" for c in f["colors"]]
+        for x in json.loads((self.data / "items.json").read_text(encoding="utf-8")):
+            if x.get("has_icon"):
+                rels.append(f"items/{x['id']}.webp")
+        for rel in rels:
+            (assets / rel).parent.mkdir(parents=True, exist_ok=True)
+            (assets / rel).write_bytes(b"x")
+        self.edit("sources", lambda d: d.update(assets=[{"path": p, "from": "refs", "refs_file": "x.jpg"} for p in rels]))
+        return assets
+
+    def test_assets_complete_pass(self):
+        assets = self.make_assets()
+        code, out = run(self.data, "--check-assets", "--assets-dir", str(assets))
+        self.assertEqual(code, 0, out)
+
+    def test_assets_missing_icon(self):
+        assets = self.make_assets()
+        (assets / "flowers" / "月季-黑绒.webp").unlink()
+        self.assert_fails("flowers.json（id=月季）花色 黑绒", "缺图标文件 assets/flowers/月季-黑绒.webp",
+                          extra=("--check-assets", "--assets-dir", str(assets)))
+
+    def test_assets_unlisted_file(self):
+        assets = self.make_assets()
+        (assets / "items" / "露芽.webp").write_bytes(b"x")
+        self.assert_fails("items.json（id=露芽）", "文件没有记来源：assets/items/露芽.webp",
+                          extra=("--check-assets", "--assets-dir", str(assets)))
+
+
+if __name__ == "__main__":
+    unittest.main()

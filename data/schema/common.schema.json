@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xbgd.invalid/schema/common.schema.json",
+  "title": "公用定义",
+  "$defs": {
+    "id": {
+      "description": "记录 id。约定用 wiki 正名（中文），不含空白和 / \\ ? # % & 这些会破坏网址或文件名的字符。",
+      "type": "string",
+      "pattern": "^[^\\s/\\\\?#%&]+$"
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "aliases": {
+      "description": "别名：refs 或其他来源的写法。搜索时认别名。",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "quality": {
+      "description": "品质档位。普通 = wiki 的白色 / 灰色品质。",
+      "enum": ["普通", "蓝", "紫", "金"]
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "strOrList": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 }
+      ]
+    },
+    "source": {
+      "description": "这条记录来自哪里。wiki 写页面网址；refs 写图片文件名；web 写网址列表。",
+      "type": "object",
+      "properties": {
+        "wiki": { "$ref": "#/$defs/strOrList" },
+        "refs": { "$ref": "#/$defs/strOrList" },
+        "web": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "wiki_says_datamined": {
+          "description": "true = 来源 wiki 页面自述含客户端解包内容（见 work/wiki/摸底报告.md）。只做记录，校验不额外检查。",
+          "type": "boolean"
+        }
+      },
+      "anyOf": [
+        { "required": ["wiki"] },
+        { "required": ["refs"] },
+        { "required": ["web"] }
+      ],
+      "additionalProperties": false
+    },
+    "uncertainFields": {
+      "description": "读不清时：uncertain = true，并在 uncertain_note 写明哪个字段、为什么。",
+      "properties": {
+        "uncertain": { "type": "boolean" },
+        "uncertain_note": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "uncertain": { "const": true } }, "required": ["uncertain"] },
+      "then": { "required": ["uncertain_note"] }
+    },
+    "grid": {
+      "description": "种植布局网格。cells 是行的列表，每行是格子的列表；格子写 A / B / 奇异A 等标记，空格写 null。行数、列数由 cells 得出。",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "cells": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": ["string", "null"] }
+          }
+        },
+        "legend": {
+          "description": "格子标记的含义，如 {\"A\": \"同种作物\"}。",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "note": { "type": "string" }
+      },
+      "required": ["cells"],
+      "additionalProperties": false
+    },
+    "table": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "headers": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "rows": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } }
+      },
+      "required": ["headers", "rows"],
+      "additionalProperties": false
+    },
+    "guideSection": {
+      "description": "攻略的一节。flower-guides.json 和 crops.json 共用。",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/uncertainFields" }],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/name" },
+        "summary": { "description": "一两句话的结论，放在本节最前面。", "type": "string" },
+        "paragraphs": { "type": "array", "items": { "type": "string" } },
+        "tables": { "type": "array", "items": { "$ref": "#/$defs/table" } },
+        "layouts": { "type": "array", "items": { "$ref": "#/$defs/grid" } },
+        "related_items": {
+          "description": "本节提到的物品 id，页面上可点开物品小卡。",
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "source": { "$ref": "#/$defs/source" },
+        "uncertain": true,
+        "uncertain_note": true
+      },
+      "required": ["id", "title", "source"],
+      "additionalProperties": false
+    }
+  }
+}

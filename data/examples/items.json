@@ -1,0 +1,65 @@
+[
+  {
+    "id": "番茄",
+    "name": "番茄",
+    "aliases": [],
+    "kind": "物品",
+    "category": "作物",
+    "quality": "普通",
+    "groups": ["蔬菜"],
+    "obtain": [{ "type": "种植", "note": "格连商店买种子后种植" }],
+    "has_icon": true,
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/番茄" }
+  },
+  {
+    "id": "瘦小番茄",
+    "name": "瘦小番茄",
+    "kind": "物品",
+    "category": "作物",
+    "quality": "普通",
+    "groups": ["番茄", "蔬菜"],
+    "obtain": [{ "type": "种植", "note": "缺水或退化后的最低形态" }],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/番茄" }
+  },
+  { "id": "蔬菜", "name": "蔬菜", "kind": "大类", "category": null, "groups": [], "obtain": [], "source": { "wiki": "https://wiki.biligame.com/xbgd/烹饪" } },
+  { "id": "龙虾", "name": "龙虾", "kind": "大类", "category": null, "groups": [], "obtain": [], "source": { "wiki": "https://wiki.biligame.com/xbgd/番茄龙虾汤" } },
+  { "id": "螯龙虾", "name": "螯龙虾", "kind": "物品", "category": "海岸生物", "groups": ["龙虾"], "obtain": [{ "type": "赶海" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/螯龙虾" } },
+  { "id": "蓝龙虾", "name": "蓝龙虾", "kind": "物品", "category": "海岸生物", "groups": ["龙虾"], "obtain": [{ "type": "赶海" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/蓝龙虾" } },
+  { "id": "虾", "name": "虾", "kind": "大类", "category": null, "groups": [], "obtain": [], "source": { "wiki": "https://wiki.biligame.com/xbgd/梦幻水果烤虾拼盘" } },
+  { "id": "医生虾", "name": "医生虾", "kind": "物品", "category": "海岸生物", "groups": ["虾"], "obtain": [{ "type": "赶海" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/医生虾" } },
+  { "id": "金色水果", "name": "金色水果", "kind": "大类", "category": null, "groups": [], "obtain": [], "source": { "wiki": "https://wiki.biligame.com/xbgd/梦幻水果烤虾拼盘" } },
+  {
+    "id": "梦幻果王草莓",
+    "name": "梦幻果王草莓",
+    "kind": "物品",
+    "category": "作物",
+    "quality": "金",
+    "groups": ["金色水果"],
+    "obtain": [{ "type": "种植", "note": "见果王攻略" }],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/梦幻果王草莓" }
+  },
+  {
+    "id": "苹果",
+    "name": "苹果",
+    "aliases": [],
+    "kind": "物品",
+    "category": "野果与蘑菇",
+    "groups": [],
+    "obtain": [
+      { "type": "星屿产出", "island": "海岸小憩之屿" },
+      { "type": "星屿产出", "island": "海滨之屿" },
+      { "type": "星屿产出", "island": "夜栀之屿" },
+      { "type": "采集", "note": "摇晃果树或伐木后拾取" }
+    ],
+    "has_icon": true,
+    "source": { "wiki": ["https://wiki.biligame.com/xbgd/苹果", "https://wiki.biligame.com/xbgd/星屿产出"], "wiki_says_datamined": true }
+  },
+  { "id": "苹果树", "name": "苹果树", "kind": "物品", "category": "树木", "groups": [], "obtain": [{ "type": "星屿产出", "island": "海岸小憩之屿" }, { "type": "星屿产出", "island": "海滨之屿" }, { "type": "星屿产出", "island": "夜栀之屿" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
+  { "id": "树胶", "name": "树胶", "kind": "物品", "category": "材料", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "note": "区内通用产出" }, { "type": "星屿产出", "region": "H84", "note": "区内通用产出" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
+  { "id": "石块", "name": "石块", "kind": "物品", "category": "材料", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83" }, { "type": "星屿产出", "region": "H84" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
+  { "id": "露芽", "name": "露芽", "kind": "物品", "category": "货币", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "note": "区内通用产出" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/露芽" } },
+  { "id": "紫罗兰", "name": "紫罗兰", "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "island": "海岸小憩之屿" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
+  { "id": "风铃草", "name": "风铃草", "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "island": "海滨之屿" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
+  { "id": "雏菊", "name": "雏菊", "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "island": "海滨之屿" }, { "type": "星屿产出", "island": "夜栀之屿" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
+  { "id": "小丽花", "name": "小丽花", "aliases": ["黄小丽"], "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "island": "夜栀之屿" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } }
+]

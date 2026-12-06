@@ -1,0 +1,16 @@
+[
+  {
+    "name": "体力",
+    "aliases": ["力气"],
+    "type": "用词",
+    "note": "wiki 写“体力”，refs 菜谱图写“力气”",
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/烹饪", "refs": "cooking/ScreenShot_2026-12-05_215011_484.png" }
+  },
+  {
+    "name": "大花马齿苋",
+    "aliases": ["马齿苋"],
+    "type": "花卉",
+    "note": "wiki 品种页叫“大花马齿苋”，wiki 杂交表和 refs 写“马齿苋”",
+    "source": { "wiki": ["https://wiki.biligame.com/xbgd/大花马齿苋", "https://wiki.biligame.com/xbgd/杂交"] }
+  }
+]

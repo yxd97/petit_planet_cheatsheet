@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xbgd.invalid/schema/sources.schema.json",
+  "title": "来源 sources.json",
+  "type": "object",
+  "properties": {
+    "wiki": {
+      "type": "object",
+      "properties": {
+        "site": { "description": "wiki 首页网址。", "type": "string" },
+        "license": { "description": "许可协议名，如“CC BY-SA 4.0”。", "type": "string" },
+        "license_url": { "type": "string" },
+        "license_note": { "description": "许可说法不一致等情况的说明（原文摘录）。", "type": "string" },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "url": { "type": "string", "minLength": 1 },
+              "fetched_at": { "description": "抓取日期，YYYY-MM-DD。", "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}" },
+              "wiki_says_datamined": { "description": "该页自述含客户端解包内容。", "type": "boolean" },
+              "note": { "type": "string" }
+            },
+            "required": ["title", "url", "fetched_at"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["site", "license", "pages"],
+      "additionalProperties": false
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": { "description": "refs 下的相对路径，如“flowers/99837a56….jpg”。", "type": "string", "minLength": 1 },
+          "author": { "description": "原作者（图上水印）；未署名写 null。", "type": ["string", "null"] },
+          "platform": { "description": "发布平台，如“小红书”。", "type": ["string", "null"] },
+          "note": { "type": "string" }
+        },
+        "required": ["file", "author"],
+        "additionalProperties": false
+      }
+    },
+    "web": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "minLength": 1 },
+          "title": { "type": "string" },
+          "fetched_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}" },
+          "note": { "type": "string" }
+        },
+        "required": ["url", "fetched_at"],
+        "additionalProperties": false
+      }
+    },
+    "assets": {
+      "description": "site/assets 下每个图标文件一条。",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": { "description": "相对 site/assets 的路径，如“dishes/三色果米糕.webp”。", "type": "string", "pattern": "^[^/\\\\].*\\.[A-Za-z0-9]+$" },
+          "from": { "enum": ["wiki", "refs", "web"] },
+          "url": { "description": "from = wiki/web 时：文件页或原图网址。", "type": "string" },
+          "refs_file": { "description": "from = refs 时：截自哪张图。", "type": "string" },
+          "wiki_says_datamined": { "description": "wiki 文件页的说明或上传摘要自述为客户端解包。", "type": "boolean" },
+          "note": { "type": "string" }
+        },
+        "required": ["path", "from"],
+        "allOf": [
+          { "if": { "properties": { "from": { "const": "refs" } } }, "then": { "required": ["refs_file"] } },
+          { "if": { "properties": { "from": { "enum": ["wiki", "web"] } } }, "then": { "required": ["url"] } }
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["wiki", "refs", "web", "assets"],
+  "additionalProperties": false
+}
