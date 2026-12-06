@@ -1,0 +1,2372 @@
+[
+ {
+  "id": "大花马齿苋",
+  "name": "大花马齿苋",
+  "aliases": [
+   "马齿苋"
+  ],
+  "origin": "星海花种花卉",
+  "season": null,
+  "colors": [
+   {
+    "id": "白",
+    "name": "白大花马齿苋",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/白大花马齿苋",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "炽橙",
+    "name": "炽橙大花马齿苋",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/炽橙大花马齿苋",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "黄",
+    "name": "黄大花马齿苋",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/黄大花马齿苋",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "奶桃",
+    "name": "奶桃大花马齿苋",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/奶桃大花马齿苋",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "炽霞",
+    "name": "炽霞大花马齿苋",
+    "aliases": [
+     "绮霞大花马齿苋"
+    ],
+    "quality": "金",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/炽霞大花马齿苋",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "霞粉",
+    "name": "霞粉大花马齿苋",
+    "quality": "金",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/霞粉大花马齿苋",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "嫣红",
+    "name": "嫣红大花马齿苋",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/嫣红大花马齿苋",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "紫",
+    "name": "紫大花马齿苋",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/紫大花马齿苋",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "白",
+     "紫"
+    ],
+    "child": "嫣红",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "黄",
+     "紫"
+    ],
+    "child": "炽橙",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "白",
+     "嫣红"
+    ],
+    "child": "奶桃",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "奶桃",
+     "奶桃"
+    ],
+    "child": "霞粉",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "黄",
+     "奶桃"
+    ],
+    "child": "炽霞",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/大花马齿苋",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ },
+ {
+  "id": "紫罗兰",
+  "name": "紫罗兰",
+  "origin": "星海花种花卉",
+  "season": null,
+  "colors": [
+   {
+    "id": "鹅黄",
+    "name": "鹅黄紫罗兰",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/鹅黄紫罗兰",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "粉",
+    "name": "粉紫罗兰",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/粉紫罗兰",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "青",
+    "name": "青紫罗兰",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/青紫罗兰",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "黑绒",
+    "name": "黑绒紫罗兰",
+    "aliases": [
+     "雾绒紫罗兰"
+    ],
+    "quality": "金",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/黑绒紫罗兰",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "星什",
+    "name": "星什紫罗兰",
+    "quality": "金",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/星什紫罗兰",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "嫣红",
+    "name": "嫣红紫罗兰",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/嫣红紫罗兰",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "嫣夜",
+    "name": "嫣夜紫罗兰",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/嫣夜紫罗兰",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "紫",
+    "name": "紫罗兰",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/紫罗兰",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "紫",
+     "粉"
+    ],
+    "child": "嫣红",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "粉",
+     "青"
+    ],
+    "child": "鹅黄",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "紫",
+     "嫣红"
+    ],
+    "child": "嫣夜",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "嫣夜",
+     "嫣夜"
+    ],
+    "child": "黑绒",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "嫣夜",
+     "鹅黄"
+    ],
+    "child": "星什",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [
+   "wiki 没有紫罗兰的品种页：“紫罗兰”页是紫色花色本身，8 个花色取自花卉图鉴"
+  ],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ },
+ {
+  "id": "百子莲",
+  "name": "百子莲",
+  "origin": "星海花种花卉",
+  "season": null,
+  "colors": [
+   {
+    "id": "白",
+    "name": "白百子莲",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/白百子莲",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "黑绒",
+    "name": "黑绒百子莲",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/黑绒百子莲",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "蓝白",
+    "name": "蓝白百子莲",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/蓝白百子莲",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "蓝",
+    "name": "蓝百子莲",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/蓝百子莲",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "奶桃",
+    "name": "奶桃百子莲",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/奶桃百子莲",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "摇蓝",
+    "name": "摇蓝百子莲",
+    "aliases": [
+     "摇篮百子莲"
+    ],
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/摇蓝百子莲",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "紫",
+    "name": "紫百子莲",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/紫百子莲",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "白",
+     "紫"
+    ],
+    "child": "奶桃",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "白",
+     "蓝"
+    ],
+    "child": "蓝白",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "蓝白",
+     "白"
+    ],
+    "child": "摇蓝",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    },
+    "uncertain": true,
+    "uncertain_note": "wiki 杂交表写“摇篮”，品种里没有这个花色，按“摇蓝”处理"
+   },
+   {
+    "parents": [
+     "奶桃",
+     "紫"
+    ],
+    "child": "黑绒",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/百子莲",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ },
+ {
+  "id": "冰凌花",
+  "name": "冰凌花",
+  "origin": "赛季限定花卉",
+  "season": "沐雪季",
+  "colors": [
+   {
+    "id": "白",
+    "name": "白冰凌花",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/白冰凌花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "橙",
+    "name": "橙冰凌花",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/橙冰凌花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "寒霜",
+    "name": "寒霜冰凌花",
+    "quality": "金",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/寒霜冰凌花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "红",
+    "name": "红冰凌花",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/红冰凌花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "奶黄",
+    "name": "奶黄冰凌花",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/奶黄冰凌花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "奶桃",
+    "name": "奶桃冰凌花",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/奶桃冰凌花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "浅蓝",
+    "name": "浅蓝冰凌花",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/浅蓝冰凌花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "白",
+     "红"
+    ],
+    "child": "奶桃",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "白",
+     "橙"
+    ],
+    "child": "奶黄",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "白",
+     "奶黄"
+    ],
+    "child": "浅蓝",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "白",
+     "浅蓝"
+    ],
+    "child": "寒霜",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/冰凌花",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ },
+ {
+  "id": "风铃草",
+  "name": "风铃草",
+  "origin": "星海花种花卉",
+  "season": null,
+  "colors": [
+   {
+    "id": "白",
+    "name": "白风铃草",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/白风铃草",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "淡蓝",
+    "name": "淡蓝风铃草",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/淡蓝风铃草",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "绯粉",
+    "name": "绯粉风铃草",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/绯粉风铃草",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "黄",
+    "name": "黄风铃草",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/黄风铃草",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "浅粉",
+    "name": "浅粉风铃草",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/浅粉风铃草",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "青",
+    "name": "青风铃草",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/青风铃草",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "星漫",
+    "name": "星漫风铃草",
+    "quality": "金",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/星漫风铃草",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "白",
+     "白"
+    ],
+    "child": "浅粉",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "黄",
+     "青"
+    ],
+    "child": "淡蓝",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "黄",
+     "浅粉"
+    ],
+    "child": "绯粉",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "绯粉",
+     "绯粉"
+    ],
+    "child": "星漫",
+    "note": "wiki 同一格写了多组亲本：绯粉+绯粉/绯粉+淡蓝",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交"
+    }
+   },
+   {
+    "parents": [
+     "绯粉",
+     "淡蓝"
+    ],
+    "child": "星漫",
+    "note": "wiki 同一格写了多组亲本：绯粉+绯粉/绯粉+淡蓝",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/风铃草",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ },
+ {
+  "id": "美人蕉",
+  "name": "美人蕉",
+  "origin": "星海花种花卉",
+  "season": null,
+  "colors": [
+   {
+    "id": "橙",
+    "name": "橙美人蕉",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/橙美人蕉",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "炽金",
+    "name": "炽金美人蕉",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/炽金美人蕉",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "红",
+    "name": "红美人蕉",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/红美人蕉",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "黄",
+    "name": "黄美人蕉",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/黄美人蕉",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "奶桃",
+    "name": "奶桃美人蕉",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/奶桃美人蕉",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "香槟",
+    "name": "香槟美人蕉",
+    "quality": "金",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/香槟美人蕉",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "玉金",
+    "name": "玉金美人蕉",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/玉金美人蕉",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "红",
+     "橙"
+    ],
+    "child": "奶桃",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "黄",
+     "黄"
+    ],
+    "child": "炽金",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "炽金",
+     "炽金"
+    ],
+    "child": "玉金",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "奶桃",
+     "玉金"
+    ],
+    "child": "香槟",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/美人蕉",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ },
+ {
+  "id": "小丽花",
+  "name": "小丽花",
+  "origin": "星海花种花卉",
+  "season": null,
+  "colors": [
+   {
+    "id": "橙",
+    "name": "橙小丽花",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/橙小丽花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "淡粉",
+    "name": "淡粉小丽花",
+    "aliases": [
+     "浅粉小丽花"
+    ],
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/淡粉小丽花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "黄",
+    "name": "黄小丽花",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/黄小丽花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "奶黄",
+    "name": "奶黄小丽花",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/奶黄小丽花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "奶桃",
+    "name": "奶桃小丽花",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/奶桃小丽花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "青",
+    "name": "青小丽花",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/青小丽花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "嫣紫",
+    "name": "嫣紫小丽花",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/嫣紫小丽花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "黄",
+     "青"
+    ],
+    "child": "奶黄",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "黄",
+     "橙"
+    ],
+    "child": "淡粉",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "奶黄",
+     "淡粉"
+    ],
+    "child": "奶桃",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    },
+    "uncertain": true,
+    "uncertain_note": "wiki 杂交表写“浅粉”，品种里没有这个花色，按“淡粉”处理"
+   },
+   {
+    "parents": [
+     "淡粉",
+     "淡粉"
+    ],
+    "child": "嫣紫",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/小丽花",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  },
+  "aliases": [
+   "黄小丽"
+  ]
+ },
+ {
+  "id": "矮牵牛",
+  "name": "矮牵牛",
+  "origin": null,
+  "season": null,
+  "colors": [
+   {
+    "id": "白",
+    "name": "白矮牵牛",
+    "quality": null,
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/白矮牵牛",
+      "https://wiki.biligame.com/xbgd/花卉图鉴"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    },
+    "uncertain": true,
+    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+   },
+   {
+    "id": "朝颜",
+    "name": "朝颜矮牵牛",
+    "quality": null,
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/朝颜矮牵牛",
+      "https://wiki.biligame.com/xbgd/花卉图鉴"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    },
+    "uncertain": true,
+    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+   },
+   {
+    "id": "红",
+    "name": "红矮牵牛",
+    "quality": null,
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/红矮牵牛",
+      "https://wiki.biligame.com/xbgd/花卉图鉴"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    },
+    "uncertain": true,
+    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+   },
+   {
+    "id": "浅蓝",
+    "name": "浅蓝矮牵牛",
+    "quality": null,
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/浅蓝矮牵牛",
+      "https://wiki.biligame.com/xbgd/花卉图鉴"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    },
+    "uncertain": true,
+    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+   },
+   {
+    "id": "浅紫",
+    "name": "浅紫矮牵牛",
+    "quality": null,
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/浅紫矮牵牛",
+      "https://wiki.biligame.com/xbgd/花卉图鉴"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    },
+    "uncertain": true,
+    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+   },
+   {
+    "id": "紫",
+    "name": "紫矮牵牛",
+    "quality": null,
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/紫矮牵牛",
+      "https://wiki.biligame.com/xbgd/花卉图鉴"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    },
+    "uncertain": true,
+    "uncertain_note": "quality：花卉图鉴的品质列全是 purple（坏数据）；杂交表里这个花色既不是成品也不是亲本，推不出品质"
+   }
+  ],
+  "recipes": [],
+  "notes": [
+   "wiki 杂交表没有矮牵牛：6 个花色都没有配方，品质也推不出"
+  ],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/矮牵牛",
+    "https://wiki.biligame.com/xbgd/花卉图鉴"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  },
+  "uncertain": true,
+  "uncertain_note": "recipes、origin：wiki 杂交表没有矮牵牛，照实留空"
+ },
+ {
+  "id": "百合",
+  "name": "百合",
+  "origin": "禾夏初始花种",
+  "season": null,
+  "colors": [
+   {
+    "id": "白",
+    "name": "白百合",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/白百合",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "灿黄",
+    "name": "灿黄百合",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/灿黄百合",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "黑绒",
+    "name": "黑绒百合",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/黑绒百合",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "黄",
+    "name": "黄百合",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/黄百合",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "青",
+    "name": "青百合",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/青百合",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "紫霞",
+    "name": "紫霞百合",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/紫霞百合",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "黄",
+     "白"
+    ],
+    "child": "灿黄",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "青",
+     "青"
+    ],
+    "child": "紫霞",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "紫霞",
+     "紫霞"
+    ],
+    "child": "黑绒",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/百合",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ },
+ {
+  "id": "雏菊",
+  "name": "雏菊",
+  "origin": "禾夏初始花种",
+  "season": null,
+  "colors": [
+   {
+    "id": "白",
+    "name": "白雏菊",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/白雏菊",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "香槟",
+    "name": "香槟雏菊",
+    "aliases": [
+     "淡粉雏菊"
+    ],
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/香槟雏菊",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "黄",
+    "name": "黄雏菊",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/黄雏菊",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "堇紫",
+    "name": "堇紫雏菊",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/堇紫雏菊",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "青",
+    "name": "青雏菊",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/青雏菊",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "青夏",
+    "name": "青夏雏菊",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/青夏雏菊",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "白",
+     "黄"
+    ],
+    "child": "香槟",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "青",
+     "青"
+    ],
+    "child": "青夏",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "香槟",
+     "青夏"
+    ],
+    "child": "堇紫",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/雏菊",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ },
+ {
+  "id": "帝王花",
+  "name": "帝王花",
+  "origin": "塔法初始花种",
+  "season": null,
+  "colors": [
+   {
+    "id": "白",
+    "name": "白帝王花",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/白帝王花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "炽霞",
+    "name": "炽霞帝王花",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/炽霞帝王花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "瑰茶",
+    "name": "瑰茶帝王花",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/瑰茶帝王花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "红",
+    "name": "红帝王花",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/红帝王花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "奶桃",
+    "name": "奶桃帝王花",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/奶桃帝王花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "紫",
+    "name": "紫帝王花",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/紫帝王花",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "白",
+     "紫"
+    ],
+    "child": "奶桃",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "红",
+     "红"
+    ],
+    "child": "瑰茶",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "瑰茶",
+     "瑰茶"
+    ],
+    "child": "炽霞",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/帝王花",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ },
+ {
+  "id": "朱顶红",
+  "name": "朱顶红",
+  "origin": "塔法初始花种",
+  "season": null,
+  "colors": [
+   {
+    "id": "白",
+    "name": "白朱顶红",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/白朱顶红",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "红",
+    "name": "红朱顶红",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/红朱顶红",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "橘",
+    "name": "橘朱顶红",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/橘朱顶红",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "奶桃",
+    "name": "奶桃朱顶红",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/奶桃朱顶红",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "青夏",
+    "name": "青夏朱顶红",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/青夏朱顶红",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "雀黄",
+    "name": "雀黄朱顶红",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/雀黄朱顶红",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "白",
+     "红"
+    ],
+    "child": "奶桃",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "橘",
+     "橘"
+    ],
+    "child": "雀黄",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "雀黄",
+     "雀黄"
+    ],
+    "child": "青夏",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/朱顶红",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ },
+ {
+  "id": "向日葵",
+  "name": "向日葵",
+  "origin": "塔法初始花种",
+  "season": null,
+  "colors": [
+   {
+    "id": "炽橙",
+    "name": "炽橙向日葵",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/炽橙向日葵",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "淡粉",
+    "name": "淡粉向日葵",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/淡粉向日葵",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "红",
+    "name": "红向日葵",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/红向日葵",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "黄",
+    "name": "黄向日葵",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/黄向日葵",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "绿",
+    "name": "绿向日葵",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/绿向日葵",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "奶黄",
+    "name": "奶黄向日葵",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/奶黄向日葵",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "黄",
+     "红"
+    ],
+    "child": "炽橙",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "绿",
+     "绿"
+    ],
+    "child": "奶黄",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "炽橙",
+     "奶黄"
+    ],
+    "child": "淡粉",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/向日葵",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ },
+ {
+  "id": "月季",
+  "name": "月季",
+  "origin": "禾夏初始花种",
+  "season": null,
+  "colors": [
+   {
+    "id": "粉",
+    "name": "粉月季",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/粉月季",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "黑绒",
+    "name": "黑绒月季",
+    "quality": "紫",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/黑绒月季",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "蓝",
+    "name": "蓝月季",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/蓝月季",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "奶黄",
+    "name": "奶黄月季",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/奶黄月季",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "青",
+    "name": "青月季",
+    "quality": "普通",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/青月季",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   },
+   {
+    "id": "紫霞",
+    "name": "紫霞月季",
+    "quality": "蓝",
+    "source": {
+     "wiki": [
+      "https://wiki.biligame.com/xbgd/紫霞月季",
+      "https://wiki.biligame.com/xbgd/花卉图鉴",
+      "https://wiki.biligame.com/xbgd/杂交"
+     ],
+     "refs": [
+      "flowers/cb328321cc136b9de04277420e647752.jpg",
+      "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+     ]
+    }
+   }
+  ],
+  "recipes": [
+   {
+    "parents": [
+     "青",
+     "青"
+    ],
+    "child": "奶黄",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "蓝",
+     "粉"
+    ],
+    "child": "紫霞",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   },
+   {
+    "parents": [
+     "紫霞",
+     "紫霞"
+    ],
+    "child": "黑绒",
+    "source": {
+     "wiki": "https://wiki.biligame.com/xbgd/杂交",
+     "refs": "flowers/99837a560e23d7283fef9fb762b82679.jpg"
+    }
+   }
+  ],
+  "notes": [],
+  "source": {
+   "wiki": [
+    "https://wiki.biligame.com/xbgd/月季",
+    "https://wiki.biligame.com/xbgd/花卉图鉴",
+    "https://wiki.biligame.com/xbgd/杂交"
+   ],
+   "refs": [
+    "flowers/99837a560e23d7283fef9fb762b82679.jpg",
+    "flowers/cb328321cc136b9de04277420e647752.jpg"
+   ]
+  }
+ }
+]
