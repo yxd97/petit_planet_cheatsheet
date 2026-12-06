@@ -1,0 +1,11 @@
+# Node
+tools/node_modules/
+
+# 测试输出
+tools/test-results/
+tools/playwright-report/
+tools/.cache/
+
+# Python
+__pycache__/
+*.pyc
