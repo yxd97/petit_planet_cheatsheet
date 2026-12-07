@@ -182,6 +182,27 @@ test('标了 uncertain 的菜显示“待确认”', async ({ page }) => {
   await expect(opened(page).locator('.tag.warn')).toHaveCount(0);
 });
 
+// 难度已确认是招牌的菜：落在“招牌”一节，不带“待确认”；没有菜的节（如“其他”）不显示
+test('蘑菇果蔬烤串在“招牌”一节，不带“待确认”；页面上没有空的节', async ({ page }) => {
+  const r = recipes.find((x) => x.id === '蘑菇果蔬烤串');
+  expect(r.difficulty).toBe('招牌');
+  expect(r.uncertain).toBeFalsy();
+  await page.goto('recipes.html');
+  await expect(page.locator('details.rcp')).toHaveCount(recipes.length);
+  const row = page.locator(`[data-sec="招牌"] details.rcp[data-id="${r.id}"]`);
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('.tag.warn')).toHaveCount(0);
+  await expect(page.locator('[data-sec="其他"]')).toHaveCount(0);
+  const secCounts = await page.locator('.rcp-secs section').evaluateAll((ss) => ss.map((s) => s.querySelectorAll('details.rcp').length));
+  expect(secCounts.every((n) => n > 0)).toBe(true);
+  // 搜这道菜：展开后标题下写着“招牌”，没有“待确认”
+  await page.goto(q(r.name));
+  const card = page.locator(`details.rcp[data-id="${r.id}"]`);
+  await expect(card).toHaveAttribute('open', '');
+  await expect(card.locator('summary .ttl .lab').first()).toContainText('招牌');
+  await expect(card.locator('summary')).not.toContainText('待确认');
+});
+
 test('没有固定槽位的菜：显示做法说明，不显示食材清单', async ({ page }) => {
   await page.goto(q(NO_SLOTS.name));
   await expect(opened(page)).toHaveCount(1);
