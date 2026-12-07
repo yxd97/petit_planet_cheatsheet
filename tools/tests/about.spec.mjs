@@ -51,6 +51,27 @@ test('数据来源：四项的列表，每项是名字加链接；有署名的�
     expect(text.split(a).length - 1, `${a} 只出现一次`).toBe(1);
   }
   expect(text).not.toContain('http'); // 网址不裸露成正文
+  // dd 里只有列表，没有引导语
+  expect(text.trim()).toBe((await page.locator('#ab-from ul.ab-src').innerText()).trim());
+});
+
+test('数据来源列表：一行一项、左对齐；只有很矮的横屏（手机横屏）排成两列两行', async ({ page }, info) => {
+  const boxes = await page.locator('#ab-from ul.ab-src > li').evaluateAll((ls) => ls.map((l) => {
+    const b = l.getBoundingClientRect();
+    return { x: Math.round(b.left), y: Math.round(b.top) };
+  }));
+  if (info.project.name === '手机横屏') {
+    expect(boxes[0].y).toBe(boxes[1].y);
+    expect(boxes[2].y).toBe(boxes[3].y);
+    expect(boxes[2].y).toBeGreaterThan(boxes[0].y);
+    expect(boxes[0].x).toBe(boxes[2].x);
+    expect(boxes[1].x).toBe(boxes[3].x);
+  } else {
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].x, `第 ${i + 1} 项左对齐`).toBe(boxes[0].x);
+      expect(boxes[i].y, `第 ${i + 1} 项另起一行`).toBeGreaterThan(boxes[i - 1].y);
+    }
+  }
 });
 
 test('许可：CC BY-NC-SA 4.0 和协议链接，和 sources.json 一致；转载要求', async ({ page }) => {

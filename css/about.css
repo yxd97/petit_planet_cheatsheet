@@ -10,9 +10,14 @@
 .ab-sum dt,.ab-marks dt{font-weight:500;white-space:nowrap}
 .ab-sum dd,.ab-marks dd{margin:0}
 .ab-sum dt{font-size:18px;font-weight:600}
-/* 数据来源列表：横排换行；每行 44px 高，行间再留 4px，上下两行链接的可点区域不叠在一起 */
-.ab-src{display:flex;flex-wrap:wrap;gap:4px 32px}
-.ab-src li{line-height:44px}
+/* 数据来源列表：一行一项，不带记号（同站里别的列表也不带）。链接本身 44px 高，可点区域够大，行间不再另留空。
+   左右排时第一项靠 .ab-sum 的基线对齐和栏名对齐 */
+.ab-src{display:grid;grid-template-columns:minmax(0,1fr)}
+.about .ab-src .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0}
+/* 很矮的横屏（手机横屏）：两列两行，列对齐，第一屏放得下“许可” */
+@media (max-height:500px) and (min-width:600px){
+  .ab-src{grid-template-columns:repeat(2,max-content);column-gap:32px}
+}
 @media (max-width:599px){
   .ab-sum,.ab-marks{grid-template-columns:minmax(0,1fr);gap:4px}
   .ab-sum dd,.ab-marks dd{margin-bottom:16px}

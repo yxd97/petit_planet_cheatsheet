@@ -7,7 +7,7 @@
 ## 数据来源和许可
 
 - **这是什么**：玩家整理的非官方攻略站。数据可能有错或过时，以游戏内为准。
-- **数据来源**：整理自下面这些来源：
+- **数据来源**：
   - [B 站《星布谷地》wiki](https://wiki.biligame.com/xbgd/%E9%A6%96%E9%A1%B5)
   - [远行四刻](https://xhslink.cn/o/GuJGTGCJe6)（小红书）
   - [星布谷地攻略组](https://xhslink.cn/o/2aDOS1AxsIl)（小红书）
