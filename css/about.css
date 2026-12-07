@@ -10,6 +10,9 @@
 .ab-sum dt,.ab-marks dt{font-weight:500;white-space:nowrap}
 .ab-sum dd,.ab-marks dd{margin:0}
 .ab-sum dt{font-size:18px;font-weight:600}
+/* 数据来源列表：横排换行；每行 44px 高，行间再留 4px，上下两行链接的可点区域不叠在一起 */
+.ab-src{display:flex;flex-wrap:wrap;gap:4px 32px}
+.ab-src li{line-height:44px}
 @media (max-width:599px){
   .ab-sum,.ab-marks{grid-template-columns:minmax(0,1fr);gap:4px}
   .ab-sum dd,.ab-marks dd{margin-bottom:16px}

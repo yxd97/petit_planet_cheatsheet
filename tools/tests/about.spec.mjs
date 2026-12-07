@@ -11,6 +11,13 @@ const REPO = 'https://github.com/yxd97/petit_planet_cheatsheet';
 const DISCUSSIONS = `${REPO}/discussions`;
 // 攻略图上有署名的作者
 const authors = [...new Set(sources.refs.map((r) => r.author).filter(Boolean))];
+// 数据来源列表：名字和链接（作者的链接是小红书原帖）
+const SOURCES = [
+  ['B 站《星布谷地》wiki', encodeURI(sources.wiki.site)],
+  ['远行四刻', 'https://xhslink.cn/o/GuJGTGCJe6'],
+  ['星布谷地攻略组', 'https://xhslink.cn/o/2aDOS1AxsIl'],
+  ['猫冲冲', 'https://xhslink.cn/o/vowPvO7g90'],
+];
 // 不该出现的话
 const BAD = ['解包', 'BY-SA 3.0', 'BY-NC-SA 3.0', '不一致', '玩家攻略记载', '.json'];
 
@@ -29,14 +36,21 @@ test('是什么：非官方、可能有错、以游戏内为准', async ({ page 
   for (const s of ['非官方', '可能有错', '以游戏内为准']) await expect(what).toContainText(s);
 });
 
-test('数据来源：wiki 链接；玩家社区攻略和署名作者', async ({ page }) => {
-  const from = page.locator('#ab-from');
-  await expect(from.locator('a')).toHaveCount(1);
-  await expect(from.locator('a')).toHaveAttribute('href', encodeURI(sources.wiki.site));
-  await expect(from.locator('a')).toHaveText('B 站《星布谷地》wiki');
-  await expect(from).toContainText('玩家社区攻略');
+test('数据来源：四项的列表，每项是名字加链接；有署名的作者一个不少，也不重复', async ({ page }) => {
+  const items = page.locator('#ab-from ul.ab-src > li');
+  await expect(items).toHaveCount(SOURCES.length);
+  for (const [i, [name, href]] of SOURCES.entries()) {
+    const a = items.nth(i).locator('a');
+    await expect(a).toHaveText(name);
+    await expect(a).toHaveAttribute('href', href);
+  }
   expect(authors.length).toBeGreaterThan(0);
-  for (const a of authors) await expect(from).toContainText(a);
+  const text = await page.locator('#ab-from').innerText();
+  for (const a of authors) {
+    expect(SOURCES.some(([name]) => name === a), a).toBe(true);
+    expect(text.split(a).length - 1, `${a} 只出现一次`).toBe(1);
+  }
+  expect(text).not.toContain('http'); // 网址不裸露成正文
 });
 
 test('许可：CC BY-NC-SA 4.0 和协议链接，和 sources.json 一致；转载要求', async ({ page }) => {
@@ -85,7 +99,7 @@ test('不写的话：没有解包、没有 wiki 两处许可的说法、不链�
 
 test('行内链接的可点区域不小于 44×44', async ({ page }) => {
   const links = main(page).locator('a');
-  await expect(links).toHaveCount(4);
+  await expect(links).toHaveCount(7);
   for (const a of await links.all()) await expectHitArea(a);
 });
 
@@ -94,7 +108,7 @@ test('README 的“数据来源和许可”一节和声明页一致', () => {
   test.skip(test.info().project.name !== '电脑横屏', '和视口无关，只跑一次');
   const md = readFileSync(new URL('../../README.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n'); // 工作区里可能是 CRLF
   const sec = md.slice(md.indexOf('## 数据来源和许可'), md.indexOf('\n## 数据\n'));
-  for (const s of ['非官方', '以游戏内为准', 'B 站《星布谷地》wiki', '玩家社区攻略', ...authors,
+  for (const s of ['非官方', '以游戏内为准', ...SOURCES.map(([name, href]) => `[${name}](${href})`), ...authors,
     `[${LICENSE}](${LICENSE_URL})`, '署名、非商业性使用、相同方式共享', '转载请注明出处，不得商用，并沿用同一协议',
     '代码的许可还没有定', '版权归游戏官方所有', `[Discussions](${DISCUSSIONS})`, '待确认', '测试版本', '钓鱼、赶海、捕虫']) expect(sec, s).toContain(s);
   for (const bad of BAD) expect(sec, bad).not.toContain(bad);

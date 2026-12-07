@@ -7,7 +7,11 @@
 ## 数据来源和许可
 
 - **这是什么**：玩家整理的非官方攻略站。数据可能有错或过时，以游戏内为准。
-- **数据来源**：整理自 [B 站《星布谷地》wiki](https://wiki.biligame.com/xbgd/%E9%A6%96%E9%A1%B5) 和玩家社区攻略，包括远行四刻、星布谷地攻略组、猫冲冲等玩家的攻略图。
+- **数据来源**：整理自下面这些来源：
+  - [B 站《星布谷地》wiki](https://wiki.biligame.com/xbgd/%E9%A6%96%E9%A1%B5)
+  - [远行四刻](https://xhslink.cn/o/GuJGTGCJe6)（小红书）
+  - [星布谷地攻略组](https://xhslink.cn/o/2aDOS1AxsIl)（小红书）
+  - [猫冲冲](https://xhslink.cn/o/vowPvO7g90)（小红书）
 - **许可**：数据和攻略文字采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 协议（署名、非商业性使用、相同方式共享）。转载请注明出处，不得商用，并沿用同一协议。代码的许可还没有定。
 - **素材版权**：游戏内的美术素材和名称，版权归游戏官方所有。
 - **页面上的标记**：“待确认”是资料读不清或拿不准的地方。
