@@ -9,6 +9,7 @@
 | 约定 | 说明 |
 |---|---|
 | 文件格式 | UTF-8 JSON。`sources.json` 是对象，其余文件都是数组，一条记录一个元素 |
+| 谁来改 | `guides.json` 是手写的，直接改；其余文件由仓库外的整理脚本生成，不要手改 |
 | `id` | 用 wiki 正名（中文）。不能有空白和 `/ \ ? # % &`。图标路径由 id 推出，数据里不存路径 |
 | `name` | 页面上显示的名称，用 wiki 正名 |
 | `aliases` | 别名：refs 或其他来源的写法。搜索时认别名 |
@@ -213,6 +214,8 @@
 
 ## flower-guides.json 花卉攻略、crops.json 果王攻略
 
+这两个文件是攻略的**原始材料**：从 wiki 和玩家攻略图整理出来的各节原文，内容有重复。页面不直接显示它们，下表里“页面怎么用”的说法是它们还上页面时的约定（例外：花卉图鉴页“全部”视图下面的“用途”表取自 `flower-guides.json` 的“攻略图-杂交花先留株，再摘花”一节）。攻略页显示的是去重整理后的 `guides.json`（见下一节）。
+
 两个文件结构相同：一个数组，一个元素是攻略的一节。
 
 - `flower-guides.json` 的节：杂交方式、种植布局、鲜花用途、采摘次数等。
@@ -253,6 +256,41 @@
   ],
   "related_items": ["梦幻果王草莓"],
   "source": { "wiki": "https://wiki.biligame.com/xbgd/果王" }
+}
+```
+
+## guides.json 攻略
+
+攻略页的内容。一个数组，一个元素是一篇攻略：一篇讲一项通用机制，由规则和几个推荐布局组成。**手写的整理稿**，直接在本仓库里改（别的数据文件不要手改）；原始材料在 `flower-guides.json` 和 `crops.json`。攻略不和具体条目挂钩：布局里只用代号（亲本 A、亲本 B；目标作物、别的作物），不配图、不列物品；具体哪种花怎么配在花卉图鉴页。
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` / `title` | 是 | 攻略的 id（页面的 `<main data-guide>` 写它）和页面标题 |
+| `page` | 是 | 这篇攻略所在的页面，文件名去掉 `.html`，如 `breeding` |
+| `keywords` | | 全站搜索认这些词，如 `退化`、`丰硕` |
+| `rules` | 是 | 规则，一条一句：`{ "key", "text" }`。`key` 是划马克笔的关键词，`text` 是后半句，连起来读是一句话 |
+| `legend` | 是 | 布局图的图例，整篇只写一次：`{ "key", "text", "style" }`。`key` 是格子里的代号；`style` 是格子的底色：`mark`（马克笔黄）、`plain`（白）、`fill`（浅灰）、`note`（便签黄、虚线）、`ghost`（透明、灰字）。说明相同的代号，页面并成一条 |
+| `empty` | | 空格（`cells` 里的 `null`）的含义，如“留给子代”。布局里有空格时必须写 |
+| `layouts` | 是 | 布局：`{ "title", "count", "cells", "note" }`。`count` 是标题后面的小字（要几株、什么形状）；`cells` 是行的列表，格子写图例里的代号或 `null`，每行一样长 |
+| `links` | | 去相关数据库页的链接：`{ "text", "page" }` |
+
+示例：
+
+```json
+{
+  "id": "杂交", "page": "breeding", "title": "花卉杂交攻略", "keywords": ["杂交", "退化"],
+  "rules": [
+    { "key": "相邻是周围八格", "text": "，斜角也算" }
+  ],
+  "legend": [
+    { "key": "A", "text": "亲本 A", "style": "mark" },
+    { "key": "B", "text": "亲本 B，自交时和 A 同花色", "style": "plain" }
+  ],
+  "empty": "留给子代",
+  "layouts": [
+    { "title": "中心加四角", "count": "5 株", "cells": [["B", null, "B"], [null, "A", null], ["B", null, "B"]], "note": "亲本 A 只有一株时用" }
+  ],
+  "links": [{ "text": "花卉图鉴", "page": "flowers" }]
 }
 ```
 
@@ -381,6 +419,7 @@ python tools/test_validate_data.py                  # 校验脚本自测
    - 物品获取途径的 `region`、`island` → `starsea.json`。
    - 花卉配方的亲本和产出 → 同一品种的花色。
    - 星屿 `output_notes` 的 `item` → 同一星屿的 `outputs`。
+   - `guides.json`：布局格子里的代号 → 同一篇的 `legend`；每个布局各行一样长；有空格时必须写 `empty`。
    - 被引用的文件还不存在时（数据分批合成），跳过这类检查并打印“提示”。
 4. `--check-assets`：每道菜、每个品种、每个花色的图标必须存在（路径见“图标路径”）；其他物品没有图标不算错，但 `has_icon` 为 `true` 的必须有文件、有文件的 `has_icon` 必须为 `true`；`sources.json` 的 `assets` 和 `site/assets` 下的文件一一对应。
 

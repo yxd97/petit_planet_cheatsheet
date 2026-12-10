@@ -12,12 +12,14 @@ export { esc, pageHref, getParam, itemHash, norm, matchScore, aliasMap, onInput,
 export { registerSearchSource, createSearch, clearable } from './search.js';
 export { openItem, closeItem, itemLink } from './itemcard.js';
 
+// 导航分三组：数据库页（列出游戏里有什么）、攻略页（讲一项通用机制）、关于。每组第一项前面多留一点空（'g'）
 const NAV = [
   ['recipes.html', '菜谱', 'pot'],
   ['flowers.html', '花卉', 'flower'],
-  ['crops.html', '果王', 'sprout'],
   ['starsea.html', '星海', 'map'],
-  ['about.html', '关于', 'info'],
+  ['breeding.html', '杂交', 'grid', 'g'],
+  ['crops.html', '果王', 'sprout'],
+  ['about.html', '关于', 'info', 'g'],
 ];
 
 const here = location.pathname.split('/').pop() || 'index.html';
@@ -26,8 +28,8 @@ document.body.insertAdjacentHTML('afterbegin', `${SPRITE}
 <header class="site-head">
   <div class="head-in">
     <a class="brand" href="index.html"${here === 'index.html' ? ' aria-current="page"' : ''}>星布谷地攻略</a>
-    <nav class="site-nav" aria-label="主导航">${NAV.map(([href, text, ic]) =>
-      `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${icon(ic)}<span>${text}</span></a>`).join('')}</nav>
+    <nav class="site-nav" aria-label="主导航">${NAV.map(([href, text, ic, cls]) =>
+      `<a href="${href}"${cls ? ` class="${cls}"` : ''}${href === here ? ' aria-current="page"' : ''}>${icon(ic)}<span>${text}</span></a>`).join('')}</nav>
     <div class="site-search"></div>
   </div>
 </header>`);

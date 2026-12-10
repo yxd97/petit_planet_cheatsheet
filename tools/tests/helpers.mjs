@@ -1,7 +1,10 @@
 // 测试共用的小工具。
 import { expect } from '@playwright/test';
 
-export const PAGES = ['index.html', 'recipes.html', 'flowers.html', 'crops.html', 'starsea.html', 'about.html'];
+// 首页在前，后面按导航的顺序：数据库页（菜谱、花卉、星海）、攻略页（杂交、果王）、关于
+export const PAGES = ['index.html', 'recipes.html', 'flowers.html', 'starsea.html', 'breeding.html', 'crops.html', 'about.html'];
+/** 导航各项的文字，和 PAGES 去掉首页后一一对应。 */
+export const NAV_TEXT = ['菜谱', '花卉', '星海', '杂交', '果王', '关于'];
 
 /**
  * 记下页面上的报错：控制台 error、脚本异常、HTTP 4xx/5xx、请求失败。
@@ -105,4 +108,25 @@ export async function expectFullyShown(page, locator, what = '元素') {
   });
   expect(r.top, `${what}的上沿被顶栏挡住`).toBeGreaterThanOrEqual(r.head - 1);
   expect(r.bottom, `${what}的下沿在屏幕外`).toBeLessThanOrEqual(r.end + 1);
+}
+
+/**
+ * 页面主体里加载失败的图片（网址已解码）。懒加载的图片改成立即加载，等每张都有结果（最多 10 秒）再看。
+ */
+export function brokenImages(page, scope = 'main') {
+  return page.evaluate(async (sel) => {
+    const imgs = [...document.querySelectorAll(`${sel} img`)];
+    const done = (im) => (im.complete ? null : new Promise((r) => { im.addEventListener('load', r); im.addEventListener('error', r); }));
+    imgs.forEach((im) => { im.loading = 'eager'; });
+    await Promise.race([Promise.all(imgs.map(done)), new Promise((r) => setTimeout(r, 10_000))]);
+    return imgs.filter((im) => !im.complete || !im.naturalWidth).map((im) => decodeURIComponent(im.src));
+  }, scope);
+}
+
+/** 元素在屏幕上，而且没有被吸顶的顶栏挡住。 */
+export async function expectOnScreen(page, locator) {
+  await expect(locator).toBeInViewport();
+  const head = await page.locator('.site-head').boundingBox();
+  const box = await locator.boundingBox();
+  expect(box.y, '被顶栏挡住').toBeGreaterThanOrEqual(head.y + head.height);
 }

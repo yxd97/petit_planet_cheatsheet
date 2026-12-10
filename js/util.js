@@ -40,7 +40,7 @@ export function readItemHash() {
   }
 }
 
-// ---------- 搜索匹配（全站搜索、菜谱页、星海特产搜索共用） ----------
+// ---------- 搜索匹配（全站搜索、菜谱页、花卉图鉴页、星海特产搜索共用） ----------
 
 /** 匹配用的写法：忽略大小写和空白。 */
 export const norm = (s) => String(s).toLowerCase().replace(/\s+/g, '');
@@ -119,7 +119,7 @@ export function reveal(spans, { smooth = false } = {}) {
 // 数据里 uncertain_note 的写法是“字段名：原因”，多个字段用“；”隔开（见 data/README.md）。
 // 显示给玩家时把字段名换成中文，映射只写在这里。
 const FIELD_NAMES = {
-  recipes: '配方', origin: '来源', parents: '亲本', paragraphs: '段落', stamina: '体力', quality: '品质',
+  recipes: '配方', origin: '来源', parents: '亲本', paragraphs: '段落', stamina: '体力', quality: '品质', name: '名称',
 };
 
 /** uncertain_note 显示用的文字：开头和“；”后面的字段名换成中文。 */

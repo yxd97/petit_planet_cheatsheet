@@ -87,17 +87,8 @@ registerSearchSource({
 registerSearchSource({
   group: '攻略',
   load: async () => {
-    const [guides, crops, { visibleSections }] = await Promise.all([loadData('flower-guides'), loadData('crops'), import('./crops-config.js')]);
-    // 只收果王页显示的节；标题重名的（wiki 和玩家攻略各一节）在次要文字里用小字分开，和果王页目录一样
-    const shown = visibleSections(crops);
-    const dup = (s) => shown.filter((x) => x.title === s.title).length > 1;
-    return [
-      ...guides.map((g) => ({ title: g.title, sub: '花卉攻略', href: pageHref('flowers', { section: g.id }) })),
-      ...shown.map((s) => ({
-        title: s.title,
-        sub: `果王攻略${dup(s) ? ` · ${s.source.wiki ? 'wiki' : '玩家攻略'}` : ''}`,
-        href: pageHref('crops', { section: s.id }),
-      })),
-    ];
+    // 一篇攻略一条；keywords 里的词也搜得到（如“退化”“丰硕”）
+    const guides = await loadData('guides');
+    return guides.map((g) => ({ title: g.title, keys: g.keywords ?? [], href: pageHref(g.page) }));
   },
 });

@@ -1,33 +1,32 @@
-// 花卉页：配方查询 + 育种路线 + 品质总表 + 花卉攻略。
+// 花卉图鉴页（数据库页）：一个品种一张系谱图，亲本在左、产出在右；点花色只看它自己的系谱。
+// 杂交的规则和种植布局不在这里，在花卉杂交攻略页（breeding.html）。
 // 网址参数（见 site/README.md）：
-//   ?species=<品种 id>&color=<花色 id>  定位到品种和花色；选花色时网址跟着改，能直接分享
+//   ?species=<品种 id>&color=<花色 id>  定位到品种和花色；选的时候网址跟着改，能直接分享
 //   ?flower=<物品 id>                  物品小卡用：花色全名定位到花色；品种物品 id 定位到品种
-//   ?section=<攻略节 id>                滚到花卉攻略的那一节
+//   ?section=<旧的攻略节 id>            攻略搬走以前的链接：转到花卉杂交攻略页
 
-import { loadData, itemLink, icon, esc, getParam, pageHref, uncertainText, headBottom, scrollToEl, reveal } from './site.js';
-import { routeFor, recipesOf, alternatives } from './breeding.js';
+import { loadData, itemLink, icon, esc, getParam, pageHref, uncertainText, norm, matchScore, onInput, clearable, headBottom, scrollToEl } from './site.js';
+import { routeFor, alternatives, pedigree } from './breeding.js';
+
+if (getParam('section')) location.replace(pageHref('breeding'));
 
 const QUALITIES = ['普通', '蓝', '紫', '金'];
 const qText = (q) => (q === '普通' ? '普通' : q ? `${q}品` : '品质待确认');
+const qi = (c) => QUALITIES.indexOf(c.quality);
 const WARN = '<span class="tag warn">待确认</span>';
-/** “待确认”的原因：次要文字，写在标签下面。 */
+/** “待确认”的原因：次要文字。 */
 const why = (note) => `<span class="lab why">${esc(uncertainText(note))}</span>`;
+const MAX_HITS = 12;
+// “用途”表取自花卉原始攻略稿的这一节
+const USES_SECTION = '攻略图-杂交花先留株，再摘花';
 
-// 攻略段落里写给数据维护者的话、描述原图版面的话，不显示（逐条列在下面）
-const HIDDEN_PARAGRAPHS = new Set([
-  '花色页“用途”一栏：白矮牵牛写“演出道具”，黑绒月季写“演出道具、杂交花”。',
-  '14 种花 • 48 组配方',
-  '每个花朵图标是一格的位置标记，要栽的是对应花色的整株小丽花。',
-]);
-// 布局说明里描述原图版面的话，不显示
-const HIDDEN_NOTES = new Set(['左上角 2×2 用方框圈出；24 格播种，24 格留空']);
-
-const [flowers, guides] = await Promise.all([loadData('flowers'), loadData('flower-guides')]);
+const flowers = await loadData('flowers');
 
 const main = document.getElementById('main');
 const bySpecies = new Map(flowers.map((s) => [s.id, s]));
-// 花色全名（= 物品 id）→ [品种, 花色]
-const byFullName = new Map(flowers.flatMap((s) => s.colors.map((c) => [c.name, [s, c]])));
+const colorOf = (sp, id) => sp.colors.find((c) => c.id === id);
+// 花色全名和别名（= 物品 id、旧名）→ [品种, 花色]
+const byFullName = new Map(flowers.flatMap((s) => s.colors.flatMap((c) => [c.name, ...(c.aliases ?? [])].map((n) => [n, [s, c]]))));
 
 const state = { sp: null, color: null };
 
@@ -37,244 +36,237 @@ const flowerImg = (c, size = 32) =>
   `<img src="assets/items/${encodeURIComponent(c.name)}.webp" alt="" width="${size}" height="${size}" loading="lazy">`;
 const speciesImg = (s, size = 32) =>
   `<img src="assets/flowers/${encodeURIComponent(s.id)}.webp" alt="" width="${size}" height="${size}">`;
+const pickAttrs = (sp, c) => `type="button" data-species="${esc(sp.id)}"${c ? ` data-color="${esc(c.id)}"` : ''}`;
 
-/** 一个花色：图标 + 短名。id 为 null 时是“待确认”。 */
+/** 配方里的一个花色：图标 + 短名，点了看它的系谱。id 为 null 时是“待确认”。 */
 function fl(sp, id) {
   if (id == null) return '<span class="fl none">待确认</span>';
-  const c = sp.colors.find((x) => x.id === id);
-  return `<span class="fl">${flowerImg(c)}${esc(c.id)}</span>`;
+  const c = colorOf(sp, id);
+  return `<button class="fl" ${pickAttrs(sp, c)}>${flowerImg(c)}<span class="lnk">${esc(c.id)}</span></button>`;
 }
 
-/** 一条配方：亲本 + 亲本 → 产出（品质）。待确认的配方，原因写在下一行；育种路线里不重复写（上面“配方”那块写了）。 */
-function equation(sp, r, { note = true } = {}) {
-  const child = sp.colors.find((c) => c.id === r.child);
-  return `<span class="eq">${fl(sp, r.parents[0])}+${fl(sp, r.parents[1])}${icon('arrow')}${fl(sp, r.child)}<span class="lab">${qText(child.quality)}</span>${
-    r.uncertain ? `${WARN}${note ? why(r.uncertain_note) : ''}` : ''}</span>`;
+/** 一条配方：亲本 + 亲本 → 产出（品质）。 */
+function equation(sp, r) {
+  return `<span class="eq">${fl(sp, r.parents[0])}+${fl(sp, r.parents[1])}${icon('arrow')}${fl(sp, r.child)}<span class="lab">${qText(colorOf(sp, r.child).quality)}</span>${r.uncertain ? WARN : ''}</span>`;
 }
 
-function steps(sp, route) {
-  return `<ol class="steps">${route.steps.map((s, i) =>
-    `<li><span class="n">${i + 1}</span>${equation(sp, s.recipe, { note: false })}</li>`).join('')}</ol>`;
+// ---------- 系谱图 ----------
+
+/** 画一个节点和它的亲本。on 是选中的花色 id。 */
+function ped(sp, n, on) {
+  if (n == null) return '<div class="ped"><span class="pn"><span class="pc">?</span><span class="nm none">待确认</span></span></div>';
+  const c = colorOf(sp, n.id);
+  const me = `<button class="pn${n.ref ? ' ref' : ''}${c.id === on ? ' on' : ''}" ${pickAttrs(sp, c)} aria-label="${esc(`${c.name}，${qText(c.quality)}`)}"${c.id === on ? ' aria-current="true"' : ''}><span class="pc" data-q="${esc(c.quality ?? '')}">${flowerImg(c, 36)}</span><span class="nm">${esc(c.id)}</span></button>`;
+  return n.kids ? `<div class="ped"><div class="kids">${n.kids.map((k) => ped(sp, k, on)).join('')}</div>${me}</div>` : `<div class="ped">${me}</div>`;
 }
 
-// ---------- 选择器 ----------
-
-function renderPickers() {
-  const sp = state.sp;
-  const colors = sp ? [...sp.colors].sort((a, b) => QUALITIES.indexOf(a.quality) - QUALITIES.indexOf(b.quality)) : [];
-  return `<ul class="chips" aria-label="品种">${flowers.map((s) =>
-    `<li><button class="chip" type="button" data-species="${esc(s.id)}" aria-pressed="${s === sp}">${speciesImg(s)}<span class="t">${esc(s.name)}</span></button></li>`).join('')}</ul>
-  ${sp ? `<ul class="chips colors" aria-label="花色">${colors.map((c) =>
-    `<li><button class="chip" type="button" data-species="${esc(sp.id)}" data-color="${esc(c.id)}" aria-pressed="${c === state.color}">${flowerImg(c, 40)}<span class="t">${esc(c.id)}</span><span class="lab">${qText(c.quality)}</span></button></li>`).join('')}</ul>` : ''}`;
+/** 树里要标“待确认”的原因：哪一步的配方待确认（亲本本身待确认的不算，节点上已经写了）；colors 为 true 时，花色本身待确认的也算。 */
+function doubts(sp, root, colors) {
+  const notes = [];
+  (function walk(n) {
+    if (!n) return;
+    n.kids?.forEach(walk);
+    if (n.recipe?.uncertain && !n.recipe.parents.includes(null)) notes.push(n.recipe.uncertain_note);
+    if (colors && colorOf(sp, n.id).uncertain) notes.push(colorOf(sp, n.id).uncertain_note);
+  })(root);
+  return [...new Set(notes)];
 }
 
-// ---------- 答案 ----------
+/**
+ * 一棵树。树里有待确认的东西时在树下面标出来。
+ * withWhy：单花色视图，把原因也写出来；花色本身待确认的写在标题下面，这里不重复。
+ */
+function treeHtml(sp, root, { on = null, withWhy = false } = {}) {
+  const notes = doubts(sp, root, !withWhy);
+  return `<div class="tree">${ped(sp, root, on)}${notes.length ? `<p class="tw">${WARN}${withWhy ? notes.map(why).join('') : ''}</p>` : ''}</div>`;
+}
 
-function speciesHead(sp) {
+/**
+ * 一个品种的全部系谱：从“没再往下配”的花色画起，品质高的在前；前面的树展开过的花色，后面只画一个虚线圈。
+ * 一个花色的其他配法各画一棵，排在后面；最后是没画进任何一棵树的花色。
+ */
+function speciesTrees(sp) {
+  const bred = sp.colors.filter((c) => c.quality !== '普通');
+  const used = new Set(bred.flatMap((c) => routeFor(sp, c.id).steps.find((s) => s.child === c.id)?.recipe.parents ?? []));
+  const roots = bred.filter((c) => !used.has(c.id)).sort((a, b) => qi(b) - qi(a));
+  const seen = new Set();
+  const trees = roots.map((c) => pedigree(sp, c.id, { seen }));
+  for (const c of bred) {
+    for (const { recipe } of alternatives(sp, c.id).slice(1)) trees.push(pedigree(sp, c.id, { recipe, seen }));
+  }
+  // 图鉴要列全：没画进任何一棵树的花色（如矮牵牛的三个普通花色，配方的亲本还待确认）单独排在后面
+  const drawn = new Set();
+  const walk = (n) => { if (n) { drawn.add(n.id); n.kids?.forEach(walk); } };
+  trees.forEach(walk);
+  for (const c of sp.colors) if (!drawn.has(c.id)) trees.push({ id: c.id });
+  return trees.map((t) => treeHtml(sp, t)).join('');
+}
+
+function chart(sp) {
   const sub = [sp.origin, sp.season].filter(Boolean).join(' · ');
-  return `<div class="head"><span class="dish">${speciesImg(sp, 56)}</span>
-    <div class="ttl"><h2 tabindex="-1"><span class="hl">${esc(sp.name)}</span>${sp.uncertain ? ` ${WARN}` : ''}</h2>${sub ? `<span class="lab">${esc(sub)}</span>` : ''}${
-  sp.uncertain ? why(sp.uncertain_note) : ''}</div></div>`;
+  return `<article class="chart" aria-labelledby="${esc(`h-${sp.id}`)}">
+    <h2 id="${esc(`h-${sp.id}`)}" tabindex="-1"><button ${pickAttrs(sp)}>${speciesImg(sp)}<span class="hl">${esc(sp.name)}</span></button>${
+      sub ? `<span class="lab">${esc(sub)}</span>` : ''}${sp.uncertain ? `${WARN}${state.sp === sp ? why(sp.uncertain_note) : ''}` : ''}</h2>
+    <div class="trees">${speciesTrees(sp)}</div>
+  </article>`;
 }
 
-function renderSpecies(sp) {
-  return `${speciesHead(sp)}
-    <div class="blk"><h3>配方</h3><ul class="steps">${sp.recipes.map((r) => `<li>${equation(sp, r)}</li>`).join('')}</ul></div>`;
-}
+/** 给读屏软件念的步骤（系谱图是画出来的）。 */
+const stepsText = (sp, route) => `<ol class="vh">${route.steps.map((s) =>
+  `<li>${s.parents.map((p) => p ?? '待确认').join(' + ')} → ${esc(s.child)}（${qText(colorOf(sp, s.child).quality)}）</li>`).join('')}</ol>`;
 
-function renderColor(sp, c) {
-  const own = recipesOf(sp, c.id);
-  const uses = sp.recipes.filter((r) => r.parents.includes(c.id));
-  const head = `<div class="head"><span class="dish">${flowerImg(c, 56)}</span>
+/** 一个花色：标题、它的系谱（全部展开）、其他配法、它能配出什么。 */
+function colorView(sp, c) {
+  const sub = [sp.name, qText(c.quality), ...(c.aliases?.length ? [`又名 ${c.aliases.join('、')}`] : [])].join(' · ');
+  const parts = [`<div class="head"><span class="dish">${flowerImg(c, 56)}</span>
     <div class="ttl"><h2 tabindex="-1"><span class="hl">${itemLink(c.name)}</span>${c.uncertain ? ` ${WARN}` : ''}</h2>
-    <span class="lab">${esc(sp.name)} · ${qText(c.quality)}</span>${c.uncertain ? why(c.uncertain_note) : ''}</div></div>`;
-
-  const parts = [head];
-  const route = routeFor(sp, c.id);
-  if (route.status === 'base') {
-    parts.push(`<div class="blk"><h3>配方</h3><p>普通花色，不用杂交${sp.origin ? `<span class="lab"> · ${esc(sp.origin)}</span>` : ''}</p></div>`);
+    <span class="lab">${esc(sub)}</span>${c.uncertain ? why(c.uncertain_note) : ''}</div></div>`];
+  if (c.quality === '普通') {
+    parts.push(`<div class="trees">${treeHtml(sp, { id: c.id }, { on: c.id })}</div>
+      <p>普通花色，不用杂交${sp.origin ? `<span class="lab"> · ${esc(sp.origin)}</span>` : ''}</p>`);
   } else {
-    parts.push(`<div class="blk"><h3>配方</h3>${own.length
-      ? `<ul class="steps">${own.map((r) => `<li>${equation(sp, r)}</li>`).join('')}</ul>` : '<p class="none">暂无资料</p>'}</div>`);
-    // 路线里有待确认的步骤（亲本待确认，或配方本身待确认）：标题也标“待确认”
-    parts.push(route.status === 'none'
-      ? '<div class="blk route"><h3>育种路线</h3><p class="none">暂无资料</p></div>'
-      : `<div class="blk route"><h3>育种路线 <span class="lab">${route.steps.length} 步</span>${route.status === 'uncertain' || route.steps.some((s) => s.recipe.uncertain) ? ` ${WARN}` : ''}</h3>${steps(sp, route)}</div>`);
-    // 多条配方：上面是步数最少的那条，其余的折叠起来
-    for (const { route: alt } of alternatives(sp, c.id).slice(1)) {
-      parts.push(`<details class="blk alt"><summary><span class="lnk">另一种配法</span> <span class="lab">${alt.steps.length} 步</span></summary>${steps(sp, alt)}</details>`);
+    const [first, ...rest] = alternatives(sp, c.id);
+    if (!first || first.route.status === 'none') {
+      parts.push('<p class="none">暂无资料</p>');
+    } else {
+      parts.push(`<div class="trees">${treeHtml(sp, pedigree(sp, c.id), { on: c.id, withWhy: true })}</div>${stepsText(sp, first.route)}`);
+      for (const { recipe, route } of rest) {
+        if (route.status === 'none') continue;
+        parts.push(`<div class="blk"><h3>另一种配法</h3><div class="trees">${treeHtml(sp, pedigree(sp, c.id, { recipe }), { on: c.id, withWhy: true })}</div>${stepsText(sp, route)}</div>`);
+      }
     }
   }
-  if (uses.length) {
-    parts.push(`<div class="blk"><h3>可配出</h3><ul class="steps">${uses.map((r) => `<li>${equation(sp, r)}</li>`).join('')}</ul></div>`);
-  }
-  return parts.join('');
-}
-
-function renderAnswer() {
-  const { sp, color } = state;
-  if (!sp) return '';
-  return color ? renderColor(sp, color) : renderSpecies(sp);
-}
-
-// ---------- 品质总表 ----------
-
-function renderTable() {
-  return `<div class="table-wrap"><table class="table qt">
-    <thead><tr><th scope="col">品种</th>${QUALITIES.map((q) => `<th scope="col">${qText(q)}</th>`).join('')}</tr></thead>
-    <tbody>${flowers.map((s) => `<tr><th scope="row"><span class="qsp">${speciesImg(s)}<span>${esc(s.name)}</span></span></th>${
-      QUALITIES.map((q) => {
-        const cs = s.colors.filter((c) => c.quality === q);
-        return `<td data-quality="${q}">${cs.length ? cs.map((c) =>
-          `<button class="qc" type="button" data-species="${esc(s.id)}" data-color="${esc(c.id)}">${flowerImg(c, 24)}<span>${esc(c.id)}</span></button>`).join('')
-          : '<span class="none">—</span>'}</td>`;
-      }).join('')}</tr>`).join('')}</tbody>
-  </table></div>`;
-}
-
-// ---------- 攻略 ----------
-
-function table(t) {
-  const head = t.headers.some((h) => h !== '')
-    ? `<thead><tr>${t.headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>` : '';
-  return `<figure class="blk">${t.title ? `<figcaption><h4>${esc(t.title)}</h4></figcaption>` : ''}
-    <div class="table-wrap"><table class="table">${head}<tbody>${t.rows.map((r) =>
-      `<tr>${r.map((v) => `<td${v.length > 8 ? ' class="long"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></figure>`;
-}
-
-function layout(l) {
-  const keys = Object.keys(l.legend ?? {});
-  for (const row of l.cells) for (const k of row) if (k != null && !keys.includes(k)) keys.push(k);
-  // 图例写的是某个花色全名时，格子里画这个花色的图标
-  const flowerOf = (k) => byFullName.get(l.legend?.[k])?.[1];
-  const cell = (k) => {
-    if (k == null) return '<span class="cell empty"></span>';
-    const c = flowerOf(k);
-    return `<span class="cell k${keys.indexOf(k) % 3}" title="${esc(l.legend?.[k] ?? k)}">${c ? flowerImg(c, 28) : esc(k)}</span>`;
-  };
-  const cols = Math.max(...l.cells.map((r) => r.length));
-  const hasEmpty = l.cells.some((r) => r.includes(null));
-  // 图例：代号已经写在说明里（如“黄”→“黄小丽花”、“A”→“花色 A”）就不重复写代号
-  const legend = keys.map((k) => {
-    const text = l.legend?.[k] ?? k;
-    return `<li>${cell(k)}<span>${text.includes(k) ? '' : `${esc(k)}：`}${esc(text)}</span></li>`;
-  });
-  if (hasEmpty) legend.push(`<li>${cell(null)}<span>留空</span></li>`);
-  return `<figure class="blk plot-fig">${l.title ? `<figcaption><h4>${esc(l.title)}</h4></figcaption>` : ''}
-    <div class="plot" style="--cols:${cols}" role="img" aria-label="${esc(`${l.title ?? '布局'}：${l.cells.length} 行 ${cols} 列`)}">${
-      l.cells.map((r) => r.map(cell).join('')).join('')}</div>
-    <ul class="legend">${legend.join('')}</ul>
-    ${l.note && !HIDDEN_NOTES.has(l.note) ? `<p class="lab">${esc(l.note)}</p>` : ''}</figure>`;
-}
-
-function guide(g) {
-  const paras = (g.paragraphs ?? []).filter((p) => p !== g.summary && !HIDDEN_PARAGRAPHS.has(p));
-  return `<article class="guide sec" id="${esc(`g-${g.id}`)}" data-section="${esc(g.id)}">
-    <h3><span class="hl">${esc(g.title)}</span>${g.uncertain ? ` ${WARN}` : ''}</h3>
-    ${g.uncertain ? `<p class="lab">${esc(uncertainText(g.uncertain_note))}</p>` : ''}
-    ${g.summary ? `<p class="sum">${esc(g.summary)}</p>` : ''}
-    ${paras.length ? `<div class="prose">${paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
-    ${(g.tables ?? []).map(table).join('')}
-    ${g.layouts?.length ? `<div class="plots">${g.layouts.map(layout).join('')}</div>` : ''}
-  </article>`;
+  const uses = sp.recipes.filter((r) => r.parents.includes(c.id));
+  if (uses.length) parts.push(`<div class="blk"><h3>可配出</h3><ul class="steps">${uses.map((r) => `<li>${equation(sp, r)}</li>`).join('')}</ul></div>`);
+  return `<div class="answer" id="answer">${parts.join('')}</div>`;
 }
 
 // ---------- 页面 ----------
 
-main.innerHTML = `
-<section class="sec" id="query">
-  <h1><span class="hl">花卉</span></h1>
-  <div class="cols">
-    <div class="col pickers"></div>
-    <div class="col answer" id="answer" aria-live="polite"></div>
-  </div>
-</section>
-<section class="sec" id="quality">
-  <h2><span class="hl">品质总表</span></h2>
-  ${renderTable()}
-</section>
-<section class="sec" id="guides">
-  <h2><span class="hl">花卉攻略</span></h2>
-  <ul class="rows wrap toc">${guides.map((g) =>
-    `<li><a class="go" href="${esc(pageHref('flowers', { section: g.id }))}" data-goto="${esc(g.id)}"><span class="lnk">${esc(g.title)}</span></a></li>`).join('')}</ul>
-  ${guides.map(guide).join('')}
-</section>`;
+const chips = () => `<ul class="chips" aria-label="品种">
+  <li><button class="chip plain" type="button" data-all aria-pressed="${!state.sp}"><span class="t">全部</span></button></li>${flowers.map((s) =>
+  `<li><button class="chip" ${pickAttrs(s)} aria-pressed="${s === state.sp}">${speciesImg(s)}<span class="t">${esc(s.name)}</span></button></li>`).join('')}</ul>`;
 
-const pickers = main.querySelector('.pickers');
-const answer = main.querySelector('#answer');
+const LEGEND = `<div class="keys"><ul class="legend" aria-label="品质">${QUALITIES.map((q) =>
+  `<li><span class="pc" data-q="${q}"></span><span>${qText(q)}</span></li>`).join('')}</ul>
+  <a class="go" href="${esc(pageHref('breeding'))}">${icon('grid')}<span class="lnk">杂交规则和布局</span></a></div>`;
+
+main.innerHTML = `
+<section class="db-top">
+  <h1><span class="hl">花卉图鉴</span></h1>
+  <form class="db-find" role="search"><label class="search">${icon('search')}<input type="search" id="fl-q" autocomplete="off" enterkeyhint="search" placeholder="花色名，如 黑绒" aria-label="搜索花色"></label></form>
+  <div class="db-hits" id="fl-hits" aria-live="polite" hidden></div>
+</section>
+<section class="sec" id="query" aria-label="系谱图">
+  <div id="fl-chips"></div>
+  ${LEGEND}
+  <div id="fl-body"></div>
+</section>
+<section class="sec" id="uses" aria-labelledby="h-uses" hidden></section>`;
+// “用途”讲的是花这一类东西能做什么，只放在全部品种的视图下面；看某个品种、某个花色时不显示
+let usesReady = false;
+
+const input = main.querySelector('#fl-q');
+const hitsBox = main.querySelector('#fl-hits');
+const chipsBox = main.querySelector('#fl-chips');
+const body = main.querySelector('#fl-body');
+clearable(input);
 
 function render() {
-  pickers.innerHTML = renderPickers();
-  answer.innerHTML = renderAnswer();
+  const { sp, color } = state;
+  chipsBox.innerHTML = chips();
+  body.innerHTML = sp && color ? colorView(sp, color)
+    : `<div class="charts${sp ? '' : ' all'}">${(sp ? [sp] : flowers).map(chart).join('')}</div>`;
+  main.querySelector('#uses').hidden = !usesReady || !!sp;
 }
 
 /**
- * 选品种、花色。show：把答案滚进屏幕。focus：焦点放到哪（选择器整块重画了，原来的按钮已经不在）：
- * 'answer' 是答案的标题（读屏软件读出选中了什么），'picker' 是重画后的同一个按钮。
+ * 选品种、花色。share：把网址改成这次的选择。focus：选完把焦点放到新内容的标题上
+ * （内容整块重画了，原来的按钮已经不在），读屏软件读出选中了什么。show：把内容滚到顶栏下面。
  */
-function select(sp, color, { share = true, show = false, focus = null } = {}) {
+function select(sp, color, { share = true, focus = false, show = false } = {}) {
   state.sp = sp;
   state.color = color;
   render();
-  if (share) {
-    history.replaceState(null, '', pageHref('flowers', { species: sp?.id, color: color?.id }));
+  if (share) history.replaceState(null, '', pageHref('flowers', { species: sp?.id, color: color?.id }));
+  if (focus) body.querySelector('h2')?.focus({ preventScroll: true });
+  if (show) {
+    const top = body.getBoundingClientRect().top;
+    if (top < headBottom() || top > innerHeight * 0.5) scrollToEl(body);
   }
-  if (focus === 'answer') answer.querySelector('h2')?.focus({ preventScroll: true });
-  if (focus === 'picker') {
-    pickers.querySelector(`.chips:not(.colors) [data-species="${CSS.escape(sp.id)}"]`)?.focus({ preventScroll: true });
-  }
-  if (show) showAnswer();
 }
 
-/**
- * 答案的标题不在屏幕上半截（手机竖屏时它在选择器下面，从品质总表点过来时在上面）：滚过去。
- * 再看育种路线：第一步没露出来（手机横屏屏幕矮）就往下滚，但“配方”那块不滚出顶栏。
- */
-function showAnswer() {
-  const top = answer.getBoundingClientRect().top;
-  if (top < headBottom() || top > innerHeight * 0.5) scrollToEl(answer);
-  const route = answer.querySelector('.route');
-  if (route) {
-    const recipeBlk = answer.querySelector('.blk');
-    reveal([[recipeBlk, route.querySelector('.steps li, p') ?? route], [answer, answer.querySelector('.head')]]);
-  }
+// ---------- 本页搜索：按花色名找 ----------
+
+const entries = flowers.flatMap((sp) => sp.colors.map((c) => ({
+  sp, c, keys: [c.name, ...(c.aliases ?? []), ...(sp.aliases ?? []).map((a) => c.id + a)],
+})));
+
+function search() {
+  const q = norm(input.value);
+  if (!q) { hitsBox.hidden = true; hitsBox.innerHTML = ''; return []; }
+  const hits = entries.map((e) => [matchScore(e.keys, q), e]).filter(([s]) => s >= 0)
+    .sort((a, b) => a[0] - b[0] || qi(a[1].c) - qi(b[1].c)).slice(0, MAX_HITS).map(([, e]) => e);
+  hitsBox.innerHTML = hits.length
+    ? `<ul class="chips">${hits.map(({ sp, c }) => `<li><button class="chip" ${pickAttrs(sp, c)}>${flowerImg(c)}<span class="t">${esc(c.name)}</span><span class="lab">${qText(c.quality)}</span></button></li>`).join('')}</ul>`
+    : '<p class="none">没有找到</p>';
+  hitsBox.hidden = false;
+  return hits;
+}
+onInput(input, search);
+main.querySelector('.db-find').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const first = search()[0]; // 回车：选第一个
+  if (first) pick(first.sp, first.c);
+});
+
+function pick(sp, color) {
+  input.value = '';
+  search();
+  select(sp, color, { focus: true, show: true });
 }
 
 main.addEventListener('click', (e) => {
-  const btn = e.target.closest('button[data-species]');
-  if (btn) {
-    const sp = bySpecies.get(btn.dataset.species);
-    const color = btn.dataset.color ? sp.colors.find((c) => c.id === btn.dataset.color) : null;
-    select(sp, color, { show: !!color, focus: color ? 'answer' : 'picker' });
-    return;
-  }
-  const go = e.target.closest('[data-goto]');
-  if (go) {
-    e.preventDefault();
-    goSection(go.dataset.goto);
-  }
+  const btn = e.target.closest('button[data-species],button[data-all]');
+  if (!btn) return;
+  const sp = btn.dataset.species ? bySpecies.get(btn.dataset.species) : null;
+  const c = btn.dataset.color ? colorOf(sp, btn.dataset.color) : null;
+  if (btn.closest('#fl-hits')) { pick(sp, c); return; }
+  // 选完整块重画，按钮就不在文档里了：它原来在哪要先记下
+  const fromChips = !!btn.closest('#fl-chips');
+  // 在系谱树上再点一次选中的花色：回到整个品种
+  const color = c && c === state.color && btn.classList.contains('pn') ? null : c;
+  select(sp, color, { focus: !fromChips, show: !fromChips });
+  if (fromChips) chipsBox.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 });
 
-function goSection(id) {
-  const el = main.querySelector(`[data-section="${CSS.escape(id)}"]`);
-  if (!el) return;
-  history.replaceState(null, '', pageHref('flowers', { section: id }));
-  scrollToEl(el);
-}
+// ---------- 用途 ----------
 
-/** ?flower= 的值：花色全名 → [品种, 花色]；品种 id 或品种物品 id（如“紫罗兰（品种）”）→ [品种, null]。 */
+loadData('flower-guides').then((guides) => {
+  const t = guides.find((g) => g.id === USES_SECTION)?.tables?.[0];
+  if (!t) return;
+  const box = main.querySelector('#uses');
+  box.innerHTML = `<h2 id="h-uses"><span class="hl">用途</span></h2>
+    <div class="table-wrap"><table class="table uses"><tbody>${t.rows.map(([k, v]) =>
+      `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
+  usesReady = true;
+  box.hidden = !!state.sp;
+});
+
+// ---------- 网址定位 ----------
+
+/** ?flower= 的值：花色全名或别名 → [品种, 花色]；品种 id 或品种物品 id（如“紫罗兰（品种）”）→ [品种, null]。 */
 function resolveFlower(v) {
   if (byFullName.has(v)) return byFullName.get(v);
   const sp = bySpecies.get(v) ?? bySpecies.get(v.replace(/（品种）$/, ''));
   return sp ? [sp, null] : [null, null];
 }
 
-// 网址定位
 {
   let sp = bySpecies.get(getParam('species') ?? '') ?? null;
-  let color = sp?.colors.find((c) => c.id === getParam('color')) ?? null;
+  const cid = getParam('color');
+  // 花色 id 改过名的（如雏菊“香槟”→“淡粉”）：旧 id 加品种名是它的别名
+  let color = (sp && cid && (colorOf(sp, cid) ?? byFullName.get(cid + sp.name)?.[1])) || null;
   if (!sp && getParam('flower')) [sp, color] = resolveFlower(getParam('flower'));
-  const section = getParam('section');
-  select(sp, color, { share: false, show: !!color && !section });
-  if (section) goSection(section);
+  select(sp, color, { share: false, show: !!color });
 }

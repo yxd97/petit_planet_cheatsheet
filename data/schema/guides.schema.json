@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xbgd.invalid/schema/guides.schema.json",
+  "title": "攻略 guides.json",
+  "description": "攻略页的内容：一篇攻略讲一项通用机制，由规则（一条一句）和几个推荐布局组成。手写的整理稿，不由数据管线生成；原始材料在 flower-guides.json 和 crops.json。",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "page",
+      "title",
+      "rules",
+      "legend",
+      "layouts"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "page": {
+        "description": "这篇攻略所在的页面：文件名去掉 .html。",
+        "type": "string",
+        "pattern": "^[a-z-]+$"
+      },
+      "title": {
+        "$ref": "common.schema.json#/$defs/name"
+      },
+      "keywords": {
+        "description": "全站搜索认这些词。",
+        "$ref": "common.schema.json#/$defs/aliases"
+      },
+      "rules": {
+        "description": "规则：key 是划马克笔的关键词，text 是后半句，两段连起来是一句话。",
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "key",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "legend": {
+        "description": "布局图的图例，整篇只写一次。key 是格子里的代号；style 决定格子的底色。",
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "key",
+            "text",
+            "style"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "style": {
+              "enum": [
+                "mark",
+                "plain",
+                "fill",
+                "note",
+                "ghost"
+              ]
+            }
+          }
+        }
+      },
+      "empty": {
+        "description": "空格（cells 里的 null）的含义。布局里有空格时必须写。",
+        "type": "string",
+        "minLength": 1
+      },
+      "layouts": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "title",
+            "cells"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "count": {
+              "description": "标题后面的小字：要几株、什么形状。",
+              "type": "string",
+              "minLength": 1
+            },
+            "cells": {
+              "description": "按行排的格子：图例里的代号，或 null（空格）。每行一样长。",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "links": {
+        "description": "去相关数据库页的链接。",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "text",
+            "page"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "page": {
+              "type": "string",
+              "pattern": "^[a-z-]+$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

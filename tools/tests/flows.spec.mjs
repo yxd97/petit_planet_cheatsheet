@@ -3,13 +3,14 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { routeFor } from '../../js/breeding.js';
-import { watchErrors, expectNoHScroll, params } from './helpers.mjs';
+import { watchErrors, expectNoHScroll, params, expectFullyShown } from './helpers.mjs';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
 const recipes = read('recipes');
 const items = read('items');
 const flowers = read('flowers');
 const regions = read('starsea');
+const guides = read('guides');
 const itemById = new Map(items.map((it) => [it.id, it]));
 
 const home = (page) => page.locator('.home-search');
@@ -32,6 +33,9 @@ const RECIPE = recipes.find((r) => r.name === '三色果米糕') ?? recipes.find
 const COLORS = flowers.flatMap((s) => s.colors.map((c) => [s, c]));
 const [SP, COLOR] = COLORS.find(([, c]) => c.name === '黑绒月季')
   ?? COLORS.find(([s, c]) => c.quality === '紫' && routeFor(s, c.id).steps.length >= 2);
+// 全站搜索里除攻略外各组的标题
+const TITLES = new Set([...recipes.map((r) => r.name), ...items.map((it) => it.name),
+  ...flowers.flatMap((s) => [s.name, ...s.colors.map((c) => c.name)]), ...regions.flatMap((r) => [r.name, ...r.islands.map((is) => is.name)])]);
 // 食材：竹笋（有获取途径）
 const FOOD = itemById.get('竹笋') ?? items.find((it) => it.category === '作物' && it.obtain.length);
 
@@ -51,7 +55,7 @@ test('首页搜菜名 → 点结果 → 看到配方（2 下以内）', async ({
   expect(errors).toEqual([]);
 });
 
-test('首页搜花色 → 点结果 → 看到育种路线（2 下以内）', async ({ page }) => {
+test('首页搜花色 → 点结果 → 看到它的系谱树（2 下以内）', async ({ page }) => {
   const errors = watchErrors(page);
   const c = counter();
   await page.goto('index.html');
@@ -59,12 +63,24 @@ test('首页搜花色 → 点结果 → 看到育种路线（2 下以内）', as
   await c.tap(hit(page, '花卉', COLOR.name));
   await expect(page).toHaveURL(/\/flowers\.html\?/);
   expect(params(page)).toMatchObject({ species: SP.id, color: COLOR.id });
+  await expect(page.locator('#answer h2 a[data-item]')).toHaveText(COLOR.name);
+  // 系谱树：每一步的产出都是一个展开的节点（前面有它的两个亲本），树根是搜的这个花色
   const route = routeFor(SP, COLOR.id);
-  const steps = page.locator('#answer .route .steps > li');
+  const tree = page.locator('#answer > .trees .tree');
+  await expect(tree).toHaveCount(1);
+  const open = await tree.locator('.kids + .pn').evaluateAll((ns) => ns.map((n) => n.dataset.color));
+  expect([...open].sort()).toEqual(route.steps.map((s) => s.child).sort());
+  expect(open.at(-1)).toBe(COLOR.id);
+  await expect(tree.locator('.pn.on')).toHaveAttribute('data-color', COLOR.id);
+  // 给读屏软件的步骤和路线一样多，最后一步配出这个花色
+  const steps = page.locator('#answer > ol.vh > li');
   await expect(steps).toHaveCount(route.steps.length);
   await expect(steps.last()).toContainText(route.steps.at(-1).child);
-  await expect(page.locator('#answer .route')).toBeInViewport();
+  // 答案的标题在屏幕上，树也露出来了
+  await expect(async () => { await expectFullyShown(page, page.locator('#answer h2'), '答案的标题'); }).toPass({ timeout: 5000 });
+  await expect(page.locator('#answer > .trees')).toBeInViewport();
   expect(c.n).toBeLessThanOrEqual(2);
+  await expectNoHScroll(page);
   expect(errors).toEqual([]);
 });
 
@@ -114,9 +130,12 @@ test('首页点示例问题 → 点结果 → 看到答案（2 下以内）', as
     await page.goto('index.html');
     await c.tap(asks.nth(i));
     await expect(box(page)).toHaveValue(q);
-    // 示例的关键词在搜索结果里有名字完全相同的一条，排在第一条
+    // 示例的关键词在搜索结果里有完全对得上的一条，排在第一条：名字就是它，或者它是某篇攻略的关键词（如“果王”→ 果王攻略）
     const first = home(page).locator('.results .res').first();
-    await expect(first.locator('.t')).toHaveText(q);
+    const guide = guides.find((g) => g.keywords.includes(q));
+    const exact = TITLES.has(q) ? q : guide?.title;
+    expect(exact, `“${q}”在数据里要有完全对得上的条目`).toBeTruthy();
+    await expect(first.locator('.t')).toHaveText(exact);
     const href = await first.getAttribute('href');
     const item = await first.getAttribute('data-item');
     await c.tap(first);

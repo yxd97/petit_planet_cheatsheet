@@ -20,13 +20,13 @@
 
 ## 数据
 
-- 数据文件在 `data/`：`recipes.json` `items.json` `flowers.json` `flower-guides.json` `crops.json` `starsea.json` `names.json` `sources.json`，字段说明和 schema 见 `data/README.md`。每条记录的出处记在它的 `source` 字段里，每张攻略图的作者记在 `sources.json` 的 `refs` 里，只给维护的人看，页面不显示。
+- 数据文件在 `data/`：`recipes.json` `items.json` `flowers.json` `flower-guides.json` `crops.json` `guides.json` `starsea.json` `names.json` `sources.json`，字段说明和 schema 见 `data/README.md`。每条记录的出处记在它的 `source` 字段里，每张攻略图的作者记在 `sources.json` 的 `refs` 里，只给维护的人看，页面不显示。
 - 数据里讲出处的文字，页面上也不显示：
   - 菜谱备注：“体力值 / 难度取自玩家攻略图……”整条不显示；括号里讲出处的（如“（玩家攻略图卡片右上角标；……）”）去掉。规则在 `js/recipes.js` 的 `notesShown`。
   - 物品小卡的途径说明：“玩家攻略记载，wiki 未列”不显示；带括号的（如“玩家攻略记载（三色），wiki 未列”）写成“限定：三色”。
   - 星海页：星屿产出的 `only_refs`、星屿和星海区的 `notes`、区域概览各栏的 `note` 都不显示。
   - 出处不显示后还拿不准的值，数据里标 `uncertain`，页面显示“待确认”。
-- 数据由仓库外的整理脚本从 wiki 抓取、再和玩家攻略图比对整理而成，本仓库只保存结果。每个字段的写法见 `data/README.md`。
+- 数据由仓库外的整理脚本从 wiki 抓取、再和玩家攻略图比对整理而成，本仓库只保存结果。每个字段的写法见 `data/README.md`。例外：`guides.json`（攻略页的内容）是手写的整理稿，直接在本仓库里改；它的原始材料是 `flower-guides.json` 和 `crops.json`。
 - 校验脚本 `tools/validate_data.py` 依赖 `jsonschema`（Python 3，本仓库在 3.12 上跑过）。建一个虚拟环境装上再跑（在本目录下执行）：
 
   ```
@@ -66,39 +66,56 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
   - `itemcard`：物品小卡。`search`：全站搜索（各组、别名、同名区分、排序、展开、键盘、输入法组字、读屏语义、数据何时加载）。
   - `flows`：全流程，对应“从输入关键词到看到答案最多点 2 下”等原则（首页搜菜名、花色、食材，示例问题，菜谱 → 小卡 → 星海）。
   - `about`：声明页。每个要点一条断言（数据来源、许可和协议链接、素材版权、“待确认”的意思）；不谈游戏数据是怎么采集的，不链接数据文件；README 的“数据来源和许可”一节也核对同样的要点；行内链接的可点区域不小于 44×44。
-  - `recipes` `flowers` `breeding` `crops` `starsea`：各页面。
+  - `recipes` `flowers` `breeding` `crops` `starsea`：各页面（`breeding` 是育种路线和系谱树的单测；两个攻略页的测试在 `crops` 里）。
   - 只要一个“空页面”来放小卡、搜索框时，用 `tools/host.html`：它只引入 `site.js`，自己不加载数据，`<base href="../">` 让相对路径和正式页面一样。不要借正式页面。
   - `recipes-using`：单测“能做的菜”的判断（`js/itemcard.js` 的 `fitsSlot`、`recipesUsing`，纯函数，不开页面）。只在电脑横屏跑。
   - `size`：体积检查，每页首次加载除图片外不超过 500KB，另测 `#item=` 打开小卡的情况。只在电脑横屏跑。
     - **按传输大小算**：GitHub Pages 会对 HTML、CSS、JS、JSON 做 gzip 压缩，玩家下载的是压缩后的字节。所以把每个非图片响应的内容用 gzip（默认压缩级别）压一遍，累加压缩后的字节数，和 500KB 比。本地服务器本身不压缩。
     - 输出里每页打印未压缩和 gzip 后的总数，以及每个文件的“未压缩/gzip 后”KB 数。
-  - `screens`、`flowers-screens`、`starsea-screens`：截图（全站和小卡、花卉页、星海页），只在设了 `SHOTS_DIR` 时运行。
+  - `screens`、`flowers-screens`、`starsea-screens`：截图（全站和小卡、花卉图鉴页和花卉杂交攻略页、星海页），只在设了 `SHOTS_DIR` 时运行。
 - 写新页面的测试时，可以用 `tests/helpers.mjs` 里的：
   - `watchErrors(page, allow)`：记下控制台报错、脚本异常、HTTP 4xx/5xx、请求失败。
   - `expectNoHScroll(page)`：没有横向滚动。
   - `expectHitArea(locator)`：可点区域不小于 44×44。元素本身够大就算；不够大的，在以它为中心的 44×44 方框四条边的中点上用 `elementFromPoint` 实际找最上层的元素，都要是它或它里面的东西（靠透明伪元素撑开的小链接也能这样量）。
   - `expectFullyShown(page, locator, 名称)`：元素上下沿都露在顶栏和屏幕底边（手机竖屏时是底部导航）之间。
   - `startComposing(input, 拼音)`、`endComposing(input, 上屏文字)`：模拟输入法组字。
+  - `expectOnScreen(page, locator)`：元素露在屏幕里。`brokenImages(page, scope)`：列出没加载成功的图片。
+  - `PAGES`（全部页面，按导航顺序）、`NAV_TEXT`（导航 6 项的文字）。
   - `params(page)`、`expectHash(page, hash)`、`withSite(page, fn, arg)`。
 
 ## 目录
 
 | 路径 | 内容 |
 |---|---|
-| `index.html` `recipes.html` `flowers.html` `crops.html` `starsea.html` `about.html` | 六个页面，都在根目录。页面自己的脚本和样式：`js/<页面>.js`、`css/<页面>.css`（首页是 `home`；关于页是静态页，只有样式，没有自己的脚本） |
+| `index.html` `recipes.html` `flowers.html` `starsea.html` `breeding.html` `crops.html` `about.html` | 七个页面，都在根目录。页面自己的脚本和样式：`js/<页面>.js`、`css/<页面>.css`（首页是 `home`；两个攻略页 `breeding.html`、`crops.html` 共用 `guide`；关于页是静态页，只有样式，没有自己的脚本）。页面分两类，见下文“两类页面” |
 | `css/site.css` | 公共样式：颜色变量、布局、通用部件 |
 | `js/site.js` | 每页都引入的入口：注入顶栏、导航、搜索框、物品小卡；转出全部公共接口 |
 | `js/data.js` `js/util.js` `js/icons.js` `js/search.js` `js/itemcard.js` | 公共模块，页面代码不直接引用，统一从 `site.js` 取 |
 | `js/search-sources.js` | 全站搜索的内容登记，由 `site.js` 引入 |
-| `js/breeding.js` | 育种路线推导（纯函数），花卉页用，测试直接引入 |
-| `js/crops-config.js` | 果王页的显示规则：各节顺序、哪些内容不显示（纯数据和纯函数），果王页和全站搜索共用 |
+| `js/breeding.js` | 育种路线推导、系谱树（纯函数），花卉图鉴页用，测试直接引入 |
+| `js/guide.js` | 攻略页的统一模板：读 `data/guides.json`，画规则清单和布局图。`breeding.html`、`crops.html` 共用 |
 | `data/` | 数据（JSON）、schema、示例数据 |
 | `assets/` | 图标和配图，路径由 id 推出。物品图标（花色物品也算物品）：`assets/items/<物品 id>.webp`，`has_icon` 为 `true` 才有。品种图标：`assets/flowers/<品种 id>.webp`，只给花卉页用，物品小卡不用。菜品图标：`assets/dishes/<菜谱 id>.webp` |
 | `tools/` | 校验脚本、本地服务器、Playwright 测试、部件样例页 `parts.html`、测试宿主页 `host.html` |
 
+## 两类页面
+
+除了首页和关于页，站点只有两类页面。新增内容先判断它属于哪一类。
+
+| | 数据库页 | 攻略页 |
+|---|---|---|
+| 讲什么 | 游戏里有什么：一条一条的数据 | 一项通用机制：规则和推荐布局 |
+| 现有 | 菜谱 `recipes.html`、花卉图鉴 `flowers.html`、星海 `starsea.html` | 花卉杂交 `breeding.html`、果王 `crops.html` |
+| 内容从哪来 | 数据文件，页面按数据画（每个品种自己的系谱图、每道菜自己的配方） | `data/guides.json`，手写的整理稿 |
+| 统一的样子 | 页头 `.db-top`：标题 + 本页搜索框（`.db-find`），搜索结果另起一行（`.db-hits`）；下面是分类切换和条目 | `js/guide.js` 的模板：标题；左边“规则”（打勾清单 `.check`，一条一句）；右边“布局”（一份图例 + 几个 `.plot` 网格）；可选的相关页面链接 |
+| 不放什么 | 机制说明、种植布局（给一个去对应攻略页的链接） | 和具体条目挂钩的内容：布局里只用代号（亲本 A、亲本 B、子代；目标作物、别的作物） |
+
+- 个别页面可以在统一的样子之外自定义：星海页的地图是自己画的，页头仍用 `.db-top`。
+- 要加一篇攻略：在 `data/guides.json` 加一条，照 `breeding.html` 建一个页面（`<main class="page" id="main" data-guide="<攻略 id>">`），在 `js/site.js` 的 `NAV` 里加一项。全站搜索自动收录它的标题和 `keywords`。
+
 ## 写一个页面
 
-页面骨架（六个页面都是这样）：
+页面骨架（七个页面都是这样）：
 
 ```html
 <!doctype html>
@@ -132,10 +149,10 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 
 | 接口 | 说明 |
 |---|---|
-| `loadData(名字)` | 读 `data/<名字>.json`，返回 Promise。同一个文件整页只请求一次。名字：`recipes` `items` `flowers` `flower-guides` `crops` `starsea` `names` `sources`（`sources` 现在没有页面加载）。每页只加载自己要用的文件 |
+| `loadData(名字)` | 读 `data/<名字>.json`，返回 Promise。同一个文件整页只请求一次。名字：`recipes` `items` `flowers` `flower-guides` `crops` `guides` `starsea` `names` `sources`（`sources`、`crops` 现在没有页面加载；`flower-guides` 只有花卉图鉴页的“用途”表用）。每页只加载自己要用的文件 |
 | `itemLink(id, 文字?)` | 物品链接的 HTML：`<a class="lnk" href="#item=…" data-item="…">`。点了弹物品小卡。文字不给时显示 id |
 | `openItem(id)` / `closeItem()` | 用代码打开、关闭物品小卡 |
-| `icon(名字)` | 图标 HTML（Lucide 内联 SVG）。现有：`search` `arrow` `pin` `x` `pot` `box` `check` `flower` `sprout` `map` `info`。要新图标，在 `js/icons.js` 的 `PATHS` 里加一行 |
+| `icon(名字)` | 图标 HTML（Lucide 内联 SVG）。现有：`search` `arrow` `pin` `x` `pot` `box` `check` `flower` `sprout` `map` `grid` `info`。要新图标，在 `js/icons.js` 的 `PATHS` 里加一行 |
 | `esc(文字)` | HTML 转义。数据里的文字拼进 `innerHTML` 之前都要转义 |
 | `getParam(名字)` | 读当前网址的查询参数，已解码；没有时返回 `null`。网址被截坏（如 `?q=%E7%AC`，解码后含 U+FFFD）时也返回 `null`，当成没有这个参数 |
 | `pageHref(页面, 参数)` | 拼跳转网址：`pageHref('starsea', { region: 'H83', island: 11 })` → `starsea.html?region=H83&island=11`。参数会正确编码 |
@@ -143,9 +160,9 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 | `registerSearchSource(来源)` | 给全站搜索登记内容，见下文 |
 | `createSearch(容器, { placeholder })` | 在容器里再放一个全站搜索框（首页的大搜索框用），返回其中的 `input` |
 | `norm(文字)` | 匹配用的写法：转小写、去掉空白 |
-| `matchScore(名称和别名数组, q)` | `q` 要先 `norm`。返回匹配档次：0 完全相同、1 开头相同、2 包含、-1 不匹配。全站搜索、菜谱页、星海特产搜索共用 |
+| `matchScore(名称和别名数组, q)` | `q` 要先 `norm`。返回匹配档次：0 完全相同、1 开头相同、2 包含、-1 不匹配。全站搜索、菜谱页、花卉图鉴页、星海特产搜索共用 |
 | `aliasMap(names, ...类型)` | 从 `names.json` 取某几类（如 `'菜谱'`）的别名，返回 `Map`：正名 → 别名数组 |
-| `clearable(输入框)` | 在输入框后面加一个清除按钮（Lucide 的 x，读屏名字“清空”）：框里有字时才显示，点了清空、焦点回到输入框、派发一次 `input` 事件。全站搜索、菜谱页、星海特产搜索都用它；输入框要有占位文字（靠 `:placeholder-shown` 判断空不空） |
+| `clearable(输入框)` | 在输入框后面加一个清除按钮（Lucide 的 x，读屏名字“清空”）：框里有字时才显示，点了清空、焦点回到输入框、派发一次 `input` 事件。全站搜索、菜谱页、花卉图鉴页、星海特产搜索都用它；输入框要有占位文字（靠 `:placeholder-shown` 判断空不空） |
 | `onInput(输入框, fn)` | 输入框文字变了就调 `fn`。输入法组字期间（`compositionstart` 到 `compositionend`）不调，组字结束后调一次，免得按还没上屏的拼音过滤 |
 | `uncertainText(uncertain_note)` | “待确认”原因的显示文字：开头和“；”后面的字段名换成中文（如 `stamina：` → `体力：`），映射写在 `js/util.js` 的 `FIELD_NAMES` |
 | `headBottom()` | 吸顶顶栏底边的位置（像素，相对视口）。平板竖屏时顶栏有两行 |
@@ -155,7 +172,7 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 ### 物品小卡
 
 - 任何带 `data-item="<物品 id>"` 的元素，点了都弹出小卡。用 `itemLink()` 生成，它是 `<a>`，键盘也能打开。
-- 网址带 `#item=<物品 id>` 时，打开页面就弹出小卡。打开小卡时网址片段同步改成 `#item=<id>`，可以直接复制分享；关闭后清掉。`items.json` 里没有的 id 不弹小卡。
+- 网址带 `#item=<物品 id>` 时，打开页面就弹出小卡。打开小卡时网址片段同步改成 `#item=<id>`，可以直接复制分享；关闭后清掉。`items.json` 里没有的 id 不弹小卡；改过名的物品，旧 id（现在是它的别名，如 `香槟雏菊`）照样弹出，网址片段换成新 id。
 - 小卡第一次打开时才加载 `items`、`recipes`、`starsea` 三个数据文件。
 - 内容：
   - 标题行：图标（`has_icon` 为 `true` 时读 `assets/items/<id>.webp`，否则显示占位格，不发请求）、名称、类别和品质。标了 `uncertain` 的显示“待确认”，下面用次要文字写原因（`uncertainText` 处理过的 `uncertain_note`）。
@@ -181,7 +198,7 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 | 花卉 | 花卉品种、花色，认别名 | `flowers.html?species=` 或 `?species=&color=` | “花卉品种 · N 个花色”或“花色 · 品种 · 品质” |
 | 物品 | 全部物品和食材大类，认别名 | 直接弹物品小卡 | 类别 · 品质；大类写“食材大类”，花写“花色” |
 | 星海 | 星海区、星屿，认别名 | `starsea.html?region=` 或 `?region=&island=` | “星海区”或“星屿 · 区名” |
-| 攻略 | 花卉攻略和果王攻略的章节标题（果王只收页面上显示的节） | `flowers.html?section=`、`crops.html?section=` | 花卉攻略 / 果王攻略 |
+| 攻略 | 每篇攻略一条：标题，另认 `guides.json` 里的 `keywords`（如“退化”“丰硕”） | 攻略所在的页面（`breeding.html`、`crops.html`） | 不写 |
 
 同名的东西（如花色“紫罗兰”和花卉品种“紫罗兰”）靠次要文字分清。
 
@@ -203,7 +220,7 @@ registerSearchSource({
 // 物品条目写 item: '<物品 id>'（不写 href），点了直接弹物品小卡。
 ```
 
-- **数据什么时候加载**：搜索框第一次获得焦点（或开始输入）时，才调用各组的 `load`，加载 `recipes` `items` `flowers` `flower-guides` `crops` `starsea` `names` 七个数据文件。页面打开时不加载，页面首次加载的体积不因为搜索变大。
+- **数据什么时候加载**：搜索框第一次获得焦点（或开始输入）时，才调用各组的 `load`，加载 `recipes` `items` `flowers` `guides` `starsea` `names` 六个数据文件。页面打开时不加载，页面首次加载的体积不因为搜索变大。
 - 匹配：忽略大小写和空白，名称或别名里包含输入就算命中。组内排序：完全相同 > 开头相同 > 包含，同档按名称长短。有完全相同或开头相同的组排在前面，同档按登记顺序（菜谱、花卉、物品、星海、攻略）。
 - 每组先列 5 条，多的点“还有 N 条”展开。
 - 输入法组字期间不过滤（用 `onInput`），上屏后才搜。
@@ -218,11 +235,11 @@ registerSearchSource({
 | 网址 | 意思 |
 |---|---|
 | `recipes.html?q=番茄龙虾汤` | 菜谱页带入搜索词。搜到唯一一道菜时直接展开 |
-| `flowers.html?species=月季&color=黑绒` | 花卉页定位到品种和花色（花种 id、品种内的花色 id） |
-| `flowers.html?species=月季` | 只定位到品种 |
-| `flowers.html?flower=黑绒月季` | 值是花色全名或品种名对应的物品 id（如 `黑绒月季`、`月季`、`紫罗兰（品种）`），由花卉页解析成品种和花色。物品小卡用它 |
-| `flowers.html?section=杂交方式` | 跳到花卉攻略的某一节（`flower-guides.json` 的节 id） |
-| `crops.html?section=果王` | 跳到果王攻略的某一节（`crops.json` 的节 id） |
+| `flowers.html?species=月季&color=黑绒` | 花卉图鉴页定位到品种和花色（花种 id、品种内的花色 id）：只显示这个花色的系谱。花色改过名时，旧 id 也认（旧 id 加品种名是它的别名，如雏菊的 `香槟`） |
+| `flowers.html?species=月季` | 只定位到品种：显示这个品种的全部系谱。两个参数都不给时显示全部品种 |
+| `flowers.html?flower=黑绒月季` | 值是花色全名、花色别名或品种名对应的物品 id（如 `黑绒月季`、`香槟雏菊`、`月季`、`紫罗兰（品种）`），由花卉图鉴页解析成品种和花色。物品小卡用它 |
+| `flowers.html?section=…` | 旧链接：花卉攻略原来在花卉页里，按节定位。现在一律转到 `breeding.html` |
+| `crops.html?section=…` | 旧链接：果王攻略原来分节。现在整篇一屏，参数不起作用，页面照常打开 |
 | `starsea.html?region=H83` | 星海页切到某个区（星海区 id） |
 | `starsea.html?region=H83&island=11` | 切到区并高亮星屿。`island` 是区内编号 `no`，不是星屿名 |
 | `starsea.html?item=竹笋` | 星海页按特产搜索（物品 id）。没给 `region` 时切到第一个产出它的区；只有一个星屿产出时直接高亮它 |
@@ -250,8 +267,11 @@ registerSearchSource({
 | `.head` `.ttl` | 条目标题行：图标 + 标题和副标题 + 右侧标签 |
 | `.dish` | 圆形图标框 56px（菜品、花色），里面放 `<img>` 或占位图标 |
 | `.thumb` `.thumb.empty` | 方形图标框 56px（物品）；`.empty` 是没有图标时的占位格 |
+| `.db-top` `.db-find` `.db-hits` | 数据库页的页头：标题 + 本页搜索框，宽屏并成一行；搜索结果另起一行 |
 | `.slots` | 食材打勾清单 |
-| `.steps` `.n` `.eq` `.fl` `.dot` | 编号步骤（育种路线）；花色圆点用 `style="--c:#颜色"` |
+| `.check` | 规则打勾清单（攻略页）：`li` 里放 `icon('check')` 和一句话，关键词用 `<b class="hl">` |
+| `.plots` > `.plot` > `.cell` | 种植网格（攻略页的布局图）：`--cols` 给列数；格子底色 `.s-mark` `.s-plain` `.s-fill` `.s-note` `.s-ghost`，空格 `.cell.empty`；图例用 `.legend` |
+| `.steps` `.n` `.eq` `.fl` `.dot` | 编号步骤、配方（亲本 + 亲本 → 产出）；花色圆点用 `style="--c:#颜色"` |
 | `.rows` `.rows.wrap` | 一行一条的列表；`.wrap` 横排换行 |
 | `.table-wrap` > `.table` | 表格；太宽时只在表格内横向滚动 |
 | `.search` | 输入框外观（白底、蓝黑边） |

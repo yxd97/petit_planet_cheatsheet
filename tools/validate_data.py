@@ -12,7 +12,8 @@
 1. 每个数据文件按 data/schema 下对应的 schema 校验。
 2. id 不重复。
 3. 引用：菜谱槽位的可选食材和大类、物品的大类、星屿产出和生物、攻略提到的物品 → items.json；
-   物品获取途径的区和星屿 → starsea.json；花卉配方的亲本和产出 → 同一品种的花色。
+   物品获取途径的区和星屿 → starsea.json；花卉配方的亲本和产出 → 同一品种的花色；
+   攻略（guides.json）布局格子里的代号 → 同一篇的图例，每行一样长，有空格时必须写空格的含义。
    被引用的文件不存在时，跳过这类检查并打印提示（数据分批合成时会出现）。
 4. --check-assets：每道菜（dishes/<菜谱 id>）、每个品种（flowers/<品种 id>）、每个花色（items/<花色全名>）
    的图标必须存在；其他物品没有图标不算错，但 has_icon 为 true 的物品必须有图标，有图标的物品 has_icon 必须为 true；
@@ -27,7 +28,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 SITE = Path(__file__).resolve().parents[1]
-FILES = ["recipes", "items", "flowers", "flower-guides", "crops", "starsea", "names", "sources"]
+FILES = ["recipes", "items", "flowers", "flower-guides", "crops", "guides", "starsea", "names", "sources"]
 ICON_EXT = ".webp"
 
 
@@ -156,6 +157,23 @@ def check_refs(d, rep, notes):
             for s in d[g]:
                 for it in s.get("related_items", []):
                     need_item(f"{g}.json（id={s['id']}）", it)
+
+    if "guides" in d:
+        dup_ids("guides.json", [g["id"] for g in d["guides"]], rep)
+        for g in d["guides"]:
+            w = f"guides.json（id={g['id']}）"
+            keys = [e["key"] for e in g["legend"]]
+            dup_ids(f"{w}.legend", keys, rep)
+            for l in g["layouts"]:
+                lw = f"{w}布局“{l['title']}”"
+                if len({len(row) for row in l["cells"]}) > 1:
+                    rep.err(lw, "各行的格子数不一样")
+                for c in {c for row in l["cells"] for c in row}:
+                    if c is None:
+                        if "empty" not in g:
+                            rep.err(lw, "有空格，但这篇攻略没有写 empty（空格的含义）")
+                    elif c not in keys:
+                        rep.err(lw, f"格子里的代号不在图例里：{c}")
 
 
 def check_assets(d, assets_dir, rep, notes):

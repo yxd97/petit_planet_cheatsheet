@@ -1,5 +1,4 @@
 /* 菜谱页。公共部件见 css/site.css；这里只放本页的排列。间距取 4 的整数倍。 */
-.rcp-search{max-width:480px}
 .rcp-secs{display:flex;flex-direction:column;gap:72px;padding-top:24px}
 /* 横屏手机等矮屏幕：少留点顶部空白，让结论进第一屏 */
 @media (max-height:480px){.page{padding-top:24px}}

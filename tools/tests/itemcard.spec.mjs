@@ -3,7 +3,7 @@
 // 不为 true 时显示占位格，不许请求图标。期望值都从数据里读，不写死哪个物品有没有图标。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { watchErrors, expectNoHScroll, expectHitArea, expectHash, params, withSite } from './helpers.mjs';
+import { PAGES, watchErrors, expectNoHScroll, expectHitArea, expectHash, params, withSite } from './helpers.mjs';
 import { recipesUsing } from '../../js/itemcard.js';
 import { uncertainText } from '../../js/util.js';
 
@@ -234,10 +234,84 @@ test('花色和花卉品种的小卡能跳到花卉页', async ({ page }) => {
     await link.click();
     await expect(page).toHaveURL(/\/flowers\.html\?flower=/);
     expect(params(page)).toEqual({ flower: id });
+    // 花卉页认出了它：花色看到它自己的系谱，品种看到这个品种的系谱图
+    if (byId.get(id).category === '花卉品种') {
+      await expect(page.locator('#fl-chips [aria-pressed="true"]')).toHaveText(byId.get(id).name);
+      await expect(page.locator('#fl-body article.chart')).toHaveCount(1);
+    } else {
+      await expect(page.locator('#answer h2 a[data-item]')).toHaveText(id);
+    }
   }
   // 不是花的没有这一栏
   await page.goto(`${HOST}${hash('番茄')}`);
   await expect(card(page).locator('dt')).toHaveText(['从哪获得', '包括', '能做的菜']);
+  expect(errors).toEqual([]);
+});
+
+test('改过名的物品：#item=<旧 id> 打开改名后的物品，网址片段换成新 id', async ({ page }) => {
+  const errors = watchErrors(page);
+  const [OLD, NEW] = ['香槟雏菊', '淡粉雏菊'];
+  expect(byId.has(OLD), '旧 id 不再是一个物品').toBe(false);
+  expect(byId.get(NEW).aliases).toContain(OLD);
+  // 数据里凡是别名不和别的物品 id 重名的，都能这样找到；这里把它们都过一遍（宿主页）
+  const renamed = items.flatMap((it) => (it.aliases ?? []).filter((a) => !byId.has(a)).map((a) => [a, it]));
+  expect(renamed.map(([a]) => a)).toContain(OLD);
+  const owners = (a) => items.filter((it) => (it.aliases ?? []).includes(a));
+  for (const [alias, it] of renamed.filter(([a]) => owners(a).length === 1)) {
+    await page.goto('about:blank');
+    await page.goto(`${HOST}${hash(alias)}`);
+    await expect(card(page).locator('h2'), alias).toContainText(it.name);
+    await expectHash(page, hash(it.id));
+  }
+  // 明确的用例：任意页面带旧片段打开，编码过的、没编码的都行
+  for (const name of [HOST, ...PAGES]) {
+    for (const frag of [hash(OLD), `#item=${OLD}`]) {
+      await page.goto('about:blank'); // 先离开，下一句是整页打开而不是只改片段
+      await page.goto(`${name}${frag}`);
+      await expect(card(page).locator('h2'), `${name}${frag}`).toHaveText(NEW);
+      await expectHash(page, hash(NEW));
+    }
+  }
+  // 图标是改名后的文件；它是花色，能去花卉页
+  await expectThumb(page, NEW);
+  await expect(field(page, '花卉').getByRole('link')).toHaveAttribute('href', `flowers.html?flower=${encodeURIComponent(NEW)}`);
+  // 关掉以后片段清掉；页面开着时把片段改成旧 id 也一样
+  await page.keyboard.press('Escape');
+  await expect(card(page)).toBeHidden();
+  await expectHash(page, '');
+  await page.evaluate((h) => { location.hash = h; }, hash(OLD));
+  await expect(card(page).locator('h2')).toHaveText(NEW);
+  await expectHash(page, hash(NEW));
+  // 数据里没有的 id 照旧不弹
+  await page.goto('about:blank');
+  await page.goto(`${HOST}${hash('香槟月季')}`);
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('dialog.itemcard[open]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('“香槟美人蕉”的小卡显示“待确认”和原因（名字拿不准，另一个写法是别名）', async ({ page }) => {
+  const errors = watchErrors(page);
+  const it = byId.get('香槟美人蕉');
+  expect(it.uncertain, 'items.json 里“香槟美人蕉”标了待确认').toBe(true);
+  expect(it.aliases).toContain('淡粉美人蕉');
+  for (const id of ['香槟美人蕉', '淡粉美人蕉']) {
+    await page.goto('about:blank');
+    await page.goto(`${HOST}${hash(id)}`);
+    await expect(card(page).locator('h2')).toContainText('香槟美人蕉');
+    await expect(card(page).locator('h2 .tag.warn')).toHaveText('待确认');
+    // 原因用次要文字写在标题下面，字段名换成中文
+    const why = card(page).locator('.ttl > .lab', { hasText: uncertainText(it.uncertain_note) });
+    await expect(why).toBeVisible();
+    await expect(why).toHaveText(/^名称：/);
+    await expect(card(page).locator('.ttl')).not.toContainText('name：');
+    await expectHash(page, hash('香槟美人蕉'));
+  }
+  // 没有待确认的花色不带
+  await page.goto('about:blank');
+  await page.goto(`${HOST}${hash('淡粉雏菊')}`);
+  await expect(card(page).locator('h2')).toHaveText('淡粉雏菊');
+  await expect(card(page).locator('.tag.warn')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

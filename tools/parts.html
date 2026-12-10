@@ -78,6 +78,39 @@
       <li class="head"><span class="dish"><span class="ic"><svg aria-hidden="true"><use href="#i-flower"/></svg></span></span><span>黑绒月季</span></li>
     </ul>
   </section>
+
+  <section class="sec">
+    <h2><span class="hl">数据库页的页头</span></h2>
+    <div class="db-top">
+      <h3><span class="hl">花卉图鉴</span></h3>
+      <label class="search db-find"><span class="ic"><svg aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" placeholder="花色名，如 黑绒" aria-label="示例搜索框"></label>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="hl">攻略页：规则清单和种植网格</span></h2>
+    <div class="cols">
+      <ul class="check">
+        <li><span class="ic"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span><b class="hl">相邻是周围八格</b>，斜角也算</span></li>
+        <li><span class="ic"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span><b class="hl">每天浇水</b>才会出子代</span></li>
+      </ul>
+      <div class="blk">
+        <ul class="legend">
+          <li><span class="cell s-mark">A</span><span>亲本 A</span></li>
+          <li><span class="cell s-plain">B</span><span>亲本 B</span></li>
+          <li><span class="cell s-fill">C</span><span>另一个配方的亲本</span></li>
+          <li><span class="cell s-note">奇异</span><span>成熟的奇异作物</span></li>
+          <li><span class="cell s-ghost">幼苗</span><span>同种幼苗</span></li>
+          <li><span class="cell empty"></span><span>留给子代</span></li>
+        </ul>
+        <div class="plot" style="--cols:3" role="img" aria-label="中心加四角：3 行 3 列">
+          <span class="cell s-plain">B</span><span class="cell empty"></span><span class="cell s-plain">B</span>
+          <span class="cell empty"></span><span class="cell s-mark">A</span><span class="cell empty"></span>
+          <span class="cell s-plain">B</span><span class="cell empty"></span><span class="cell s-plain">B</span>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 </body>
 </html>

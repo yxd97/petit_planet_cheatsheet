@@ -1,0 +1,21 @@
+[
+  {
+    "id": "果王",
+    "page": "crops",
+    "title": "果王攻略",
+    "keywords": ["果王", "丰硕"],
+    "rules": [
+      { "key": "丰硕", "text": "：同一种作物九格种满" },
+      { "key": "每天浇水", "text": "" }
+    ],
+    "legend": [
+      { "key": "A", "text": "目标作物", "style": "plain" },
+      { "key": "丰硕", "text": "成熟的丰硕作物", "style": "mark" }
+    ],
+    "empty": "留给幼苗",
+    "layouts": [
+      { "title": "丰硕", "count": "九格同种", "cells": [["A", "A", "A"], ["A", "丰硕", "A"], ["A", null, "A"]], "note": "中间那格长成丰硕" }
+    ],
+    "links": [{ "text": "菜谱", "page": "recipes" }]
+  }
+]

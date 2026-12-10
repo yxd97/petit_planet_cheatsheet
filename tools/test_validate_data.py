@@ -86,6 +86,18 @@ class ValidateDataTest(unittest.TestCase):
         self.edit("flowers", lambda d: d[0]["recipes"][0]["parents"].__setitem__(0, "金"))
         self.assert_fails("flowers.json（id=月季）配方 1", "花色 id 不存在：金")
 
+    def test_guide_cell_not_in_legend(self):
+        self.edit("guides", lambda d: d[0]["layouts"][0]["cells"][0].__setitem__(0, "奇异"))
+        self.assert_fails("guides.json（id=果王）布局“丰硕”", "格子里的代号不在图例里：奇异")
+
+    def test_guide_rows_uneven(self):
+        self.edit("guides", lambda d: d[0]["layouts"][0]["cells"][0].append("A"))
+        self.assert_fails("guides.json（id=果王）布局“丰硕”", "各行的格子数不一样")
+
+    def test_guide_empty_needs_meaning(self):
+        self.edit("guides", lambda d: d[0].pop("empty"))
+        self.assert_fails("guides.json（id=果王）布局“丰硕”", "没有写 empty")
+
     def test_obtain_island_missing(self):
         self.edit("items", lambda d: d[10]["obtain"].append({"type": "星屿产出", "island": "不存在之屿"}))
         self.assert_fails("items.json（id=苹果）", "星屿 id 不存在：不存在之屿")

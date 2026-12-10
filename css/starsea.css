@@ -1,14 +1,7 @@
 /* 星海地图页。颜色只用 site.css 的变量，间距取 4 的整数倍。 */
 .ss{gap:48px}
 
-/* 标题 + 特产搜索：宽屏时并成一行，地图早点露出来 */
-.ss-top{display:flex;flex-direction:column;gap:16px}
-.ss-find{max-width:480px}
-@media (min-width:600px){
-  .ss-top{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:48px}
-  .ss-find{flex:1 1 320px}
-  .ss-hits{flex-basis:100%}
-}
+/* 标题 + 特产搜索用数据库页的统一页头（site.css 的 .db-top） */
 .ss-hits{display:flex;flex-direction:column;gap:16px}
 .ss-hit-list{display:flex;flex-direction:column;gap:24px}
 .ss-hit{display:flex;flex-direction:column;gap:4px}

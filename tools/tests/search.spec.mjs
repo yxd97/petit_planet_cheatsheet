@@ -3,19 +3,19 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { watchErrors, expectNoHScroll, expectHitArea, params, startComposing, endComposing } from './helpers.mjs';
-import { visibleSections } from '../../js/crops-config.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
 const recipes = read('recipes');
 const items = read('items');
 const flowers = read('flowers');
 const regions = read('starsea');
-const guides = read('flower-guides');
-const crops = read('crops');
+const guides = read('guides');
 const names = read('names');
+// 搬走以前每一节各有一条搜索结果的两份原始稿：现在不该再搜到
+const oldSections = [...read('flower-guides'), ...read('crops')];
 
 const HOST = 'tools/host.html';
-const SEARCH_DATA = ['crops.json', 'flower-guides.json', 'flowers.json', 'items.json', 'names.json', 'recipes.json', 'starsea.json'];
+const SEARCH_DATA = ['flowers.json', 'guides.json', 'items.json', 'names.json', 'recipes.json', 'starsea.json'];
 const PER_GROUP = 5;
 
 const box = (page) => page.getByRole('combobox', { name: '全站搜索' });
@@ -26,7 +26,7 @@ const hit = (page, g, title) => group(page, g).locator('.res', { has: page.locat
 
 const allTitles = new Set([
   ...recipes.map((r) => r.name), ...items.map((i) => i.name), ...flowers.flatMap((s) => [s.name, ...s.colors.map((c) => c.name)]),
-  ...regions.flatMap((r) => [r.name, ...r.islands.map((i) => i.name)]), ...guides.map((g) => g.title), ...crops.map((c) => c.title),
+  ...regions.flatMap((r) => [r.name, ...r.islands.map((i) => i.name)]), ...guides.map((g) => g.title),
 ]);
 // 各组的标题（登记顺序），用来推“完全相同的那组排在最前”
 const GROUP_TITLES = [
@@ -34,7 +34,7 @@ const GROUP_TITLES = [
   ['花卉', flowers.flatMap((s) => [s.name, ...s.colors.map((c) => c.name)])],
   ['物品', items.map((i) => i.name)],
   ['星海', regions.flatMap((r) => [r.name, ...r.islands.map((i) => i.name)])],
-  ['攻略', [...guides.map((g) => g.title), ...visibleSections(crops).map((c) => c.title)]],
+  ['攻略', guides.map((g) => g.title)],
 ];
 const firstGroup = (q) => GROUP_TITLES.find(([, ts]) => ts.includes(q))[0];
 /** 名字不是别的东西名字的一部分：搜它只会完全命中，便于断言。 */
@@ -45,13 +45,14 @@ const ITEM = items.find((it) => it.kind === '物品' && it.category === '作物'
 const GROUP = items.find((it) => it.kind === '大类' && alone(it.name));
 const [SPECIES, COLOR] = flowers.flatMap((s) => s.colors.map((c) => [s, c])).find(([, c]) => c.quality === '紫' && alone(c.name));
 const [REGION, ISLAND] = regions.flatMap((r) => r.islands.map((is) => [r, is])).find(([, is]) => alone(is.name));
-const GUIDE = guides.find((g) => alone(g.title));
-const CROP = visibleSections(crops).find((s) => alone(s.title));
+const GUIDE = guides.find((g) => g.page === 'breeding');
+const CROP = guides.find((g) => g.page === 'crops');
 const ISLAND_ALIAS = names.find((n) => n.type === '星屿' && n.aliases.length);
 const SAME_NAME = items.filter((it) => it.name === '紫罗兰');
 
 test('选出的测试用条目都在数据里', () => {
   for (const x of [RECIPE, ITEM, GROUP, SPECIES, COLOR, REGION, ISLAND, GUIDE, CROP, ISLAND_ALIAS]) expect(x).toBeTruthy();
+  for (const g of guides) expect(alone(g.title), `${g.title} 不是别的名字的一部分`).toBe(true);
   expect(SAME_NAME.length, '数据里有两个叫“紫罗兰”的物品').toBe(2);
 });
 
@@ -82,8 +83,8 @@ test('五组都搜得到，链接指向对应页面的网址参数', async ({ pa
     ['物品', GROUP.name, `#item=${encodeURIComponent(GROUP.id)}`],
     ['花卉', COLOR.name, `flowers.html?species=${encodeURIComponent(SPECIES.id)}&color=${encodeURIComponent(COLOR.id)}`],
     ['星海', ISLAND.name, `starsea.html?region=${encodeURIComponent(REGION.id)}&island=${ISLAND.no}`],
-    ['攻略', GUIDE.title, `flowers.html?section=${encodeURIComponent(GUIDE.id)}`],
-    ['攻略', CROP.title, `crops.html?section=${encodeURIComponent(CROP.id)}`],
+    ['攻略', GUIDE.title, 'breeding.html'],
+    ['攻略', CROP.title, 'crops.html'],
   ];
   for (const [g, q, href] of cases) {
     await box(page).fill(q);
@@ -97,6 +98,123 @@ test('五组都搜得到，链接指向对应页面的网址参数', async ({ pa
   await box(page).fill(GROUP.name);
   await expect(hit(page, '物品', GROUP.name).locator('.lab')).toHaveText('食材大类');
   await expectNoHScroll(page);
+  expect(errors).toEqual([]);
+});
+
+// ---------- “攻略”组：一篇攻略一条 ----------
+
+test('攻略组：一篇攻略一条，标题来自 guides.json，链接到攻略页，不带 ?section=', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(HOST);
+  // 两篇的标题里都有“攻略”
+  for (const g of guides) expect(g.title).toContain('攻略');
+  await box(page).fill('攻略');
+  const res = group(page, '攻略').locator('.res');
+  await expect(res).toHaveCount(guides.length);
+  // 组里的先后按全站搜索的排序规则（同档时标题短的在前），这里只看有哪几条
+  for (const g of guides) {
+    const a = hit(page, '攻略', g.title);
+    await expect(a, g.title).toHaveCount(1);
+    // 组名已经是“攻略”，条目不再带次要文字
+    await expect(a.locator('.lab')).toHaveCount(0);
+    await expect(a).toHaveText(g.title);
+    await expect(a).toHaveAttribute('href', `${g.page}.html`);
+  }
+  await expect(group(page, '攻略').locator('.more')).toHaveCount(0);
+  for (const a of await res.all()) await expectHitArea(a);
+  // 以前每一节一条：现在搜节的标题，攻略组里不再有这一节，也没有带 ?section= 的链接
+  const titles = new Set(guides.map((g) => g.title));
+  const olds = [...new Set(oldSections.map((s) => s.title))].filter((t) => !titles.has(t));
+  expect(olds.length).toBeGreaterThan(10);
+  for (const t of olds) {
+    await box(page).fill(t);
+    await expect(results(page)).toBeVisible();
+    // 数据在上面搜“攻略”时已经加载好，之后每次输入，结果在同一轮里就画出来了
+    await expect(hit(page, '攻略', t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), t).toHaveCount(0);
+    await expect(results(page).locator('a[href*="section="]'), t).toHaveCount(0);
+    expect(await group(page, '攻略').locator('.res').count(), `${t}：攻略组最多 ${guides.length} 条`).toBeLessThanOrEqual(guides.length);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('攻略组：keywords 里的词也搜得到', async ({ page }) => {
+  await page.goto(HOST);
+  for (const g of guides) {
+    expect(g.keywords.length, `${g.title} 有关键词`).toBeGreaterThan(0);
+    for (const k of g.keywords) {
+      await box(page).fill(k);
+      const a = hit(page, '攻略', g.title);
+      await expect(a, `${g.title}：${k}`).toHaveCount(1);
+      await expect(a).toHaveAttribute('href', `${g.page}.html`);
+      // 这个词在哪几篇的标题或关键词里，攻略组就正好出哪几篇
+      const want = guides.filter((x) => [x.title, ...x.keywords].some((s) => s.includes(k))).map((x) => x.title);
+      await expect(group(page, '攻略').locator('.res'), k).toHaveCount(want.length);
+      expect((await group(page, '攻略').locator('.res .t').allTextContents()).sort(), k).toEqual([...want].sort());
+    }
+  }
+  // 交代里举的两个例子
+  expect(GUIDE.keywords).toContain('退化');
+  expect(CROP.keywords).toContain('丰硕');
+  // 关键词只搜得到攻略，不显示在结果里
+  await box(page).fill('退化');
+  await expect(hit(page, '攻略', GUIDE.title).locator('.t')).toHaveText(GUIDE.title);
+  await expect(hit(page, '攻略', GUIDE.title)).not.toContainText('退化');
+});
+
+for (const g of guides) {
+  test(`攻略组：点“${g.title}”到 ${g.page}.html`, async ({ page }) => {
+    const errors = watchErrors(page);
+    // 用标题搜、用关键词搜，点了都到这一篇的页面
+    for (const q of [g.title, g.keywords.find((k) => !g.title.includes(k)) ?? g.keywords[0]]) {
+      await page.goto(HOST);
+      await box(page).fill(q);
+      await hit(page, '攻略', g.title).click();
+      await expect(page).toHaveURL(new RegExp(`/petit_planet_cheatsheet/${g.page}\\.html$`));
+      await expect(page.locator('main h1')).toHaveText(g.title);
+      await expect(page.locator('#rules ul.check > li')).toHaveCount(g.rules.length);
+      await expect(page.locator('.site-nav a[aria-current="page"]')).toHaveAttribute('href', `${g.page}.html`);
+    }
+    // 键盘：在攻略页的顶栏里搜另一篇，回车打开
+    const other = guides.find((x) => x !== g);
+    await box(page).fill(other.title);
+    await expect(hit(page, '攻略', other.title)).toHaveCount(1);
+    await box(page).press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/petit_planet_cheatsheet/${other.page}\\.html$`));
+    await expect(page.locator('main h1')).toHaveText(other.title);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('改名的明确用例：搜旧名“香槟雏菊”得到“淡粉雏菊”', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(HOST);
+  await box(page).fill('香槟雏菊');
+  // 花卉组：去花色页，网址里是新的花色 id
+  const flower = hit(page, '花卉', '淡粉雏菊');
+  await expect(flower).toHaveCount(1);
+  await expect(flower).toHaveAttribute('href', `flowers.html?species=${encodeURIComponent('雏菊')}&color=${encodeURIComponent('淡粉')}`);
+  // 物品组：弹改名后的物品的小卡
+  const item = hit(page, '物品', '淡粉雏菊');
+  await expect(item).toHaveCount(1);
+  await expect(item).toHaveAttribute('data-item', '淡粉雏菊');
+  // 结果里显示的都是新名，没有哪一条还叫旧名
+  await expect(results(page).locator('.res .t', { hasText: '香槟雏菊' })).toHaveCount(0);
+  await item.click();
+  await expect(page.locator('dialog.itemcard h2')).toHaveText('淡粉雏菊');
+  await expect.poll(() => decodeURIComponent(new URL(page.url()).hash)).toBe('#item=淡粉雏菊');
+  await page.keyboard.press('Escape');
+  await box(page).fill('香槟雏菊');
+  await hit(page, '花卉', '淡粉雏菊').click();
+  await expect(page).toHaveURL(/\/flowers\.html\?/);
+  expect(params(page)).toEqual({ species: '雏菊', color: '淡粉' });
+  await expect(page.locator('#answer h2 a[data-item]')).toHaveText('淡粉雏菊');
+  // 新名当然也搜得到；“香槟美人蕉”没有改名，两个写法都搜得到它
+  await box(page).fill('淡粉雏菊');
+  await expect(hit(page, '花卉', '淡粉雏菊')).toHaveCount(1);
+  for (const q of ['香槟美人蕉', '淡粉美人蕉']) {
+    await box(page).fill(q);
+    await expect(hit(page, '花卉', '香槟美人蕉'), q).toHaveCount(1);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -261,7 +379,7 @@ test('读屏语义：Esc 收起后不再指着选中项；上下键能走到“�
   await expect(input).not.toHaveAttribute('aria-activedescendant', /.*/);
 });
 
-// 三个搜索框的清除按钮：框里有字时才出现，点了清空、焦点回到输入框、照常按空输入过滤
+// 四个搜索框的清除按钮：框里有字时才出现，点了清空、焦点回到输入框、照常按空输入过滤
 const CLEAR_CASES = [
   ['全站搜索', 'recipes.html', (p) => p.locator('.site-search input'), RECIPE.name,
     async (p) => { await expect(p.locator('.site-search .results')).toBeVisible(); },
@@ -272,6 +390,9 @@ const CLEAR_CASES = [
   ['星海特产搜索', 'starsea.html', (p) => p.locator('.ss-find input'), ITEM.name,
     async (p) => { await expect(p.locator('.ss-hits')).toBeVisible(); },
     async (p) => { await expect(p.locator('.ss-hits')).toBeHidden(); }],
+  ['花卉页搜索', 'flowers.html', (p) => p.locator('#fl-q'), COLOR.name,
+    async (p) => { await expect(p.locator('#fl-hits button.chip .t').first()).toHaveText(COLOR.name); },
+    async (p) => { await expect(p.locator('#fl-hits')).toBeHidden(); expect(params(p)).toEqual({}); }],
 ];
 
 for (const [name, url, inputOf, text, filtered, cleared] of CLEAR_CASES) {

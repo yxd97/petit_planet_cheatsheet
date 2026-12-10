@@ -18,6 +18,8 @@ function buildIndex() {
   indexPromise ??= Promise.all([loadData('items'), loadData('recipes'), loadData('starsea')])
     .then(([items, recipes, starsea]) => {
       const byId = new Map(items.map((it) => [it.id, it]));
+      // 改过名的物品：旧 id 现在是别名，旧的分享链接靠它找到
+      const byAlias = new Map(items.flatMap((it) => (it.aliases ?? []).map((a) => [a, it])));
       const members = new Map();
       for (const it of items) {
         for (const g of it.groups) {
@@ -31,7 +33,7 @@ function buildIndex() {
         regions.set(r.id, r);
         for (const is of r.islands) islands.set(is.id, { island: is, region: r });
       }
-      return { byId, members, regions, islands, recipes };
+      return { byId, byAlias, members, regions, islands, recipes };
     });
   return indexPromise;
 }
@@ -128,11 +130,11 @@ function render(item, idx) {
 /** 打开某个物品的小卡。from 是触发它的元素，关闭后焦点回到它。小卡已经开着时直接换内容。 */
 export async function openItem(id, from = document.activeElement) {
   const idx = await buildIndex();
-  const item = idx.byId.get(id);
+  const item = idx.byId.get(id) ?? idx.byAlias.get(id);
   if (!item) return; // 数据里没有这个物品（如过期的分享链接）：不弹小卡
   if (!dialog.open) opener = from;
   dialog.innerHTML = render(item, idx);
-  history.replaceState(null, '', location.pathname + location.search + itemHash(id));
+  history.replaceState(null, '', location.pathname + location.search + itemHash(item.id));
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('[data-close]').focus();
 }

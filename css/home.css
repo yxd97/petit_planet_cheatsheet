@@ -1,4 +1,4 @@
-/* 首页：大搜索框在最上面，下面是示例问题和四个板块的入口。 */
+/* 首页：大搜索框在最上面，下面是示例问题和五个板块的入口。 */
 /* 首页有自己的大搜索框，顶栏的搜索框不再放 */
 .home .site-head .site-search{display:none}
 .home .page{padding-top:72px}
@@ -8,12 +8,12 @@
 .home-ask{display:flex;flex-wrap:wrap;gap:0 24px}
 .home-ask .go{color:var(--sub);font-weight:400}
 .home-ask .go:hover{color:var(--ink)}
-.home-go{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;width:100%;max-width:640px;margin:0 auto}
+.home-go{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;width:100%;max-width:640px;margin:0 auto}
 .home-go a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;padding:8px 0;font-weight:500}
 .home-go a:hover > span:last-child{background:var(--hl)}
 @media (max-width:599px){
   .home .page{padding-top:48px}
-  .home-go{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-go{gap:8px}
 }
 /* 手机横屏：屏幕矮，搜索框往上提，给结果框留地方 */
 @media (max-height:500px){

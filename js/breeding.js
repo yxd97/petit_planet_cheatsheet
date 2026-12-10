@@ -3,7 +3,7 @@
 // 输入是 flowers.json 里的一个品种（{ colors, recipes }），配方只在同一品种内配对。
 // 规则：
 // - 普通品质的花色是起点（0 步），不用杂交。
-// - 一个花色有多条配方时，选“整条路线步数最少”的那条；步数相同取数据里靠前的。其他配法用 routeFor 的 recipe 参数单独推。
+// - 一个花色有多条配方时，先选路线里没有“待确认”配方的，再选“整条路线步数最少”的；都相同取数据里靠前的。其他配法用 routeFor 的 recipe 参数单独推。
 // - 亲本是 null（待确认）的配方算一步“待确认”的步骤；只要还有亲本都已知的配法，就优先用已知的。
 // - 重复的中间花色只配一次（一个花色在路线里只出现一步）。
 // - 防环：推导某个花色时，它的祖先链上的花色不能再当它的亲本；只能靠环才配得出的花色算“推不出”。
@@ -52,16 +52,38 @@ export function alternatives(species, colorId) {
     .map(({ recipe, route }) => ({ recipe, route }));
 }
 
-// 排序用：推不出的排最后，待确认的排在已知的后面，同类按步数。
-function rank(route) {
-  if (route.status === 'none') return 1e6;
-  return (route.status === 'uncertain' ? 1e3 : 0) + route.steps.length;
+/**
+ * 系谱树：把 routeFor 选好的配方排成一棵树，产出是父节点，两个亲本是子节点。
+ * 节点 { id, recipe?, kids?, ref? }：
+ *   - 普通花色、没有配方的花色是叶子（只有 id）。
+ *   - 展开过的花色记进 seen；再遇到时只留一个节点（ref: true），不重复展开。
+ *     一个品种画几棵树时共用一个 seen，同一个花色只展开一次。树根总是展开。
+ *   - kids 和配方的 parents 一一对应；亲本待确认时是 null。
+ * @param recipe 可选：树根指定用哪条配方（同 routeFor）
+ */
+export function pedigree(species, colorId, { recipe = null, seen = new Set() } = {}) {
+  const pick = new Map(routeFor(species, colorId, recipe).steps.map((s) => [s.child, s.recipe]));
+  const node = (id, top) => {
+    const r = pick.get(id);
+    if (!r) return { id };
+    if (!top && seen.has(id)) return { id, ref: true };
+    seen.add(id);
+    return { id, recipe: r, kids: r.parents.map((p) => (p == null ? null : node(p, false))) };
+  };
+  return node(colorId, true);
 }
 
-// 推 colorId 的最优方案。path 是祖先链（防环）。返回 { pick: Map<花色, 配方>, unknown } 或 null（推不出）。
+// 排序用：推不出的排最后，亲本待确认的排在已知的后面，用了待确认配方的排在没用的后面，同类按步数。
+function rank(route) {
+  if (route.status === 'none') return 1e6;
+  return (route.status === 'uncertain' ? 1e3 : 0) + (route.steps.some((s) => s.recipe.uncertain) ? 500 : 0) + route.steps.length;
+}
+
+// 推 colorId 的最优方案。path 是祖先链（防环）。返回 { pick: Map<花色, 配方>, unknown, doubt } 或 null（推不出）。
+// unknown：有亲本待确认的步骤；doubt：用了标着待确认的配方。
 function best(species, colorId, path) {
   const color = species.colors.find((c) => c.id === colorId);
-  if (color.quality === BASE) return { pick: new Map(), unknown: false };
+  if (color.quality === BASE) return { pick: new Map(), unknown: false, doubt: false };
   if (path.has(colorId)) return null;
   const inner = new Set(path).add(colorId);
   let top = null;
@@ -76,17 +98,19 @@ function best(species, colorId, path) {
 function withRecipe(species, r, path) {
   const pick = new Map([[r.child, r]]);
   let unknown = false;
+  let doubt = !!r.uncertain;
   for (const p of r.parents) {
     if (p == null) { unknown = true; continue; }
     const sub = best(species, p, path);
     if (!sub) return null;
     unknown ||= sub.unknown;
+    doubt ||= sub.doubt;
     for (const [k, v] of sub.pick) if (!pick.has(k)) pick.set(k, v);
   }
-  return { pick, unknown };
+  return { pick, unknown, doubt };
 }
 
-const cost = (plan) => (plan.unknown ? 1e3 : 0) + plan.pick.size;
+const cost = (plan) => (plan.unknown ? 1e3 : 0) + (plan.doubt ? 500 : 0) + plan.pick.size;
 
 // 把选好的配方排成步骤：先亲本后产出，再按代数稳定排序。
 function order(species, target, pick) {

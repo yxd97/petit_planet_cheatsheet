@@ -1,85 +1,68 @@
-/* 花卉页。公共部件见 css/site.css；这里只放本页的选择器、品质总表、种植布局网格。间距取 4 的整数倍。 */
+/* 花卉图鉴页。公共部件见 css/site.css；这里只放本页的品种选择器和系谱图。间距取 4 的整数倍。 */
+.page{gap:48px}
 
-/* ---------- 品种、花色选择器 ---------- */
-.pickers{gap:24px}
+/* ---------- 品种选择器、搜索结果 ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border-radius:12px;font-weight:500}
+.chip.plain{padding:4px 12px}
 .chip img{width:32px;height:32px;flex:none}
 .chip:hover{background:var(--fill)}
 .chip[aria-pressed="true"]{background:var(--white);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .chip[aria-pressed="true"] .t{background:var(--hl);padding:0 4px;margin:0 -4px;font-weight:700}
-.colors .chip img{width:40px;height:40px}
-.colors .lab{font-weight:400}
-/* 手机竖屏：花色排成方块，图标在上，一行四个 */
-@media (max-width:599px){
-  .colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
-  .colors .chip{width:100%;flex-direction:column;gap:0;padding:4px}
-}
+.chip .lab{font-weight:400}
 
-/* ---------- 答案 ---------- */
-.answer{gap:32px}
+/* 品质图例 + 去杂交攻略的链接 */
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:0 48px}
+.keys .legend{min-height:44px;align-items:center}
+.legend .pc{width:20px;height:20px}
+
+/* ---------- 系谱图：亲本在左，产出在右 ---------- */
+.charts{display:grid;grid-template-columns:minmax(0,1fr);gap:48px 72px;align-items:start}
+@media (orientation:landscape) and (min-width:960px){
+  .charts.all{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.chart{display:flex;flex-direction:column;gap:20px;min-width:0}
+.chart h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.chart h2 button{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
+.chart h2 img{width:32px;height:32px;flex:none}
+.chart h2 .lab{font-weight:400}
+.chart h2 .why{flex-basis:100%}
+
+.trees{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px 64px;overflow-x:auto;padding:4px 4px 0}
+/* 一棵树：树在上，“待确认”和原因在下（窄屏上放旁边会被挤出树区）。节点下面的花色名是绝对定位的：树的底部留出它的高度 */
+.tree{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%}
+.tree > .ped{padding-bottom:28px}
+.tw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;max-width:min(360px,100%);min-width:min(240px,100%)}
+.ped{display:flex;align-items:center;flex:none}
+.kids{display:flex;flex-direction:column;gap:32px}
+/* 两个亲本各伸出一条线，在中间汇成一条接到产出 */
+.kids > .ped{position:relative;justify-content:flex-end;padding-right:16px}
+.kids > .ped::after{content:"";position:absolute;right:0;width:16px;border:0 solid var(--ink)}
+.kids > .ped:first-child::after{top:calc(50% - 1px);bottom:-16px;border-top-width:1.5px;border-right-width:1.5px;border-top-right-radius:8px}
+.kids > .ped:last-child::after{top:-16px;bottom:calc(50% - 1px);border-bottom-width:1.5px;border-right-width:1.5px;border-bottom-right-radius:8px}
+.pn{position:relative;display:block;flex:none;border-radius:24px}
+.kids + .pn{margin-left:16px}
+.kids + .pn::before{content:"";position:absolute;right:100%;top:calc(50% - 1px);width:16px;border-top:1.5px solid var(--ink)}
+/* 节点：圆圈的底色是品质。普通用占位底色，金品用马克笔黄；蓝、紫是游戏的品质色，取低饱和 */
+.pc{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;flex:none;background:var(--fill);border:1.5px solid var(--ink);font-weight:500;color:var(--sub)}
+.pc img{width:36px;height:36px}
+.pc[data-q="蓝"]{background:var(--q-blue)}
+.pc[data-q="紫"]{background:var(--q-purple)}
+.pc[data-q="金"]{background:var(--mark)}
+.pn .nm{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;line-height:20px;font-weight:500;padding:0 4px}
+/* 别的树里展开过的花色：虚线圈 */
+.pn.ref .pc{border-style:dashed}
+button.pn:hover .nm,.pn.on .nm{background:var(--hl)}
+.pn.on .nm{font-weight:700}
+
+/* ---------- 一个花色 ---------- */
+.answer{display:flex;flex-direction:column;gap:32px;min-width:0}
 .answer h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.answer h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
-.answer h3 .lab{font-weight:400}
 .answer .dish img{width:48px;height:48px}
+.steps .fl{gap:4px;min-height:44px}
 .steps .fl img{width:32px;height:32px;flex:none}
-.steps .fl{gap:4px}
-.alt summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}
-.alt summary::-webkit-details-marker{display:none}
-.alt[open] summary{margin-bottom:8px}
-/* 待确认配方的原因：配方下面单独一行 */
-.eq .why{flex-basis:100%}
+button.fl:hover .lnk{background:var(--hl)}
 
-/* ---------- 品质总表 ---------- */
-.qt th,.qt td{padding:8px 16px 8px 0;vertical-align:top}
-.qt thead th{padding-bottom:4px}
-.qt tbody th{font-weight:500;text-align:left;white-space:nowrap}
-.qt tbody tr{border-top:1.5px dotted var(--dot)}
-.qsp{display:inline-flex;align-items:center;gap:8px;min-height:44px}
-.qsp img{width:32px;height:32px;flex:none}
-.qt td{min-width:96px}
-.qt td .none{display:inline-flex;align-items:center;min-height:44px}
-.qc{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-right:12px;white-space:nowrap}
-.qc img{width:24px;height:24px;flex:none}
-.qc span{border-bottom:1.5px dotted var(--sub)}
-.qc:hover span{background:var(--hl)}
-/* 窄屏：品种名叠在图标下面，花色一个一行，五列挤进一屏 */
-@media (max-width:599px){
-  .qt th,.qt td{padding:8px 4px 8px 0}
-  .qt td{min-width:0}
-  .qsp{flex-direction:column;align-items:flex-start;gap:0;font-size:14px;white-space:normal;width:48px}
-  .qc{display:flex;margin-right:0}
-}
-
-/* ---------- 攻略 ---------- */
-.toc{column-gap:24px}
-.guide{gap:16px}
-.guide h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
-.guide h4{font-size:16px;font-weight:500}
-.sum{font-weight:500;max-width:720px}
-.prose{display:flex;flex-direction:column;gap:8px;max-width:720px;color:var(--sub)}
-.guide figure{gap:12px}
-/* 攻略表格：短格不折行（免得窄屏上一个字一行），长句才折行；太宽时在表格内横向滚动 */
-.guide .table td{white-space:nowrap}
-.guide .table td.long{white-space:normal;min-width:8em;max-width:32em}
-@media (max-width:599px){
-  .guide .table th,.guide .table td{padding-right:16px}
-}
-
-/* 种植布局：按数据的 cells 画方格。花色格画花色图标，字母格写代号，空格（留给新苗）中间一个小圆点 */
-.plots{display:flex;flex-wrap:wrap;gap:32px 48px;align-items:flex-start}
-.plot{--cs:40px;display:grid;grid-template-columns:repeat(var(--cols),var(--cs));grid-auto-rows:var(--cs);gap:4px;width:max-content}
-.cell{display:grid;place-items:center;width:var(--cs);height:var(--cs);border-radius:8px;border:1.5px solid var(--ink);font-size:14px;font-weight:600;background:var(--white)}
-.cell.k0{background:var(--mark)}
-.cell.k2{background:var(--fill)}
-.cell img{width:28px;height:28px}
-.cell.empty{border:1.5px dashed var(--dot);background:transparent}
-.cell.empty::after{content:"";width:6px;height:6px;border-radius:8px;background:var(--sub)} /* 圆角大于边长的一半，画出来就是圆点 */
-.legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
-.legend li{display:flex;align-items:center;gap:8px}
-.legend .cell{--cs:28px;flex:none}
-.legend .cell img{width:20px;height:20px}
-.legend .cell.empty::after{width:4px;height:4px}
-@media (max-width:599px){
-  .plot{--cs:36px}
-}
+/* ---------- 用途 ---------- */
+.uses th{font-size:16px;font-weight:500;color:var(--ink);vertical-align:top;white-space:normal;min-width:6em}
+.uses td{color:var(--sub);min-width:12em;max-width:40em}

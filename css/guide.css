@@ -1,0 +1,13 @@
+/* 攻略页（花卉杂交、果王）。规则清单、种植网格这些公共部件见 css/site.css；这里只放本类页面的排列。间距取 4 的整数倍。 */
+.page{gap:32px}
+/* 横屏：左规则、右布局并排，布局那栏宽一点，一行能放两三个网格 */
+.guide{gap:48px}
+@media (orientation:landscape) and (min-width:720px){
+  .guide{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+}
+.plots{gap:24px 32px}
+.plot{--cs:36px}
+.plot-fig{gap:12px}
+.plot-fig h3{font-size:16px;font-weight:500}
+.plot-fig h3 .lab{font-weight:400;margin-left:12px}
+.plot-fig > .lab{max-width:280px}
