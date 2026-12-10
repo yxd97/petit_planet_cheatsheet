@@ -1,15 +1,10 @@
 /* 花卉图鉴页。公共部件见 css/site.css；这里只放本页的品种选择器和系谱图。间距取 4 的整数倍。 */
 .page{gap:48px}
 
-/* ---------- 品种选择器、搜索结果 ---------- */
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border-radius:12px;font-weight:500}
+/* ---------- 品种选择器、搜索结果（.chips .chip 的公共样子在 site.css）---------- */
+.chip{justify-content:flex-start;padding:4px 12px 4px 4px}
 .chip.plain{padding:4px 12px}
 .chip img{width:32px;height:32px;flex:none}
-.chip:hover{background:var(--fill)}
-.chip[aria-pressed="true"]{background:var(--white);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.chip[aria-pressed="true"] .t{background:var(--hl);padding:0 4px;margin:0 -4px;font-weight:700}
-.chip .lab{font-weight:400}
 
 /* 品质图例 + 去杂交攻略的链接 */
 .keys{display:flex;flex-wrap:wrap;align-items:center;gap:0 48px}

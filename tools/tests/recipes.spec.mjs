@@ -116,13 +116,13 @@ test('?q=菜名 打开后直接看到展开的配方', async ({ page }) => {
   await expect(opened(page)).toHaveCount(1);
   await expect(opened(page).locator('.nm')).toHaveText(WITH_QUALITY.name);
   await expect(field(page, '食材')).toBeVisible();
-  // 带品质要求的槽位：“稻米 · 需紫色”
+  // 带品质要求的槽位：“稻米 · 至少紫色”（该品质及以上都能放）；要求金色的写“需金色”
   const slots = field(page, '食材').locator('li');
   await expect(slots).toHaveCount(WITH_QUALITY.slots.length);
   for (const [i, s] of WITH_QUALITY.slots.entries()) {
     await expect(slots.nth(i).locator('.lnk')).toHaveText(itemName.get(s.group));
-    if (s.quality) await expect(slots.nth(i)).toContainText(`需${s.quality}色`);
-    else await expect(slots.nth(i)).not.toContainText('需');
+    if (s.quality) await expect(slots.nth(i)).toContainText(s.quality === '金' ? '需金色' : `至少${s.quality}色`);
+    else await expect(slots.nth(i)).not.toContainText(/需|至少/);
     // 数量为 1 不标，大于 1 才标“×N”
     if (s.count > 1) await expect(slots.nth(i)).toContainText(`×${s.count}`);
     else await expect(slots.nth(i)).not.toContainText('×');

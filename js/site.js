@@ -10,7 +10,7 @@ export { loadData } from './data.js';
 export { icon } from './icons.js';
 export { esc, pageHref, getParam, itemHash, norm, matchScore, aliasMap, onInput, uncertainText, headBottom, scrollToEl, reveal } from './util.js';
 export { registerSearchSource, createSearch, clearable } from './search.js';
-export { openItem, closeItem, itemLink } from './itemcard.js';
+export { openItem, closeItem, itemLink, QUALITIES, qualityNeed } from './itemcard.js';
 
 // 导航分三组：数据库页（列出游戏里有什么）、攻略页（讲一项通用机制）、关于。每组第一项前面多留一点空（'g'）
 const NAV = [

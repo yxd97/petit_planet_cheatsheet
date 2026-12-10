@@ -68,7 +68,9 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
   - `about`：声明页。每个要点一条断言（数据来源、许可和协议链接、素材版权、“待确认”的意思）；不谈游戏数据是怎么采集的，不链接数据文件；README 的“数据来源和许可”一节也核对同样的要点；行内链接的可点区域不小于 44×44。
   - `recipes` `flowers` `breeding` `crops` `starsea`：各页面（`breeding` 是育种路线和系谱树的单测；两个攻略页的测试在 `crops` 里）。
   - 只要一个“空页面”来放小卡、搜索框时，用 `tools/host.html`：它只引入 `site.js`，自己不加载数据，`<base href="../">` 让相对路径和正式页面一样。不要借正式页面。
-  - `recipes-using`：单测“能做的菜”的判断（`js/itemcard.js` 的 `fitsSlot`、`recipesUsing`，纯函数，不开页面）。只在电脑横屏跑。
+  - `recipes-using`：单测“能做的菜”的判断（`js/itemcard.js` 的 `fitsSlot`、`recipesUsing`、`qualityNeed`，纯函数，不开页面）。只在电脑横屏跑。
+  - `recipe-filter`：单测菜谱筛选（`js/recipe-filter.js`，纯函数）：全部“素材 × 稀有度 × 口径”组合对照测试里另写的一份算法；“及以上”规则、没有品质资料的大类、被点名的具体物品、多选的“或”和跨项的“且”、网址参数的读写往返和不合法的值。只在电脑横屏跑。
+  - `recipes-panel`：菜谱页的筛选面板（四种视口）：默认折叠 / 展开、菜谱在第一屏、用控件选条件、两种范围（口径）、网址重开、和菜名搜索叠加、清空、“暂无资料”、不合法的参数、只用键盘操作、可点区域。设了 `SHOTS_DIR` 时另截手机竖屏和电脑横屏的图：`<视口>-筛选-<名字>.png`。
   - `size`：体积检查，每页首次加载除图片外不超过 500KB，另测 `#item=` 打开小卡的情况。只在电脑横屏跑。
     - **按传输大小算**：GitHub Pages 会对 HTML、CSS、JS、JSON 做 gzip 压缩，玩家下载的是压缩后的字节。所以把每个非图片响应的内容用 gzip（默认压缩级别）压一遍，累加压缩后的字节数，和 500KB 比。本地服务器本身不压缩。
     - 输出里每页打印未压缩和 gzip 后的总数，以及每个文件的“未压缩/gzip 后”KB 数。
@@ -93,6 +95,7 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
 | `js/data.js` `js/util.js` `js/icons.js` `js/search.js` `js/itemcard.js` | 公共模块，页面代码不直接引用，统一从 `site.js` 取 |
 | `js/search-sources.js` | 全站搜索的内容登记，由 `site.js` 引入 |
 | `js/breeding.js` | 育种路线推导、系谱树（纯函数），花卉图鉴页用，测试直接引入 |
+| `js/recipe-filter.js` | 菜谱筛选（纯函数）：条件的网址参数读写、哪些菜命中。菜谱页用，测试直接引入。见下文“菜谱页的筛选” |
 | `js/guide.js` | 攻略页的统一模板：读 `data/guides.json`，画规则清单和布局图。`breeding.html`、`crops.html` 共用 |
 | `data/` | 数据（JSON）、schema、示例数据 |
 | `assets/` | 图标和配图，路径由 id 推出。物品图标（花色物品也算物品）：`assets/items/<物品 id>.webp`，`has_icon` 为 `true` 才有。品种图标：`assets/flowers/<品种 id>.webp`，只给花卉页用，物品小卡不用。菜品图标：`assets/dishes/<菜谱 id>.webp` |
@@ -107,7 +110,7 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
 | 讲什么 | 游戏里有什么：一条一条的数据 | 一项通用机制：规则和推荐布局 |
 | 现有 | 菜谱 `recipes.html`、花卉图鉴 `flowers.html`、星海 `starsea.html` | 花卉杂交 `breeding.html`、果王 `crops.html` |
 | 内容从哪来 | 数据文件，页面按数据画（每个品种自己的系谱图、每道菜自己的配方） | `data/guides.json`，手写的整理稿 |
-| 统一的样子 | 页头 `.db-top`：标题 + 本页搜索框（`.db-find`），搜索结果另起一行（`.db-hits`）；下面是分类切换和条目 | `js/guide.js` 的模板：标题；左边“规则”（打勾清单 `.check`，一条一句）；右边“布局”（一份图例 + 几个 `.plot` 网格）；可选的相关页面链接 |
+| 统一的样子 | 页头 `.db-top`：标题 + 本页搜索框（`.db-find`），搜索结果另起一行（`.db-hits`）；要按条件筛时，筛选面板（`.db-filter`）也另起一行放在页头里；下面是分类切换和条目 | `js/guide.js` 的模板：标题；左边“规则”（打勾清单 `.check`，一条一句）；右边“布局”（一份图例 + 几个 `.plot` 网格）；可选的相关页面链接 |
 | 不放什么 | 机制说明、种植布局（给一个去对应攻略页的链接） | 和具体条目挂钩的内容：布局里只用代号（亲本 A、亲本 B、子代；目标作物、别的作物） |
 
 - 个别页面可以在统一的样子之外自定义：星海页的地图是自己画的，页头仍用 `.db-top`。
@@ -150,9 +153,11 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 | 接口 | 说明 |
 |---|---|
 | `loadData(名字)` | 读 `data/<名字>.json`，返回 Promise。同一个文件整页只请求一次。名字：`recipes` `items` `flowers` `flower-guides` `crops` `guides` `starsea` `names` `sources`（`sources`、`crops` 现在没有页面加载；`flower-guides` 只有花卉图鉴页的“用途”表用）。每页只加载自己要用的文件 |
+| `QUALITIES` | 品质从低到高：`['普通', '蓝', '紫', '金']` |
+| `qualityNeed(品质)` | 槽位品质要求的短写法：`至少紫色`；最高一档写 `需金色`。菜谱页的槽位和小卡“能做的菜”都用它 |
 | `itemLink(id, 文字?)` | 物品链接的 HTML：`<a class="lnk" href="#item=…" data-item="…">`。点了弹物品小卡。文字不给时显示 id |
 | `openItem(id)` / `closeItem()` | 用代码打开、关闭物品小卡 |
-| `icon(名字)` | 图标 HTML（Lucide 内联 SVG）。现有：`search` `arrow` `pin` `x` `pot` `box` `check` `flower` `sprout` `map` `grid` `info`。要新图标，在 `js/icons.js` 的 `PATHS` 里加一行 |
+| `icon(名字)` | 图标 HTML（Lucide 内联 SVG）。现有：`search` `arrow` `pin` `x` `pot` `box` `check` `flower` `sprout` `map` `grid` `info` `funnel` `down`。要新图标，在 `js/icons.js` 的 `PATHS` 里加一行 |
 | `esc(文字)` | HTML 转义。数据里的文字拼进 `innerHTML` 之前都要转义 |
 | `getParam(名字)` | 读当前网址的查询参数，已解码；没有时返回 `null`。网址被截坏（如 `?q=%E7%AC`，解码后含 U+FFFD）时也返回 `null`，当成没有这个参数 |
 | `pageHref(页面, 参数)` | 拼跳转网址：`pageHref('starsea', { region: 'H83', island: 11 })` → `starsea.html?region=H83&island=11`。参数会正确编码 |
@@ -181,9 +186,9 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
   - 花卉（`category` 为 `花` 或 `花卉品种` 时，放在第一栏）：链接文字固定写“配方与育种”，跳到 `flowers.html?flower=<物品 id>`。小卡不加载 `flowers.json`。
   - 能做的菜：点菜名跳到 `recipes.html?q=<菜名>`。判断规则是 `js/itemcard.js` 的 `fitsSlot`（纯函数）：
     - 槽位的 `options` 里有它：算，不看品质。
-    - 槽位的 `group` 是它本身或它所属的大类：槽位没有 `quality` 时算；有 `quality`（如 `紫`）时，物品的 `quality` 要和它一样才算。
+    - 槽位的 `group` 是它本身或它所属的大类：槽位没有 `quality` 时算；有 `quality`（如 `紫`）时，物品的 `quality` 要**等于或高于**它才算（普通 < 蓝 < 紫 < 金：金色物品能放进要求紫色的槽位）。没有品质的物品放不进有品质要求的槽位。
     - 例外：`大类` 没有品质。槽位的 `group` 就是这个大类时，不看品质也算（大类的小卡列的是用到这一类的菜）。
-    - 这道菜只靠带品质要求的槽位对上时，菜名后面标出要求，如“需紫色”。
+    - 这道菜只靠带品质要求的槽位对上时，菜名后面标出要求（对上的槽位里最低的那档），如“至少紫色”；要求金色写“需金色”。标的是菜的要求，不是物品的品质：金色物品对上要求紫色的槽位，也标“至少紫色”。
   - 没有资料的栏写“暂无资料”。
 - 交互：手机竖屏（宽度小于 600px）从底部弹起，其他视口居中。按 Esc、点关闭按钮、点小卡外面都能关闭；关闭后焦点回到打开它的链接。
 - 可点区域：关闭按钮 44×44；途径里的星海链接、“包括”、“能做的菜”、“配方与育种”都是整行链接（`.go`），至少 44px 高；“包括”里只有两个字的物品名不到 44px 宽，靠透明伪元素把点击范围撑到 44×44（见下文样式部件）。测试 `itemcard` 用 `expectHitArea` 按实际点得到的范围核对：苹果小卡的关闭按钮和全部整行链接，花色和品种小卡的“配方与育种”，大类小卡“包括”里两个字的物品名。
@@ -235,6 +240,7 @@ registerSearchSource({
 | 网址 | 意思 |
 |---|---|
 | `recipes.html?q=番茄龙虾汤` | 菜谱页带入搜索词。搜到唯一一道菜时直接展开 |
+| `recipes.html?mat=海鱼&qual=紫&mode=必需&diff=简单,招牌&ware=煮锅&cat=汤羹` | 菜谱页的筛选条件，可以和 `q` 一起用。见下文“菜谱页的筛选” |
 | `flowers.html?species=月季&color=黑绒` | 花卉图鉴页定位到品种和花色（花种 id、品种内的花色 id）：只显示这个花色的系谱。花色改过名时，旧 id 也认（旧 id 加品种名是它的别名，如雏菊的 `香槟`） |
 | `flowers.html?species=月季` | 只定位到品种：显示这个品种的全部系谱。两个参数都不给时显示全部品种 |
 | `flowers.html?flower=黑绒月季` | 值是花色全名、花色别名或品种名对应的物品 id（如 `黑绒月季`、`香槟雏菊`、`月季`、`紫罗兰（品种）`），由花卉图鉴页解析成品种和花色。物品小卡用它 |
@@ -246,6 +252,42 @@ registerSearchSource({
 | 任意页面 `#item=竹笋` | 打开页面就弹出这个物品的小卡 |
 
 `#` 片段只用于物品小卡。页面内的其他定位都用查询参数，不用 `#`。
+
+### 菜谱页的筛选
+
+菜谱页页头（`.db-top`）里，搜索框下面是筛选面板（`.db-filter`）。菜名搜索和筛选叠加：先筛，再在结果里按菜名搜。
+
+- 条件：
+
+  | 条件 | 网址参数 | 选项 | 说明 |
+  |---|---|---|---|
+  | 素材 | `mat` | 全部大类，加上被槽位的 `group` 点名的具体物品（如番茄、小麦、奶），值是物品 id | 选一个（下拉框） |
+  | 稀有度 | `qual` | `普通` `蓝` `紫` `金` | 可不选。选了素材才显示、才起作用 |
+  | 范围 | `mode` | `可放`（页面上写“能放的菜”，默认，不写进网址）、`必需`（页面上写“点名要的菜”） | 选了素材才显示。代码里叫“口径”（`MODES`），参数值不变 |
+  | 难度 | `diff` | 数据里的难度，加上 `隐藏/秘制`（没有难度的菜按菜谱类型） | 多选，网址里用英文逗号隔开 |
+  | 厨具 | `ware` | 烤箱、煮锅、榨汁机、通用 | 多选 |
+  | 分类 | `cat` | 数据里的 `dish_category` | 多选 |
+
+- 同一项里多选是“或”，不同项之间是“且”。
+- 两种范围（代码里叫口径，以“海鱼 + 紫”为例）：
+  - **可放**（页面上写“能放的菜”）：手上有紫色海鱼，能放进哪些菜。候选是素材自己和它的成员（`groups` 里列了它的物品），取品质正好是所选稀有度的；有一个候选能用 `fitsSlot` 放进任一槽位就算（包括只写“鱼”不限品质的菜、要求紫色鱼的菜）。没选稀有度时候选不筛品质。
+  - **必需**（页面上写“点名要的菜”）：哪些菜点名要它：有一个槽位的 `group` 就是这个素材，且品质要求正好是所选稀有度；没选稀有度时不看品质。只写“鱼”的菜不算点名要海鱼。
+- 资料缺口：范围是“能放的菜”、选了稀有度，而素材的候选里没有这一档品质（成员都没有品质资料，或资料里没有这一档）时，不列菜，写“紫色的蘑菇暂无资料”，不显示“共 0 道”。“点名要的菜”看的是菜谱的要求，照常算。
+- 不合法的参数值（不认识的素材、稀有度、口径、多选值，截坏的值）当作没有。稀有度、口径没有素材时不起作用。多选的值按选项的顺序写回网址。
+- 页面：面板第一行是“筛选”开关（角标是生效的条件数：素材、稀有度、“点名要的菜”各算 1 个，多选项每选一个算 1 个）、命中数“共 N 道”（有条件或搜索词时才显示）、“清空筛选”（有条件时才显示，只清筛选，不清搜索词）。屏幕宽、高都至少 600px 时面板默认展开，否则（手机）默认收起。网址随条件即时改写；点开一道菜时 `q` 换成菜名，筛选条件留着。
+- 纯函数在 `js/recipe-filter.js`（页面代码只管控件和显示）。它直接从 `itemcard.js` 引入 `fitsSlot`，不经过 `site.js`（`site.js` 一引入就改页面，测试里用不了）：
+
+  | 接口 | 说明 |
+  |---|---|
+  | `filterIndex(items, recipes)` | 面板的选项和素材的候选：`{ materials: [{ id, name, kind }], pools: Map<素材 id, 候选物品[]>, difficulties, wares, cats }` |
+  | `emptyFilter()` | 什么都没选的条件：`{ mat: null, qual: null, mode: '可放', diff: [], ware: [], cat: [] }` |
+  | `normalizeFilter(条件, idx)` | 去掉不认识的值，多选去重并按选项顺序排；没有素材时稀有度、口径回到默认 |
+  | `readFilter(get, idx)` | 从网址参数读条件。`get(名字)` 返回参数值或 `null`，页面里传 `getParam` |
+  | `filterParams(条件)` | 条件写成 `{ 参数名: 值或 null }`，交给 `pageHref`；默认值和没选的写 `null`（不出现在网址里） |
+  | `activeCount(条件)` | 生效的条件数 |
+  | `filterRecipes(recipes, idx, 条件)` | `{ ids, gap }`：`ids` 是命中的菜谱 id 集合，没有任何条件时是 `null`（全部显示）；`gap` 为 `true` 表示资料缺口（见上），这时 `ids` 是空集合 |
+  | `candidates(idx, 素材, 稀有度)`、`materialHit(recipe, 条件, 候选)`、`difficultyOf(recipe)` | 上面用到的几步，单测也直接用 |
+  | `QUALITIES` `MODES` `PARAMS` | 品质顺序、两种口径、网址参数名 |
 
 ### 样式部件（`css/site.css`）
 
@@ -268,6 +310,8 @@ registerSearchSource({
 | `.dish` | 圆形图标框 56px（菜品、花色），里面放 `<img>` 或占位图标 |
 | `.thumb` `.thumb.empty` | 方形图标框 56px（物品）；`.empty` 是没有图标时的占位格 |
 | `.db-top` `.db-find` `.db-hits` | 数据库页的页头：标题 + 本页搜索框，宽屏并成一行；搜索结果另起一行 |
+| `.chips` > `.chip` | 标签按钮（分类切换、筛选条件）：可点区域至少 44×44；按下的（`aria-pressed="true"`）白底描边，文字（`.t`）压马克笔。花卉图鉴页的品种选择器、菜谱页的筛选面板都用它 |
+| `.db-filter` | 数据库页的筛选面板，放在 `.db-top` 里另起一行：`.flt-bar`（“筛选”开关 `.flt-tog`、命中数 `.flt-count`、清空 `.flt-clear`）；`.flt` 是两列网格，左边条件名 `.flt-k`，右边下拉框（`.search.flt-sel` 包一个 `select`）或 `.chips`；品质色点 `.qd[data-q]` |
 | `.slots` | 食材打勾清单 |
 | `.check` | 规则打勾清单（攻略页）：`li` 里放 `icon('check')` 和一句话，关键词用 `<b class="hl">` |
 | `.plots` > `.plot` > `.cell` | 种植网格（攻略页的布局图）：`--cols` 给列数；格子底色 `.s-mark` `.s-plain` `.s-fill` `.s-note` `.s-ghost`，空格 `.cell.empty`；图例用 `.legend` |

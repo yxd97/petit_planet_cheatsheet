@@ -162,23 +162,29 @@ test('能做的菜跳到菜谱页，网址参数正确编码', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
-test('能做的菜看品质：品质不符的不列，靠品质要求对上的标出品质', async ({ page }) => {
+test('能做的菜看品质：该品质及以上都能放，靠品质要求对上的标出要求', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(`${HOST}${hash('瑰黄果王黄瓜')}`);
   const dd = field(page, '能做的菜');
   await expect(dd.locator('a .lnk')).toHaveText(dishNames('瑰黄果王黄瓜'));
+  // 金色黄瓜放得进要求紫色黄瓜、蔬菜的槽位：列出，标“至少紫色”
   for (const name of ['健康金玉沙拉', '时蔬烧烤派对', '冬虫夏草煲', '珍蔬麦饮']) {
-    await expect(dd.getByRole('link', { name })).toHaveCount(0);
+    await expect(dd.locator('li', { hasText: name }).locator('.lab')).toHaveText('至少紫色');
   }
   await expect(dd.locator('li', { hasText: '梦幻锦绣香蔬宴' }).locator('.lab')).toHaveText('需金色');
   await expect(dd.locator('li', { hasText: '梦幻舒身沙拉' }).locator('.lab')).toHaveText('需金色');
   await expect(dd.locator('li', { hasText: '果蔬沙拉' }).locator('.lab')).toHaveCount(0);
-  await expect(dd.locator('.lab')).toHaveCount(2);
+  await expect(dd.locator('.lab')).toHaveCount(6);
 
-  // 大类：要求紫色蔬菜的菜也列出，标“需紫色”
+  // 普通的花放不进要求紫色鲜花的槽位
+  await page.evaluate((h) => { location.hash = h; }, hash('黄雏菊'));
+  await expect(card(page).locator('h2')).toHaveText('黄雏菊');
+  await expect(field(page, '能做的菜').getByRole('link', { name: '甜瓜珍色花茶' })).toHaveCount(0);
+
+  // 大类：要求紫色蔬菜的菜也列出，标“至少紫色”
   await page.evaluate((h) => { location.hash = h; }, hash('蔬菜'));
   await expect(card(page).locator('h2')).toHaveText('蔬菜');
-  await expect(field(page, '能做的菜').locator('li', { hasText: '冬虫夏草煲' }).locator('.lab')).toHaveText('需紫色');
+  await expect(field(page, '能做的菜').locator('li', { hasText: '冬虫夏草煲' }).locator('.lab')).toHaveText('至少紫色');
   expect(errors).toEqual([]);
 });
 

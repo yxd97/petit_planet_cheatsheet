@@ -38,27 +38,52 @@ function buildIndex() {
   return indexPromise;
 }
 
+/** 品质从低到高。槽位要求某个品质时，这一档和更高的档都能放。 */
+export const QUALITIES = ['普通', '蓝', '紫', '金'];
+
+/** 品质 a 不低于 b。没有品质（null）或不认识的写法一律算“不够”。 */
+export function qualityAtLeast(a, b) {
+  const [i, j] = [QUALITIES.indexOf(a), QUALITIES.indexOf(b)];
+  return i >= 0 && j >= 0 && i >= j;
+}
+
+/** 品质要求的短写法：“至少紫色”；最高一档没有“至少”可言，写“需金色”。 */
+export function qualityNeed(q) {
+  const text = q === '普通' ? '普通' : `${q}色`;
+  return q === QUALITIES.at(-1) ? `需${text}` : `至少${text}`;
+}
+
 /**
  * 物品能不能放进这个槽位。纯函数，不碰页面。
  * - 槽位的 options 里点名了它：能放（不看品质）。
- * - 槽位的 group 是它本身或它所属的大类：槽位没有品质要求时能放；有品质要求时，它的品质要和槽位的一样。
+ * - 槽位的 group 是它本身或它所属的大类：槽位没有品质要求时能放；有品质要求时，它的品质要等于或高于要求
+ *   （普通 < 蓝 < 紫 < 金，金色物品能放进要求紫色的槽位）。没有品质资料的物品放不进有品质要求的槽位。
  * - 例外：大类本身没有品质。大类的小卡列的是“用到这一类的菜”，所以槽位的 group 就是这个大类时不看品质。
  */
 export function fitsSlot(item, slot) {
   if (slot.options.includes(item.id)) return true;
   if (slot.group !== item.id && !item.groups.includes(slot.group)) return false;
-  return !slot.quality || slot.quality === item.quality || (item.kind === '大类' && slot.group === item.id);
+  if (!slot.quality || (item.kind === '大类' && slot.group === item.id)) return true;
+  return qualityAtLeast(item.quality, slot.quality);
 }
 
 /**
  * 能做的菜：[{ recipe, quality }]，按 recipes 的顺序。纯函数，不碰页面。
- * quality：它能放进的槽位都有品质要求时，是这个要求（如“紫”）；有一个槽位不要求品质就是 null。
+ * quality 是这道菜对“放这个物品的槽位”的品质要求，不是物品自己的品质：
+ * - 它能放进的槽位里有一个不要求品质：null（不用标）。
+ * - 能放进的槽位都有要求：取其中最低的那档。物品放得进，说明它的品质已经达到这一档；
+ *   小卡上写成“至少紫色”，所以金色物品对上要求紫色的槽位时，标“至少紫色”不会被读成“只能放紫色”。
+ *   大类的小卡不看品质，这时的意思是“这一类要达到这一档才能放”。
  */
 export function recipesUsing(item, recipes) {
   const out = [];
   for (const recipe of recipes) {
     const hits = recipe.slots.filter((s) => fitsSlot(item, s));
-    if (hits.length) out.push({ recipe, quality: hits.every((s) => s.quality) ? hits[0].quality : null });
+    if (!hits.length) continue;
+    const quality = hits.every((s) => s.quality)
+      ? hits.map((s) => s.quality).reduce((a, b) => (qualityAtLeast(a, b) ? b : a))
+      : null;
+    out.push({ recipe, quality });
   }
   return out;
 }
@@ -116,7 +141,7 @@ function render(item, idx) {
   }
   rows.push(['能做的菜', list(recipesUsing(item, idx.recipes).map(({ recipe: r, quality }) =>
     `<li><a class="go" href="${esc(pageHref('recipes', { q: r.name }))}">${icon('pot')}<span class="lnk">${esc(r.name)}</span></a>${
-      quality ? `<span class="lab">需${esc(quality)}色</span>` : ''}</li>`), 'rows wrap')]);
+      quality ? `<span class="lab">${esc(qualityNeed(quality))}</span>` : ''}</li>`), 'rows wrap')]);
 
   return `<article class="note">
     <div class="head">${thumb}

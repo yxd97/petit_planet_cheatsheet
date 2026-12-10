@@ -129,8 +129,41 @@ img{display:block;max-width:100%}
 @media (min-width:600px){
   .db-top{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:48px}
   .db-find{flex:1 1 320px}
-  .db-hits{flex-basis:100%}
+  .db-hits,.db-filter{flex-basis:100%}
 }
+
+/* ---------- 标签按钮（分类切换、筛选条件）：可点区域 44px 高；按下的白底描边，文字压马克笔 ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:4px 12px;border-radius:12px;font-weight:500}
+@media (hover:hover){.chip:hover{background:var(--fill)}} /* 触屏上点过之后不留悬停底色 */
+.chip[aria-pressed="true"]{background:var(--white);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.chip[aria-pressed="true"] .t{background:var(--hl);padding:0 4px;margin:0 -4px;font-weight:700}
+.chip .lab{font-weight:400}
+
+/* ---------- 数据库页的筛选面板（.db-filter，放在 .db-top 里，另起一行）----------
+   第一行：“筛选”开关（角标是生效的条件数）、命中数、清空；下面是条件：左边条件名，右边下拉框或标签按钮 */
+.db-filter{display:flex;flex-direction:column;gap:8px}
+.flt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.flt-tog{margin-left:-12px}
+.flt-tog .n{background:var(--mark);border-color:var(--mark)}
+.flt-tog > .ic:last-child{transition:transform .15s}
+.flt-tog[aria-expanded="true"] > .ic:last-child{transform:rotate(180deg)}
+.flt-count{font-weight:500;font-variant-numeric:tabular-nums}
+.flt-count:empty{margin-left:-8px} /* 没有命中数时不多占一份间距；不用 display:none，读屏才听得到后来写进去的数 */
+.flt-clear{color:var(--sub)}
+@media (hover:hover){.flt-clear:hover{color:var(--ink)}}
+.flt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
+.flt-k{font-size:14px;color:var(--sub);line-height:44px;white-space:nowrap}
+.flt-k[data-row="mat"]{line-height:48px} /* 和下拉框（48px 高）对齐 */
+.flt-sel{position:relative;max-width:320px;padding:0}
+.flt-sel select{flex:1;min-width:0;height:44px;padding:0 48px 0 16px;border:0;outline:0;background:transparent;font:inherit;color:inherit;appearance:none;cursor:pointer}
+.flt-sel > .ic{position:absolute;right:12px;pointer-events:none}
+/* 品质色点：普通用占位底色，金用马克笔黄 */
+.qd{width:12px;height:12px;border-radius:8px;flex:none;border:1.5px solid var(--ink);background:var(--fill)}
+.qd[data-q="蓝"]{background:var(--q-blue)}
+.qd[data-q="紫"]{background:var(--q-purple)}
+.qd[data-q="金"]{background:var(--mark)}
+@media (prefers-reduced-motion:reduce){.flt-tog > .ic:last-child{transition:none}}
 
 /* ---------- 标签 ---------- */
 .tag{display:inline-flex;align-items:center;white-space:nowrap;font-size:14px;font-weight:500;line-height:1.5;padding:4px 12px;border-radius:8px;background:var(--fill)}
