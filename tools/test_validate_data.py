@@ -133,6 +133,70 @@ class ValidateDataTest(unittest.TestCase):
         (self.data / "names.json").write_text("[{", encoding="utf-8")
         self.assert_fails("names.json", "不是合法 JSON")
 
+    # ---------------------------------------------------------------- 物品价格 price
+    # 示例数据里的物品：[0] 番茄（作物）、[4] 螯龙虾（海岸生物）、[10] 苹果（野果与蘑菇）、[12] 树胶（材料）
+    def set_price(self, i, price):
+        self.edit("items", lambda d: d[i].update(price=price))
+
+    def test_price_ok(self):
+        def fn(d):
+            d[0]["price"] = {"sell": 24, "buy": 2, "buy_what": "种子"}
+            d[4]["price"] = {"sell_stars": [180, 198, 234]}
+            d[10]["price"] = {"sell_stars": [5, 5, 6]}  # 相邻两档相等也算不减
+            d[12]["price"] = {"buy": 10, "buy_what": "本体"}  # 只有买价
+        self.edit("items", fn)
+        code, out = run(self.data)
+        self.assertEqual(code, 0, out)
+
+    def test_price_not_positive(self):
+        self.set_price(0, {"sell": 0})
+        self.assert_fails("items.json [0]（id=番茄）.price.sell")
+        self.set_price(0, {"buy": -2, "buy_what": "种子"})
+        self.assert_fails("items.json [0]（id=番茄）.price.buy")
+        self.set_price(4, {"sell_stars": [180, 0, 234]})
+        self.assert_fails("items.json [4]（id=螯龙虾）.price.sell_stars.1")
+
+    def test_price_not_integer(self):
+        self.set_price(0, {"sell": "24"})
+        self.assert_fails("items.json [0]（id=番茄）.price.sell")
+        self.set_price(0, {"sell": 24.5})
+        self.assert_fails("items.json [0]（id=番茄）.price.sell")
+        # 24.0 能过 schema 的 integer，由校验脚本另查
+        self.set_price(0, {"sell": 24.0})
+        self.assert_fails("items.json（id=番茄）.price", "价格要写整数")
+
+    def test_price_stars_exactly_three(self):
+        self.set_price(4, {"sell_stars": [180, 198]})
+        self.assert_fails("items.json [4]（id=螯龙虾）.price.sell_stars")
+        self.set_price(4, {"sell_stars": [180, 198, 234, 300]})
+        self.assert_fails("items.json [4]（id=螯龙虾）.price.sell_stars")
+
+    def test_price_stars_not_decreasing(self):
+        self.set_price(4, {"sell_stars": [198, 180, 234]})
+        self.assert_fails("items.json（id=螯龙虾）.price", "不减")
+
+    def test_price_buy_pairs(self):
+        self.set_price(0, {"sell": 24, "buy": 2})
+        self.assert_fails("items.json [0]（id=番茄）.price", "buy_what")
+        self.set_price(0, {"sell": 24, "buy_what": "种子"})
+        self.assert_fails("items.json [0]（id=番茄）.price", "buy")
+        self.set_price(0, {"buy": 2, "buy_what": "幼苗"})
+        self.assert_fails("items.json [0]（id=番茄）.price.buy_what")
+
+    def test_price_seed_only_on_crop(self):
+        self.set_price(10, {"sell": 5, "buy": 2, "buy_what": "种子"})
+        self.assert_fails("items.json（id=苹果）.price", "只能是作物")
+
+    def test_price_sell_and_stars_not_both(self):
+        self.set_price(4, {"sell": 180, "sell_stars": [180, 198, 234]})
+        self.assert_fails("items.json [4]（id=螯龙虾）.price")
+
+    def test_price_empty_or_unknown_key(self):
+        self.set_price(0, {})
+        self.assert_fails("items.json [0]（id=番茄）.price")
+        self.set_price(0, {"sell": 24, "sell_label": "最高售价"})
+        self.assert_fails("items.json [0]（id=番茄）.price", "sell_label")
+
     def make_assets(self):
         assets = self.tmp / "assets"
         rels = []

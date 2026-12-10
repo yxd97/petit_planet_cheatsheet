@@ -40,6 +40,26 @@
         }
       },
       "has_icon": { "description": "site/assets/items/<id>.webp 是否存在。wiki 上有图标才做，默认 false。", "type": "boolean" },
+      "price": {
+        "description": "格连商店的固定价格，单位碎钱。没有数的键不写；完全没有价格的物品不写 price。sell_stars 从 1 星到 3 星不减，由校验脚本另查。",
+        "type": "object",
+        "properties": {
+          "sell": { "description": "卖价：卖给格连商店得多少碎钱。生物不写这个键，写 sell_stars。", "type": "integer", "minimum": 1 },
+          "sell_stars": {
+            "description": "生物（鱼、虫、海岸生物）的星级售价：[1 星, 2 星, 3 星]。",
+            "type": "array",
+            "items": { "type": "integer", "minimum": 1 },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "buy": { "description": "买价：在格连商店花多少碎钱买到 buy_what 说的东西。", "type": "integer", "minimum": 1 },
+          "buy_what": { "description": "买的是什么：种子 = 这种作物的种子；本体 = 物品本身。", "enum": ["种子", "本体"] }
+        },
+        "minProperties": 1,
+        "not": { "required": ["sell", "sell_stars"] },
+        "dependentRequired": { "buy": ["buy_what"], "buy_what": ["buy"] },
+        "additionalProperties": false
+      },
       "notes": { "$ref": "common.schema.json#/$defs/notes" },
       "source": { "$ref": "common.schema.json#/$defs/source" },
       "uncertain": true,

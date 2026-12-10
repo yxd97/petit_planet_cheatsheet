@@ -15,7 +15,9 @@
    物品获取途径的区和星屿 → starsea.json；花卉配方的亲本和产出 → 同一品种的花色；
    攻略（guides.json）布局格子里的代号 → 同一篇的图例，每行一样长，有空格时必须写空格的含义。
    被引用的文件不存在时，跳过这类检查并打印提示（数据分批合成时会出现）。
-4. --check-assets：每道菜（dishes/<菜谱 id>）、每个品种（flowers/<品种 id>）、每个花色（items/<花色全名>）
+4. 物品价格（price）：数是整数，星级售价从 1 星到 3 星不减，buy_what 为“种子”的只能是作物。
+   正整数、三个星级价、buy 和 buy_what 成对，由 schema 查。
+5. --check-assets：每道菜（dishes/<菜谱 id>）、每个品种（flowers/<品种 id>）、每个花色（items/<花色全名>）
    的图标必须存在；其他物品没有图标不算错，但 has_icon 为 true 的物品必须有图标，有图标的物品 has_icon 必须为 true；
    sources.json 的 assets 和 site/assets 下的文件一一对应。
 """
@@ -176,6 +178,24 @@ def check_refs(d, rep, notes):
                         rep.err(lw, f"格子里的代号不在图例里：{c}")
 
 
+def check_prices(d, rep):
+    """物品价格里 schema 查不了的：数是真正的整数（不收 24.0）、星级售价不减、种子价只记在作物上。
+    正整数、sell_stars 三个数、buy 和 buy_what 成对、sell 和 sell_stars 不同时写，由 schema 查。"""
+    for x in d.get("items", []):
+        p = x.get("price")
+        if p is None:
+            continue
+        w = f"items.json（id={x['id']}）.price"
+        nums = [p[k] for k in ("sell", "buy") if k in p] + list(p.get("sell_stars", []))
+        if any(type(n) is not int for n in nums):
+            rep.err(w, f"价格要写整数：{p}")
+        stars = p.get("sell_stars")
+        if stars and any(a > b for a, b in zip(stars, stars[1:])):
+            rep.err(w, f"sell_stars 要按 1、2、3 星从低到高（不减）：{stars}")
+        if p.get("buy_what") == "种子" and x.get("category") != "作物":
+            rep.err(w, f"buy_what 为“种子”的只能是作物，这个物品的类别是 {x.get('category')}")
+
+
 def check_assets(d, assets_dir, rep, notes):
     def need_file(where, rel):
         if not (assets_dir / rel).is_file():
@@ -236,6 +256,7 @@ def main(argv=None):
             notes.append(f"{name}.json 没通过 schema，跳过它的引用检查")
 
     check_refs(d, rep, notes)
+    check_prices(d, rep)
     if args.check_assets:
         check_assets(d, args.assets_dir, rep, notes)
 
