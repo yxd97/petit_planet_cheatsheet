@@ -17,9 +17,10 @@ const SOURCES = [
   ['远行四刻', 'https://xhslink.cn/o/GuJGTGCJe6'],
   ['星布谷地攻略组', 'https://xhslink.cn/o/2aDOS1AxsIl'],
   ['猫冲冲', 'https://xhslink.cn/o/vowPvO7g90'],
+  ['GameWith 《星布谷地》攻略站', 'https://gamewith.ai/petitplanet/zh-hans/'],
 ];
 // 不该出现的话
-const BAD = ['解包', 'BY-SA 3.0', 'BY-NC-SA 3.0', '不一致', '玩家攻略记载', '.json'];
+const BAD = ['meowdb', '解包', 'BY-SA 3.0', 'BY-NC-SA 3.0', '不一致', '玩家攻略记载', '.json'];
 
 const main = (page) => page.locator('main');
 
@@ -36,7 +37,7 @@ test('是什么：非官方、可能有错、以游戏内为准', async ({ page 
   for (const s of ['非官方', '可能有错', '以游戏内为准']) await expect(what).toContainText(s);
 });
 
-test('数据来源：四项的列表，每项是名字加链接；有署名的作者一个不少，也不重复', async ({ page }) => {
+test('数据来源：五项的列表，每项是名字加链接；有署名的作者一个不少，也不重复', async ({ page }) => {
   const items = page.locator('#ab-from ul.ab-src > li');
   await expect(items).toHaveCount(SOURCES.length);
   for (const [i, [name, href]] of SOURCES.entries()) {
@@ -55,7 +56,7 @@ test('数据来源：四项的列表，每项是名字加链接；有署名的�
   expect(text.trim()).toBe((await page.locator('#ab-from ul.ab-src').innerText()).trim());
 });
 
-test('数据来源列表：一行一项、左对齐；只有很矮的横屏（手机横屏）排成两列两行', async ({ page }, info) => {
+test('数据来源列表：一行一项、左对齐；只有很矮的横屏（手机横屏）排成两列三行', async ({ page }, info) => {
   const boxes = await page.locator('#ab-from ul.ab-src > li').evaluateAll((ls) => ls.map((l) => {
     const b = l.getBoundingClientRect();
     return { x: Math.round(b.left), y: Math.round(b.top) };
@@ -64,7 +65,9 @@ test('数据来源列表：一行一项、左对齐；只有很矮的横屏（�
     expect(boxes[0].y).toBe(boxes[1].y);
     expect(boxes[2].y).toBe(boxes[3].y);
     expect(boxes[2].y).toBeGreaterThan(boxes[0].y);
+    expect(boxes[4].y).toBeGreaterThan(boxes[2].y);
     expect(boxes[0].x).toBe(boxes[2].x);
+    expect(boxes[0].x).toBe(boxes[4].x);
     expect(boxes[1].x).toBe(boxes[3].x);
   } else {
     for (let i = 1; i < boxes.length; i++) {
@@ -120,7 +123,7 @@ test('不写的话：没有解包、没有 wiki 两处许可的说法、不链�
 
 test('行内链接的可点区域不小于 44×44', async ({ page }) => {
   const links = main(page).locator('a');
-  await expect(links).toHaveCount(7);
+  await expect(links).toHaveCount(8);
   for (const a of await links.all()) await expectHitArea(a);
 });
 

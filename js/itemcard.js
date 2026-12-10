@@ -117,6 +117,20 @@ function list(rows, cls = 'rows') {
   return rows.length ? `<ul class="${cls}">${rows.join('')}</ul>` : '<span class="none">暂无资料</span>';
 }
 
+/**
+ * 价格栏的几行：[{ text, note? }]。纯函数，不碰页面。没有 price 时返回空数组（这一栏不显示）。
+ * - 生物（sell_stars）：卖价写三个数，note 标明是 1、2、3 星。
+ * - 买价：买的是种子写“种子 2 碎钱”，买的是本体写“买价 10 碎钱”。和卖价放在同一栏。
+ */
+export function priceLines(price) {
+  if (!price) return [];
+  const lines = [];
+  if (price.sell_stars) lines.push({ text: `卖价 ${price.sell_stars.join(' / ')} 碎钱`, note: '1 / 2 / 3 星' });
+  else if (price.sell != null) lines.push({ text: `卖价 ${price.sell} 碎钱` });
+  if (price.buy != null) lines.push({ text: `${price.buy_what === '种子' ? '种子' : '买价'} ${price.buy} 碎钱` });
+  return lines;
+}
+
 function render(item, idx) {
   const id = item.id;
   const members = idx.members.get(id) ?? [];
@@ -133,21 +147,28 @@ function render(item, idx) {
     rows.push(['花卉', `<a class="go" href="${esc(pageHref('flowers', { flower: id }))}">${icon('flower')}<span class="lnk">配方与育种</span></a>`]);
   }
   if (item.kind !== '大类') rows.push(['从哪获得', list(item.obtain.map((o) => obtainRow(o, idx)))]);
+  const price = priceLines(item.price);
+  if (item.kind !== '大类' && price.length) {
+    rows.push(['价格', list(price.map((l) => `<li><span>${esc(l.text)}</span>${l.note ? `<span class="lab">${esc(l.note)}</span>` : ''}</li>`))]);
+  }
   if (item.kind === '大类' || members.length) {
     const partial = item.kind === '大类' ? (item.notes ?? []).filter((n) => PARTIAL_NOTE.test(n)).map((n) => n.replace(PARTIAL_NOTE, '$1')) : [];
     rows.push(['包括', list(members.map((m) =>
       `<li><a class="go" href="${esc(itemHash(m.id))}" data-item="${esc(m.id)}"><span class="lnk">${esc(m.name)}</span></a></li>`), 'rows wrap')
       + partial.map((n) => `<p class="lab">${esc(n)}</p>`).join('')]);
   }
-  rows.push(['能做的菜', list(recipesUsing(item, idx.recipes).map(({ recipe: r, quality }) =>
+  // 不能做菜的物品（有 cook_warning）：提示显示在标题下面，不再列“能做的菜”（不是没资料，是不能做）
+  if (!item.cook_warning) rows.push(['能做的菜', list(recipesUsing(item, idx.recipes).map(({ recipe: r, quality }) =>
     `<li><a class="go" href="${esc(pageHref('recipes', { q: r.name }))}">${icon('pot')}<span class="lnk">${esc(r.name)}</span></a>${
       quality ? `<span class="lab">${esc(qualityNeed(quality))}</span>` : ''}</li>`), 'rows wrap')]);
+  const cook = item.cook_warning ? `<p class="cook"><span class="tag warn">${esc(item.cook_warning)}</span></p>` : '';
 
   return `<article class="note">
     <div class="head">${thumb}
       <div class="ttl"><h2 id="itemcard-title">${esc(item.name)}${warn}</h2>${sub ? `<span class="lab">${esc(sub)}</span>` : ''}${why}</div>
       <button class="btn-icon" type="button" data-close aria-label="关闭">${icon('x')}</button>
     </div>
+    ${cook}
     <div class="note-body"><dl>${rows.map(([dt, dd]) => `<dt>${dt}</dt><dd>${dd}</dd>`).join('')}</dl></div>
   </article>`;
 }

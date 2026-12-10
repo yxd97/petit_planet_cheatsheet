@@ -12,6 +12,7 @@
   - [远行四刻](https://xhslink.cn/o/GuJGTGCJe6)（小红书）
   - [星布谷地攻略组](https://xhslink.cn/o/2aDOS1AxsIl)（小红书）
   - [猫冲冲](https://xhslink.cn/o/vowPvO7g90)（小红书）
+  - [GameWith 《星布谷地》攻略站](https://gamewith.ai/petitplanet/zh-hans/)
 - **许可**：数据和攻略文字采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 协议（署名、非商业性使用、相同方式共享）。转载请注明出处，不得商用，并沿用同一协议。代码的许可还没有定。
 - **素材版权**：游戏内的美术素材和名称，版权归游戏官方所有。
 - **页面上的标记**：“待确认”是资料读不清或拿不准的地方。
@@ -183,6 +184,8 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
   - 标题行：图标（`has_icon` 为 `true` 时读 `assets/items/<id>.webp`，否则显示占位格，不发请求）、名称、类别和品质。标了 `uncertain` 的显示“待确认”，下面用次要文字写原因（`uncertainText` 处理过的 `uncertain_note`）。
   - 从哪获得（`kind` 为 `大类` 时不显示）：每条途径一行。星屿产出跳到 `starsea.html?region=<区>&island=<编号>`；只写了区的跳到 `starsea.html?region=<区>`；其他途径只显示文字和说明。说明“玩家攻略记载，wiki 未列”不显示，括号里的限定词写成“限定：…”。
   - 包括：别的物品在 `groups` 里列了它，就列出这些物品，点了换成它们的小卡。`大类` 总是显示这一栏。`大类` 的 `notes` 里有“wiki 自述共 N 种……”（成员没列全）时，这句话去掉开头的“wiki 自述”，写成“共 N 种，这里列出 M 种”，用次要文字放在本栏下面；`notes` 的其他内容是数据维护说明，不显示。
+  - 价格（`kind` 为 `大类` 或没有 `price` 时不显示这一栏，不写“暂无资料”；放在“从哪获得”后面，因为都是“怎么拿到、值多少”）：`sell` 写“卖价 24 碎钱”；生物的 `sell_stars` 写“卖价 180 / 198 / 234 碎钱”，后面用次要文字标“1 / 2 / 3 星”；`buy` 另起一行，`buy_what` 为 `种子` 写“种子 2 碎钱”，为 `本体` 写“买价 10 碎钱”。价格不单独标待确认，物品带 `uncertain` 时照标题行的写法。生成这几行的是纯函数 `priceLines(price)`（`js/itemcard.js`）。
+  - 烹饪提示（有 `cook_warning` 的物品）：整句话原样放在标题行下面，用 `.tag.warn`。这类物品不显示“能做的菜”这一栏（不是没资料，是不能做菜）。
   - 花卉（`category` 为 `花` 或 `花卉品种` 时，放在第一栏）：链接文字固定写“配方与育种”，跳到 `flowers.html?flower=<物品 id>`。小卡不加载 `flowers.json`。
   - 能做的菜：点菜名跳到 `recipes.html?q=<菜名>`。判断规则是 `js/itemcard.js` 的 `fitsSlot`（纯函数）：
     - 槽位的 `options` 里有它：算，不看品质。

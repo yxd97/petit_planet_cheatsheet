@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { PAGES, watchErrors, expectNoHScroll, expectHitArea, expectHash, params, withSite } from './helpers.mjs';
-import { recipesUsing } from '../../js/itemcard.js';
+import { recipesUsing, priceLines } from '../../js/itemcard.js';
 import { uncertainText } from '../../js/util.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
@@ -73,7 +73,7 @@ test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号'
   await expect(card(page)).toBeVisible();
   await expect(card(page).locator('h2')).toHaveText('苹果');
   await expectThumb(page, '苹果');
-  await expect(card(page).locator('dt')).toHaveText(['从哪获得', '能做的菜']);
+  await expect(card(page).locator('dt')).toHaveText(['从哪获得', '价格', '能做的菜']);
 
   // 每条途径一行：1 条采集 + 12 个星屿
   const rows = field(page, '从哪获得').locator('li');
@@ -205,7 +205,7 @@ test('大类列出成员，点成员换成成员的小卡', async ({ page }) => 
   await expectHash(page, hash('番茄'));
   await expectThumb(page, '番茄');
   // 番茄 是物品，又被 瘦小番茄 等列为所属大类：三栏都有
-  await expect(card(page).locator('dt')).toHaveText(['从哪获得', '包括', '能做的菜']);
+  await expect(card(page).locator('dt')).toHaveText(["从哪获得", "价格", "包括", "能做的菜"]);
   await expect(field(page, '能做的菜').getByRole('link', { name: '番茄龙虾汤' })).toBeAttached();
   await expectNoHScroll(page);
   expectIconRequests(assets, ['蔬菜', '番茄']);
@@ -250,7 +250,7 @@ test('花色和花卉品种的小卡能跳到花卉页', async ({ page }) => {
   }
   // 不是花的没有这一栏
   await page.goto(`${HOST}${hash('番茄')}`);
-  await expect(card(page).locator('dt')).toHaveText(['从哪获得', '包括', '能做的菜']);
+  await expect(card(page).locator('dt')).toHaveText(["从哪获得", "价格", "包括", "能做的菜"]);
   expect(errors).toEqual([]);
 });
 
@@ -443,4 +443,81 @@ test('“包括”里两个字的物品：可点区域不小于 44×44', async (
   for (const a of await links.all()) {
     if ((await a.innerText()).length <= 2) await expectHitArea(a);
   }
+});
+
+
+// ---------- 价格栏和烹饪提示 ----------
+const open = async (page, id) => {
+  await page.goto(`${HOST}${hash(id)}`);
+  await expect(card(page).locator('h2')).toHaveText(id);
+};
+const dts = (page) => card(page).locator('dt');
+
+test('价格栏：只有卖价的普通物品（苹果）', async ({ page }) => {
+  await open(page, '苹果');
+  const lines = field(page, '价格').locator('li');
+  await expect(lines).toHaveText(['卖价 2 碎钱']);
+  await expect(dts(page)).toHaveText(['从哪获得', '价格', '能做的菜']); // 价格紧跟在“从哪获得”后面
+  await expectNoHScroll(page);
+});
+
+test('价格栏：作物写卖价和种子价（甜瓜）', async ({ page }) => {
+  await open(page, '甜瓜');
+  await expect(field(page, '价格').locator('li')).toHaveText(['卖价 24 碎钱', '种子 2 碎钱']);
+  await expectNoHScroll(page);
+});
+
+test('价格栏：生物写三档卖价并标明 1、2、3 星（暗雷龙）', async ({ page }) => {
+  await open(page, '暗雷龙');
+  const li = field(page, '价格').locator('li');
+  await expect(li).toHaveCount(1);
+  await expect(li.locator('span').first()).toHaveText('卖价 180 / 198 / 234 碎钱');
+  await expect(li.locator('.lab')).toHaveText('1 / 2 / 3 星');
+  await expectNoHScroll(page);
+});
+
+test('价格栏：买的是本体写“买价”（蛋）', async ({ page }) => {
+  await open(page, '蛋');
+  await expect(field(page, '价格').locator('li')).toHaveText(['卖价 2 碎钱', '买价 10 碎钱']);
+});
+
+test('价格栏：没有 price 的物品和大类不显示这一栏，也不写“暂无资料”', async ({ page }) => {
+  const none = items.find((it) => it.kind === '物品' && !it.price && !it.cook_warning).id;
+  await open(page, none);
+  await expect(dts(page).filter({ hasText: '价格' })).toHaveCount(0);
+  await open(page, '蔬菜');
+  await expect(dts(page).filter({ hasText: '价格' })).toHaveCount(0);
+  expect(items.filter((it) => it.kind === '大类' && it.price)).toEqual([]);
+});
+
+test('价格栏：页面上没有出处字样', async ({ page }) => {
+  await open(page, '甜瓜');
+  const text = await card(page).innerText();
+  for (const s of ['wiki', 'gamewith', 'meowdb', 'GameWith']) expect(text.toLowerCase()).not.toContain(s.toLowerCase());
+});
+
+test('priceLines：各种写法', () => {
+  expect(priceLines(undefined)).toEqual([]);
+  expect(priceLines({ sell: 24 })).toEqual([{ text: '卖价 24 碎钱' }]);
+  expect(priceLines({ sell_stars: [1, 2, 3] })).toEqual([{ text: '卖价 1 / 2 / 3 碎钱', note: '1 / 2 / 3 星' }]);
+  expect(priceLines({ sell: 24, buy: 2, buy_what: '种子' }).at(-1)).toEqual({ text: '种子 2 碎钱' });
+  expect(priceLines({ sell: 2, buy: 10, buy_what: '本体' }).at(-1)).toEqual({ text: '买价 10 碎钱' });
+});
+
+test('烹饪提示：整句话用 .tag.warn 显示在标题下面，不列“能做的菜”，也不写“暂无资料”', async ({ page }) => {
+  const warned = items.filter((it) => it.cook_warning);
+  expect(warned.length).toBe(8);
+  for (const id of ['正直爱洁蟹', '豹鳎']) {
+    await open(page, id);
+    await expect(card(page).locator('.cook .tag.warn')).toHaveText(byId.get(id).cook_warning);
+    await expect(card(page).locator('.cook .tag.warn')).toBeInViewport();
+    await expect(dts(page).filter({ hasText: '能做的菜' })).toHaveCount(0);
+    await expect(card(page)).not.toContainText('暂无资料');
+    await expect(field(page, '价格').locator('li')).toHaveCount(1); // 生物照常显示价格
+    await expectNoHScroll(page);
+    await expectNoteInViewport(page);
+  }
+  // 别的物品没有提示
+  await open(page, '苹果');
+  await expect(card(page).locator('.cook')).toHaveCount(0);
 });

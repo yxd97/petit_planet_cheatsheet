@@ -236,6 +236,8 @@ img{display:block;max-width:100%}
 .itemcard::backdrop{background:rgba(38,50,74,.24)}
 .note{position:relative;display:flex;flex-direction:column;gap:16px;max-height:calc(100dvh - 64px);padding:24px 24px 16px;background:var(--note);border-radius:8px}
 .note::before{content:"";position:absolute;top:-12px;left:50%;width:72px;height:20px;margin-left:-36px;background:var(--tape);opacity:.9;transform:rotate(-2deg)}
+.note .cook{display:flex}
+.note .cook .tag{white-space:normal;align-items:flex-start}
 .note .ttl h2{overflow-wrap:anywhere}
 .note-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
 .note dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:start}
