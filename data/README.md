@@ -448,7 +448,7 @@ python tools/test_validate_data.py                  # 校验脚本自测
    - `guides.json`：布局格子里的代号 → 同一篇的 `legend`；每个布局各行一样长；有空格时必须写 `empty`。
    - 被引用的文件还不存在时（数据分批合成），跳过这类检查并打印“提示”。
 4. 写了 `cook_warning` 的物品不能在任何食材大类里（`groups` 为空），也不能是菜谱槽位的可选食材。
-5. 物品价格（`price`）：只写上面列出的四个键；数都是正整数（`24.0` 这种写法也不收）；`sell_stars` 正好三个、从 1 星到 3 星不减；`buy` 和 `buy_what` 成对出现；`sell` 和 `sell_stars` 不同时写；`buy_what` 为 `种子` 的只能是作物。
+5. 物品价格（`price`）：大类（`kind` 为 `大类`）不能有 `price`；只写上面列出的四个键；数都是正整数（`24.0` 这种写法也不收）；`sell_stars` 正好三个、从 1 星到 3 星不减；`buy` 和 `buy_what` 成对出现；`sell` 和 `sell_stars` 不同时写；`buy_what` 为 `种子` 的只能是作物。
 6. `--check-assets`：每道菜、每个品种、每个花色的图标必须存在（路径见“图标路径”）；其他物品没有图标不算错，但 `has_icon` 为 `true` 的必须有文件、有文件的 `has_icon` 必须为 `true`；`sources.json` 的 `assets` 和 `site/assets` 下的文件一一对应。
 
 有错误时，每条错误打印一行（哪个文件、哪条记录、什么问题），退出码 1。

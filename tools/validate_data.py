@@ -16,7 +16,7 @@
    攻略（guides.json）布局格子里的代号 → 同一篇的图例，每行一样长，有空格时必须写空格的含义。
    写了 cook_warning（不能做菜）的物品不能在任何食材大类里，也不能是菜谱槽位的可选食材。
    被引用的文件不存在时，跳过这类检查并打印提示（数据分批合成时会出现）。
-4. 物品价格（price）：数是整数，星级售价从 1 星到 3 星不减，buy_what 为“种子”的只能是作物。
+4. 物品价格（price）：大类不能有价格；数是整数，星级售价从 1 星到 3 星不减，buy_what 为“种子”的只能是作物。
    正整数、三个星级价、buy 和 buy_what 成对，由 schema 查。
 5. --check-assets：每道菜（dishes/<菜谱 id>）、每个品种（flowers/<品种 id>）、每个花色（items/<花色全名>）
    的图标必须存在；其他物品没有图标不算错，但 has_icon 为 true 的物品必须有图标，有图标的物品 has_icon 必须为 true；
@@ -199,6 +199,8 @@ def check_prices(d, rep):
         if p is None:
             continue
         w = f"items.json（id={x['id']}）.price"
+        if x["kind"] == "大类":
+            rep.err(w, "大类不能有价格，价格只记在具体物品上")
         nums = [p[k] for k in ("sell", "buy") if k in p] + list(p.get("sell_stars", []))
         if any(type(n) is not int for n in nums):
             rep.err(w, f"价格要写整数：{p}")

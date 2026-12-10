@@ -191,6 +191,11 @@ class ValidateDataTest(unittest.TestCase):
         self.set_price(4, {"sell": 180, "sell_stars": [180, 198, 234]})
         self.assert_fails("items.json [4]（id=螯龙虾）.price")
 
+    def test_price_not_on_group(self):
+        # [2] 蔬菜是大类：价格只记在具体物品上
+        self.set_price(2, {"sell": 24})
+        self.assert_fails("items.json（id=蔬菜）.price", "大类不能有价格")
+
     def test_price_empty_or_unknown_key(self):
         self.set_price(0, {})
         self.assert_fails("items.json [0]（id=番茄）.price")
