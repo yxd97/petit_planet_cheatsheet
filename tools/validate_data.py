@@ -14,6 +14,7 @@
 3. 引用：菜谱槽位的可选食材和大类、物品的大类、星屿产出和生物、攻略提到的物品 → items.json；
    物品获取途径的区和星屿 → starsea.json；花卉配方的亲本和产出 → 同一品种的花色；
    攻略（guides.json）布局格子里的代号 → 同一篇的图例，每行一样长，有空格时必须写空格的含义。
+   一种作物是菜谱槽位的大类时，它的每个形态（类别为作物、id 以作物 id 结尾）的 groups 都要包含它。
    写了 cook_warning（不能做菜）的物品不能在任何食材大类里，也不能是菜谱槽位的可选食材。
    被引用的文件不存在时，跳过这类检查并打印提示（数据分批合成时会出现）。
 4. 物品价格（price）：大类不能有价格；数是整数，星级售价从 1 星到 3 星不减，buy_what 为“种子”的只能是作物。
@@ -130,6 +131,16 @@ def check_refs(d, rep, notes):
                 for o in s["options"]:
                     if o in warned:
                         rep.err(f"recipes.json（id={x['id']}）槽位 {n}", f"可选食材 {o} 写了 cook_warning（不能做菜）")
+
+    if items is not None and "recipes" in d:
+        # 一种作物是菜谱槽位的大类（如“百香果”）时，它的每个形态都要把它列进 groups。
+        # 形态按名字认：类别是“作物”、id 以这种作物的 id 结尾（瘦小百香果、奇异百香果、梦幻果王百香果……）
+        crops = {x["id"] for x in items if x.get("category") == "作物" and x["kind"] == "物品"}
+        slot_groups = {s.get("group") for r in d["recipes"] for s in r["slots"]}
+        for c in sorted(crops & slot_groups):
+            for x in items:
+                if x["id"] in crops and x["id"] != c and x["id"].endswith(c) and c not in x["groups"]:
+                    rep.err(f"items.json（id={x['id']}）", f"是作物“{c}”的形态，“{c}”是菜谱槽位的大类，groups 里却没有它")
 
     if "recipes" in d:
         dup_ids("recipes.json", [x["id"] for x in d["recipes"]], rep)

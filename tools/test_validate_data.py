@@ -202,6 +202,18 @@ class ValidateDataTest(unittest.TestCase):
         self.set_price(0, {"sell": 24, "sell_label": "最高售价"})
         self.assert_fails("items.json [0]（id=番茄）.price", "sell_label")
 
+    # ---------------------------------------------------------------- 作物的形态要列进作物
+    def test_crop_form_missing_group(self):
+        # 示例里“番茄”是番茄龙虾汤的槽位大类；[1] 瘦小番茄是它的形态
+        self.edit("items", lambda d: d[1].update(groups=["蔬菜"]))
+        self.assert_fails("items.json（id=瘦小番茄）", "是作物“番茄”的形态")
+
+    def test_crop_form_not_slot_group_ok(self):
+        # 作物不是任何槽位的大类时不查：[9] 梦幻果王草莓的 groups 里没有“草莓”也不算错
+        self.edit("items", lambda d: d[9].update(groups=[g for g in d[9]["groups"] if g != "草莓"]))
+        code, out = run(self.data)
+        self.assertEqual(code, 0, out)
+
     # ---------------------------------------------------------------- 烹饪提示 cook_warning
     def test_cook_warning_ok(self):
         # [5] 蓝龙虾：没有大类、不是任何槽位的可选食材时可以写（先从槽位里拿掉）
