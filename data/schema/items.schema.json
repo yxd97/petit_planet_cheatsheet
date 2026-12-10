@@ -60,6 +60,11 @@
         "dependentRequired": { "buy": ["buy_what"], "buy_what": ["buy"] },
         "additionalProperties": false
       },
+      "cook_warning": {
+        "description": "不能拿来做菜的物品写这一句提示，如“烹饪有风险，无法烹饪”。写了它的物品不能在任何食材大类里，也不能是菜谱槽位的可选食材（校验脚本另查）。",
+        "type": "string",
+        "minLength": 1
+      },
       "notes": { "$ref": "common.schema.json#/$defs/notes" },
       "source": { "$ref": "common.schema.json#/$defs/source" },
       "uncertain": true,

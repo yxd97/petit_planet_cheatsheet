@@ -14,6 +14,7 @@
 3. 引用：菜谱槽位的可选食材和大类、物品的大类、星屿产出和生物、攻略提到的物品 → items.json；
    物品获取途径的区和星屿 → starsea.json；花卉配方的亲本和产出 → 同一品种的花色；
    攻略（guides.json）布局格子里的代号 → 同一篇的图例，每行一样长，有空格时必须写空格的含义。
+   写了 cook_warning（不能做菜）的物品不能在任何食材大类里，也不能是菜谱槽位的可选食材。
    被引用的文件不存在时，跳过这类检查并打印提示（数据分批合成时会出现）。
 4. 物品价格（price）：数是整数，星级售价从 1 星到 3 星不减，buy_what 为“种子”的只能是作物。
    正整数、三个星级价、buy 和 buy_what 成对，由 schema 查。
@@ -117,6 +118,18 @@ def check_refs(d, rep, notes):
                         rep.err(f"{w}.obtain", f"星屿 id 不存在：{o['island']}")
                     elif "region" in o and island_region[o["island"]] != o["region"]:
                         rep.err(f"{w}.obtain", f"星屿 {o['island']} 不在区 {o['region']} 里")
+
+    if items is not None:
+        # 写了烹饪提示（cook_warning）的物品不能做菜：不在任何食材大类里，也不是菜谱槽位的可选食材
+        for x in items:
+            if "cook_warning" in x and x["groups"]:
+                rep.err(f"items.json（id={x['id']}）", f"写了 cook_warning（不能做菜），却在食材大类 {x['groups']} 里")
+        warned = {x["id"] for x in items if "cook_warning" in x}
+        for x in d.get("recipes", []):
+            for n, s in enumerate(x["slots"], 1):
+                for o in s["options"]:
+                    if o in warned:
+                        rep.err(f"recipes.json（id={x['id']}）槽位 {n}", f"可选食材 {o} 写了 cook_warning（不能做菜）")
 
     if "recipes" in d:
         dup_ids("recipes.json", [x["id"] for x in d["recipes"]], rep)

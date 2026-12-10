@@ -119,14 +119,16 @@ test.describe('菜谱筛选（纯函数）', () => {
     }
   });
 
-  test('没有品质资料的大类：选了稀有度是“暂无资料”（gap），不是 0 道；必需照常算', () => {
-    // 蘑菇：成员都没有品质
-    expect(items.filter((it) => it.groups.includes('蘑菇')).every((it) => it.quality == null)).toBe(true);
-    for (const qual of QUALITIES) {
+  test('没有这一档品质资料的大类：选了稀有度是“暂无资料”（gap），不是 0 道；必需照常算', () => {
+    // 蘑菇：成员都是普通（12-10 起有了品质资料），所以蓝、紫、金是缺口，普通能查到菜。
+    // 成员全都没有品质的大类已经没有了（只剩没有成员的荤菜、素菜或荤菜，见下）
+    expect(items.filter((it) => it.groups.includes('蘑菇')).every((it) => it.quality === '普通')).toBe(true);
+    for (const qual of ['蓝', '紫', '金']) {
       const res = filterRecipes(recipes, idx, normalizeFilter({ ...emptyFilter(), mat: '蘑菇', qual }, idx));
       expect(res.gap).toBe(true);
       expect(res.ids.size).toBe(0);
     }
+    expect(actual({ mat: '蘑菇', qual: '普通' }).length).toBeGreaterThan(0);
     expect(actual({ mat: '蘑菇' }).length).toBeGreaterThan(0);
     expect(actual({ mat: '蘑菇', qual: '紫', mode: '必需' })).toEqual([]);
     // 荤菜：没有成员。可放 + 紫是缺口；必需 + 紫能查到点名要紫色荤菜的菜
@@ -147,7 +149,7 @@ test.describe('菜谱筛选（纯函数）', () => {
     expect(purpleTomato.length).toBeGreaterThan(0);
     for (const n of purpleTomato) expect(actual({ mat: '番茄', qual: '金' })).toContain(n);
     expect(actual({ mat: '番茄', qual: '紫', mode: '必需' }).sort()).toEqual(purpleTomato.sort());
-    // 奶：没有成员，也没有品质；不限稀有度时就是用到奶的菜
+    // 奶：没有成员，自己是蓝色；不限稀有度时就是用到奶的菜，选普通是缺口
     expect(idx.pools.get('奶').map((it) => it.id)).toEqual(['奶']);
     const withMilk = recipes.filter((r) => r.slots.some((s) => s.group === '奶' || s.options.includes('奶'))).map((r) => r.name);
     expect(actual({ mat: '奶' })).toEqual(withMilk);

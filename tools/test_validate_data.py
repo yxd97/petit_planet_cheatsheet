@@ -197,6 +197,30 @@ class ValidateDataTest(unittest.TestCase):
         self.set_price(0, {"sell": 24, "sell_label": "最高售价"})
         self.assert_fails("items.json [0]（id=番茄）.price", "sell_label")
 
+    # ---------------------------------------------------------------- 烹饪提示 cook_warning
+    def test_cook_warning_ok(self):
+        # [5] 蓝龙虾：没有大类、不是任何槽位的可选食材时可以写（先从槽位里拿掉）
+        def fn(d):
+            d[5]["cook_warning"] = "烹饪有风险，无法烹饪"
+            d[5]["groups"] = []
+        self.edit("items", fn)
+        self.edit("recipes", lambda d: [s["options"].remove("蓝龙虾") for r in d for s in r["slots"] if "蓝龙虾" in s["options"]])
+        code, out = run(self.data)
+        self.assertEqual(code, 0, out)
+
+    def test_cook_warning_not_empty(self):
+        self.edit("items", lambda d: d[5].update(cook_warning=""))
+        self.assert_fails("items.json [5]（id=蓝龙虾）.cook_warning")
+
+    def test_cook_warning_in_group(self):
+        self.edit("items", lambda d: d[5].update(cook_warning="烹饪有风险，无法烹饪", groups=["龙虾"]))
+        self.assert_fails("items.json（id=蓝龙虾）", "写了 cook_warning（不能做菜），却在食材大类")
+
+    def test_cook_warning_in_slot_options(self):
+        # 示例里番茄龙虾汤的“龙虾”槽位列了蓝龙虾
+        self.edit("items", lambda d: d[5].update(cook_warning="烹饪有风险，无法烹饪", groups=[]))
+        self.assert_fails("recipes.json（id=番茄龙虾汤）槽位 2", "可选食材 蓝龙虾 写了 cook_warning")
+
     def make_assets(self):
         assets = self.tmp / "assets"
         rels = []
