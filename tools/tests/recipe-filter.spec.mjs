@@ -5,6 +5,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {
   QUALITIES, MODES, PARAMS, filterIndex, emptyFilter, normalizeFilter, readFilter, filterParams, activeCount, filterRecipes, difficultyOf,
+  candidates, materialHit,
 } from '../../js/recipe-filter.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
@@ -206,6 +207,22 @@ test.describe('菜谱筛选（纯函数）', () => {
     // 物品的 id 不是素材（没被槽位点名的具体物品）：不认
     expect(readFilter(get({ mat: '月亮鱼' }), idx).mat).toBeNull();
     expect(byId.has('月亮鱼')).toBe(true);
+  });
+
+  test('candidates、materialHit：候选按品质筛；单道菜在两种口径下的判断', () => {
+    const c = candidates(idx, '海鱼', '紫');
+    expect(c.length).toBeGreaterThan(0);
+    expect(c.every((it) => it.quality === '紫' && (it.id === '海鱼' || it.groups.includes('海鱼')))).toBe(true);
+    expect(candidates(idx, '海鱼', null)).toEqual(idx.pools.get('海鱼'));
+    expect(candidates(idx, '不存在', null)).toEqual([]);
+    const r = (name) => recipes.find((x) => x.name === name);
+    const f = (o = {}) => ({ ...emptyFilter(), mat: '海鱼', qual: '紫', ...o });
+    expect(materialHit(r('时鱼汤'), f(), c)).toBe(true); // 鱼 + 鱼，不限品质
+    expect(materialHit(r('梦幻三仙过海鱼'), f(), c)).toBe(false); // 要求金色海鱼
+    expect(materialHit(r('时鱼汤'), f(), [])).toBe(false); // 没有候选就放不进
+    // 必需：不看候选，只看槽位的 group 和品质要求
+    expect(materialHit(r('炙鱼烤虾贝'), f({ mode: '必需' }), [])).toBe(true);
+    expect(materialHit(r('时鱼汤'), f({ mode: '必需' }), c)).toBe(false);
   });
 
   test('生效的条件数', () => {

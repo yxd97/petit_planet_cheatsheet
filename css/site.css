@@ -148,9 +148,10 @@ img{display:block;max-width:100%}
 .flt-tog .n{background:var(--mark);border-color:var(--mark)}
 .flt-tog > .ic:last-child{transition:transform .15s}
 .flt-tog[aria-expanded="true"] > .ic:last-child{transform:rotate(180deg)}
-.flt-count{font-weight:500;font-variant-numeric:tabular-nums}
+.flt-count{padding-right:12px;font-weight:500;font-variant-numeric:tabular-nums}
 .flt-count:empty{margin-left:-8px} /* 没有命中数时不多占一份间距；不用 display:none，读屏才听得到后来写进去的数 */
-.flt-clear{color:var(--sub)}
+/* 清空按钮左边不留内边距（和命中数的间距由 .flt-count 的右内边距补上）：手机上折到第二行时，图标和左边缘对齐 */
+.flt-clear{padding-left:0;color:var(--sub)}
 @media (hover:hover){.flt-clear:hover{color:var(--ink)}}
 .flt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
 .flt-k{font-size:14px;color:var(--sub);line-height:44px;white-space:nowrap}

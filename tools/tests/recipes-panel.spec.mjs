@@ -24,7 +24,7 @@ const shownNames = (page) => cards(page).locator('.nm').allTextContents();
 const toggle = (page) => page.locator('.flt-tog');
 const panel = (page) => page.locator('#rcp-flt');
 const count = (page) => page.locator('.flt-count');
-const select = (page) => page.getByRole('combobox', { name: '素材' });
+const select = (page) => page.getByRole('combobox', { name: '食材' });
 const chip = (page, group, text) => page.getByRole('group', { name: group }).getByRole('button', { name: text, exact: true });
 const clearBtn = (page) => page.getByRole('button', { name: '清空筛选' });
 const sorted = (a) => [...a].sort();
@@ -74,7 +74,7 @@ test('用控件选“海鱼 + 紫”：“能放的菜”“点名要的菜”�
   const errors = watchErrors(page);
   await page.goto('recipes.html');
   await openPanel(page);
-  // 没选素材时不显示稀有度和范围
+  // 没选食材时不显示稀有度和范围
   await expect(page.getByRole('group', { name: '稀有度' })).toBeHidden();
   await expect(page.getByRole('group', { name: '范围' })).toBeHidden();
   await select(page).selectOption('海鱼');
@@ -180,7 +180,7 @@ test('清空筛选：条件全部取消，菜名搜索保留；焦点回到“�
   await clearBtn(page).click();
   expect(params(page)).toEqual({ q: '鱼' });
   await expect(select(page)).toHaveValue('');
-  // 按下的按钮只剩默认的“能放的菜”，它随稀有度、范围两行一起隐藏（没选素材）
+  // 按下的按钮只剩默认的“能放的菜”，它随稀有度、范围两行一起隐藏（没选食材）
   await expect(page.locator('#rcp-flt [aria-pressed="true"]:visible')).toHaveCount(0);
   await expect(page.getByRole('group', { name: '范围' })).toBeHidden();
   await expect(clearBtn(page)).toBeHidden();
@@ -193,24 +193,31 @@ test('清空筛选：条件全部取消，菜名搜索保留；焦点回到“�
   expect(params(page)).toEqual({});
 });
 
-test('暂无资料：选了稀有度而素材没有这一档的品质资料，写“暂无资料”，不显示“0 道”', async ({ page }) => {
+test('资料里没有这一档：选了稀有度而食材没有这一档的品质资料，写“资料里没有紫色的蘑菇”，不显示“0 道”', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(url({ mat: '蘑菇', qual: '紫' }));
   await expect(page.locator('details.rcp')).toHaveCount(recipes.length);
-  await expect(page.getByRole('status').filter({ hasText: '暂无资料' })).toHaveText('紫色的蘑菇暂无资料');
+  // 只在第一行的命中数位置（一直在的实时区域）写这句话，列表区不再写一遍；没有“暂无资料”这种说法
+  await expect(count(page)).toHaveText('资料里没有紫色的蘑菇');
+  await expect(count(page)).toHaveAttribute('role', 'status');
+  await expect(page.getByText('资料里没有紫色的蘑菇')).toHaveCount(1);
+  await expect(page.locator('#rcp-out')).not.toContainText('资料里没有');
+  await expect(page.locator('.rcp-gap')).toHaveCount(0);
   await expect(cards(page)).toHaveCount(0);
-  await expect(count(page)).toHaveText('');
   await expect(page.getByText('没有找到')).toBeHidden();
   await expect(page.locator('main')).not.toContainText('0 道');
   // 换成“点名要的菜”：菜谱的要求是知道的，照常显示（这里是 0 道，写“没有找到”）
   await openPanel(page);
   await chip(page, '范围', '点名要的菜').click();
-  await expect(page.locator('.rcp-gap')).toBeHidden();
+  await expect(page.getByText('资料里没有')).toHaveCount(0);
   await expect(count(page)).toHaveText(`共 ${expected({ mat: '蘑菇', qual: '紫', mode: '必需' }).length} 道`);
   // 取消稀有度：恢复成菜
   await chip(page, '范围', '能放的菜').click();
   await chip(page, '稀有度', '紫').click();
   await expect(cards(page)).toHaveCount(expected({ mat: '蘑菇' }).length);
+  // “普通”那档不加“色”（荤菜没有列成员）
+  await page.goto(url({ mat: '荤菜', qual: '普通' }));
+  await expect(count(page)).toHaveText('资料里没有普通的荤菜');
   expect(errors).toEqual([]);
 });
 
@@ -221,14 +228,14 @@ test('不合法的网址参数安全忽略：照常列出全部菜谱', async ({
   await expect(cards(page)).toHaveCount(recipes.length);
   await expect(count(page)).toHaveText('');
   await expect(toggle(page).locator('.n')).toBeHidden();
-  // 稀有度没有素材时不起作用
+  // 稀有度没有食材时不起作用
   await page.goto('recipes.html?qual=紫&diff=简单');
   await expect(cards(page)).toHaveCount(expected({ diff: ['简单'] }).length);
   await expect(toggle(page).locator('.n')).toHaveText('1');
   expect(errors).toEqual([]);
 });
 
-test('只用键盘：展开面板、选素材、按标签、清空', async ({ page }) => {
+test('只用键盘：展开面板、选食材、按标签、清空', async ({ page }) => {
   await page.goto('recipes.html');
   await expect(page.locator('details.rcp').first()).toBeAttached();
   const box = page.getByRole('searchbox', { name: '搜索菜谱' });
@@ -285,7 +292,8 @@ const SHOTS = [
   ['暂无资料', { mat: '蘑菇', qual: '紫' }],
 ];
 test.describe('截图', () => {
-  test.use({ deviceScaleFactor: DIR ? 2 : 1 });
+  // 减少动态效果：展开面板时箭头不转动画，截图不会截到转了一半的箭头
+  test.use({ deviceScaleFactor: DIR ? 2 : 1, reducedMotion: 'reduce' });
   for (const [label, p] of SHOTS) {
     test(`截图 筛选-${label}`, async ({ page }, info) => {
       test.skip(!DIR, '没有设 SHOTS_DIR');

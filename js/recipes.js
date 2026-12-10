@@ -1,4 +1,4 @@
-// 菜谱页：顶部搜索框即时过滤菜谱（菜名或别名包含输入就算），下面的筛选面板按素材、稀有度、难度、厨具、分类筛菜，两者叠加。
+// 菜谱页：顶部搜索框即时过滤菜谱（菜名或别名包含输入就算），下面的筛选面板按食材（代码里叫素材，mat）、稀有度、难度、厨具、分类筛菜，两者叠加。
 // 搜索框空着时按难度分节列出（筛选后只留命中的菜，空的节不显示）；有搜索词时按匹配程度排成一列。
 // 每道菜默认是紧凑的一行（图标、菜名、厨具、体力），点开展开完整配方；搜到唯一一道或菜名完全相同时直接展开。
 // 网址跟着页面状态走：?q= 是搜索词（点开一道菜时是它的菜名），筛选条件写在 mat、qual、mode、diff、ware、cat 里（见 js/recipe-filter.js）。
@@ -86,7 +86,7 @@ function materialSelect() {
 }
 
 const ROWS = [
-  ['mat', '素材', materialSelect()],
+  ['mat', '食材', materialSelect()], // 页面上叫“食材”，和下拉框分组、菜谱详情一致；代码里仍叫素材（mat）
   ['qual', '稀有度', chipsHtml('qual', QUALITIES)],
   ['mode', '范围', chipsHtml('mode', MODES, MODE_TEXT)],
   ['diff', '难度', chipsHtml('diff', idx.difficulties)],
@@ -96,7 +96,7 @@ const ROWS = [
 
 filterBox.innerHTML = `<div class="flt-bar">
     <button class="chip plain flt-tog" type="button" aria-controls="rcp-flt">${icon('funnel')}<span class="t">筛选</span><span class="n" aria-hidden="true" hidden></span><span class="vh"></span>${icon('down')}</button>
-    <span class="flt-count" aria-live="polite"></span>
+    <span class="flt-count" role="status"></span>
     <button class="chip plain flt-clear" type="button" hidden>${icon('x')}<span class="t">清空筛选</span></button>
   </div>
   <div class="flt" id="rcp-flt">${ROWS.map(([key, label, html]) =>
@@ -194,11 +194,10 @@ for (const card of cards) {
 const sectionTitles = [...SECTION_ORDER, ...new Set(cards.map((c) => c.section).filter((s) => !SECTION_ORDER.includes(s)))];
 out.innerHTML = `<div class="rcp-secs">${sectionTitles.map((t) =>
   `<section class="sec"><h2><span class="hl">${esc(t)}</span></h2><div class="rcp-list" data-sec="${esc(t)}"></div></section>`).join('')}</div>
-  <div class="rcp-list rcp-hits" hidden></div><p class="none rcp-empty" hidden>没有找到</p><p class="none rcp-gap" role="status" hidden></p>`;
+  <div class="rcp-list rcp-hits" hidden></div><p class="none rcp-empty" hidden>没有找到</p>`;
 const secs = out.querySelector('.rcp-secs');
 const hitsBox = out.querySelector('.rcp-hits');
 const empty = out.querySelector('.rcp-empty');
-const gapEl = out.querySelector('.rcp-gap');
 const lists = new Map([...out.querySelectorAll('[data-sec]')].map((el) => [el.dataset.sec, el]));
 for (const c of cards) lists.get(c.section).append(c.el);
 
@@ -209,9 +208,6 @@ function apply() {
     c.el.open = false;
     c.el.hidden = Boolean(ids) && !ids.has(c.r.id);
   }
-  // 选了稀有度、素材却没有这一档的品质资料：写“暂无资料”，不显示成“0 道菜”
-  gapEl.hidden = !gap;
-  gapEl.textContent = gap ? `${qualityText(state.qual)}的${names.get(state.mat)}暂无资料` : '';
   let shown;
   if (gap) {
     secs.hidden = true;
@@ -235,7 +231,11 @@ function apply() {
     // 只搜到一道，或菜名完全相同（分享的网址就是这样）：直接展开
     if (hits.length === 1 || hits[0]?.[0] === 0) expand(hits[0][1]);
   }
-  countEl.textContent = shown != null && (q || activeCount(state)) ? `共 ${shown} 道` : '';
+  // 第一行的命中数是一直在的实时区域（role="status"）：结果变了读屏就会读，面板展开时也在第一屏。
+  // 选了稀有度，而素材的候选里没有这一档：只在这里写“资料里没有紫色的蘑菇”，列表区空着，不显示成“0 道菜”。
+  // 数据分不出“游戏里本来没有这一档”和“缺资料”，这句话两种情况都说得通
+  countEl.textContent = gap ? `资料里没有${qualityText(state.qual)}的${names.get(state.mat)}`
+    : shown != null && (q || activeCount(state)) ? `共 ${shown} 道` : '';
 }
 
 onInput(input, () => {
