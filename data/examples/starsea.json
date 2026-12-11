@@ -6,7 +6,7 @@
     "season": null,
     "neighbors": [],
     "overview": [
-      { "label": "通用产出", "items": ["露芽", "树胶"], "note": "示例省略了“漂流流星”", "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
+      { "label": "通用产出", "items": ["露芽", "树胶"], "note": "示例省略了“旅行漂流星”", "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
       { "label": "花卉", "items": ["小丽花", "雏菊", "风铃草", "紫罗兰"],
         "uncertain_items": [{ "item": "雏菊", "note": "和别的资料对不上（示例）" }],
         "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } }

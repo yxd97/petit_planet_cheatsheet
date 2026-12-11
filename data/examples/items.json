@@ -53,9 +53,9 @@
     "source": { "wiki": ["https://wiki.biligame.com/xbgd/苹果", "https://wiki.biligame.com/xbgd/星屿产出"], "wiki_says_datamined": true }
   },
   { "id": "苹果树", "name": "苹果树", "kind": "物品", "category": "树木", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "island": "礁石屿", "source": { "refs": "exploration/new/H83.jpg" } }], "source": { "wiki": "https://wiki.biligame.com/xbgd/苹果树" } },
-  { "id": "树胶", "name": "树胶", "kind": "物品", "category": "材料", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "note": "区内通用产出" }, { "type": "星屿产出", "region": "H84", "note": "区内通用产出" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
+  { "id": "树胶", "name": "树胶", "kind": "物品", "category": "材料", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "note": "在星屿上砍树会掉" }, { "type": "星屿产出", "region": "H84", "note": "在星屿上砍树会掉" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
   { "id": "石块", "name": "石块", "kind": "物品", "category": "材料", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83" }, { "type": "星屿产出", "region": "H84" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
-  { "id": "露芽", "name": "露芽", "kind": "物品", "category": "货币", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "note": "区内通用产出" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/露芽" } },
+  { "id": "露芽", "name": "露芽", "kind": "物品", "category": "货币", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "note": "在星屿上找到旅行漂流星会给" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/露芽" } },
   { "id": "紫罗兰", "name": "紫罗兰", "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "island": "礁石屿", "note": "限定：三色", "source": { "refs": "exploration/new/H83.jpg" } }], "source": { "wiki": "https://wiki.biligame.com/xbgd/紫罗兰" } },
   { "id": "风铃草", "name": "风铃草", "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H84", "island": "雪泉屿", "note": "限定：三色", "source": { "refs": "exploration/new/H84.jpg" } }], "source": { "wiki": "https://wiki.biligame.com/xbgd/风铃草" } },
   { "id": "雏菊", "name": "雏菊", "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "note": "区概览“花卉”一栏列出，没写具体星屿；待确认：和别的资料对不上（示例）" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },

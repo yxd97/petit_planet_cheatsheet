@@ -136,7 +136,7 @@
             "recommended": { "description": "星海图推荐先去的岛（有 order 的岛）为 true。", "type": "boolean" },
             "order": { "description": "可选。推荐顺序：1 = 首站，2 = 第 2 站，3 = 第 3 站。同一区里不重复。", "type": "integer", "minimum": 1 },
             "drift_stars": {
-              "description": "可选。这座岛上漂流星的编号（星海图上的数字）。页面上这东西叫“漂流流星”（物品 id）。",
+              "description": "可选。这座岛上旅行漂流星的编号（星海图上的数字）。指的是物品“旅行漂流星”。",
               "type": "array",
               "items": { "type": "integer", "minimum": 1 },
               "minItems": 1,
