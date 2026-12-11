@@ -50,5 +50,109 @@
     ],
     "notes": [],
     "source": { "wiki": "https://wiki.biligame.com/xbgd/矮牵牛" }
+  },
+  {
+    "id": "雏菊",
+    "name": "雏菊",
+    "aliases": [],
+    "origin": "禾夏初始花种",
+    "season": null,
+    "colors": [
+      { "id": "白", "name": "白雏菊", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/白雏菊" } },
+      { "id": "黄", "name": "黄雏菊", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/黄雏菊" } },
+      { "id": "淡粉", "name": "淡粉雏菊", "quality": "蓝", "source": { "wiki": "https://wiki.biligame.com/xbgd/淡粉雏菊" } },
+      { "id": "堇紫", "name": "堇紫雏菊", "quality": "紫", "source": { "wiki": "https://wiki.biligame.com/xbgd/堇紫雏菊" } },
+      { "id": "青夏", "name": "青夏雏菊", "quality": "蓝", "source": { "wiki": "https://wiki.biligame.com/xbgd/青夏雏菊" } }
+    ],
+    "recipes": [],
+    "notes": [],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/雏菊" }
+  },
+  {
+    "id": "百合",
+    "name": "百合",
+    "aliases": [],
+    "origin": "禾夏初始花种",
+    "season": null,
+    "colors": [
+      { "id": "白", "name": "白百合", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/白百合" } },
+      { "id": "青", "name": "青百合", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/青百合" } },
+      { "id": "黑绒", "name": "黑绒百合", "quality": "紫", "source": { "wiki": "https://wiki.biligame.com/xbgd/黑绒百合" } }
+    ],
+    "recipes": [],
+    "notes": [],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/百合" }
+  },
+  {
+    "id": "帝王花",
+    "name": "帝王花",
+    "aliases": [],
+    "origin": "塔法初始花种",
+    "season": null,
+    "colors": [
+      { "id": "白", "name": "白帝王花", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/白帝王花" } },
+      { "id": "红", "name": "红帝王花", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/红帝王花" } },
+      { "id": "紫", "name": "紫帝王花", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/紫帝王花" } },
+      { "id": "炽霞", "name": "炽霞帝王花", "quality": "紫", "source": { "wiki": "https://wiki.biligame.com/xbgd/炽霞帝王花" } },
+      { "id": "瑰茶", "name": "瑰茶帝王花", "quality": "蓝", "source": { "wiki": "https://wiki.biligame.com/xbgd/瑰茶帝王花" } }
+    ],
+    "recipes": [],
+    "notes": [],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/帝王花" }
+  },
+  {
+    "id": "向日葵",
+    "name": "向日葵",
+    "aliases": [],
+    "origin": "塔法初始花种",
+    "season": null,
+    "colors": [
+      { "id": "红", "name": "红向日葵", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/红向日葵" } },
+      { "id": "黄", "name": "黄向日葵", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/黄向日葵" } },
+      { "id": "绿", "name": "绿向日葵", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/绿向日葵" } }
+    ],
+    "recipes": [],
+    "notes": [],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/向日葵" }
+  },
+  {
+    "id": "朱顶红",
+    "name": "朱顶红",
+    "aliases": [],
+    "origin": "塔法初始花种",
+    "season": null,
+    "colors": [
+      { "id": "红", "name": "红朱顶红", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/红朱顶红" } },
+      { "id": "橘", "name": "橘朱顶红", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/橘朱顶红" } }
+    ],
+    "recipes": [],
+    "notes": [],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/朱顶红" }
+  },
+  {
+    "id": "风铃草",
+    "name": "风铃草",
+    "aliases": [],
+    "origin": "星海花种花卉",
+    "season": null,
+    "colors": [
+      { "id": "淡蓝", "name": "淡蓝风铃草", "quality": "蓝", "source": { "wiki": "https://wiki.biligame.com/xbgd/淡蓝风铃草" } }
+    ],
+    "recipes": [],
+    "notes": [],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/风铃草" }
+  },
+  {
+    "id": "小丽花",
+    "name": "小丽花",
+    "aliases": [],
+    "origin": "星海花种花卉",
+    "season": null,
+    "colors": [
+      { "id": "嫣紫", "name": "嫣紫小丽花", "quality": "紫", "source": { "wiki": "https://wiki.biligame.com/xbgd/嫣紫小丽花" } }
+    ],
+    "recipes": [],
+    "notes": [],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/小丽花" }
   }
 ]

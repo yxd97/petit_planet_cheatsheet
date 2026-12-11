@@ -8,7 +8,7 @@
 
 | 约定 | 说明 |
 |---|---|
-| 文件格式 | UTF-8 JSON。`sources.json` 是对象，其余文件都是数组，一条记录一个元素 |
+| 文件格式 | UTF-8 JSON。`sources.json`、`dye.json` 是对象，其余文件都是数组，一条记录一个元素 |
 | 谁来改 | `guides.json` 是手写的，直接改；其余文件由仓库外的整理脚本生成，不要手改 |
 | `id` | 用 wiki 正名（中文）。不能有空白和 `/ \ ? # % &`。图标路径由 id 推出，数据里不存路径 |
 | `name` | 页面上显示的名称，用 wiki 正名 |
@@ -449,6 +449,80 @@
   "wiki_says_datamined": true, "note": "文件页说明：客户端解包图标（Texture2D/Sprite）" }
 ```
 
+## dye.json 染发
+
+鲜花染发：10 种发色各用哪些花、9 种颜色的花两两混染的结果、每个花色能染什么。内容取自两张染发图（`dying/single-color.jpg` 单染、`dying/mixing.jpg` 混染），普通品质的花再按图上的规则推广到同色的花，花的颜色取 wiki 花色页的“颜色”字段。
+
+一个对象，有 5 个键：
+
+| 键 | 说明 |
+|---|---|
+| `hair_colors` | 10 种发色，固定按这个顺序：`白色` `红色` `粉色` `紫色` `蓝色` `青色` `绿色` `黄色` `橙色` `黑色`。发色指色系：图上说“选定色系后，6 个具体发色各有 1/6 的概率”，6 个具体发色叫什么图上没写，本文件不收 |
+| `rules` | 图上的文字规则，原文照录：`{ "id", "text", "example", "source" }`。`id` 是 `概率` / `混染` / `同色替换`；`example` 只有 `同色替换` 有：`{ "from": "红朱顶红", "to": "红帝王花" }`，是图上举的例子 |
+| `by_hair` | 每种发色一条，照单染图写：`{ "hair", "preferred", "alternatives", "more_combos", "source" }`，见下 |
+| `mixing` | 混染表：`{ "count_each", "base", "pairs", "source" }`，见下 |
+| `by_flower` | 每个有资料的花色一条：`{ "item", "flower_color", "single", "mix", "source" }`，见下。没有条目的花色就是暂无资料 |
+
+用一种花写成 `{ "item": 花色全名, "count": 朵数 }`。花色全名就是物品 id，也是 `flowers.json` 的 `colors[].name`（如 `淡粉雏菊`）。朵数是正整数。
+
+**`by_hair[]`：每种发色的做法（单染图）**
+
+| 字段 | 说明 |
+|---|---|
+| `hair` | 发色 |
+| `preferred` | 图上“优先用的基础花”。一项 = 单用这一种；两项 = 两种一起用（图上用“+”连接，如橙色是白雏菊 30 朵 + 黄雏菊 30 朵） |
+| `alternatives` | 图上“手上有这些也能单用”。每一项单独用（图上写“或”的是任选一种） |
+| `more_combos` | 图上另写的“也能这样染”，每一项是一起用的两种花。现在只有黑色有：紫帝王花 30 朵 + 红帝王花 30 朵。没有写 `[]` |
+
+**`mixing`：混染表（混染图）**
+
+| 字段 | 说明 |
+|---|---|
+| `count_each` | 每种花放几朵：30 |
+| `base` | 九种颜色各自的基础花（表的行），按表的顺序：`[{ "color": "白色", "item": "白雏菊" }, …]`。花的颜色只有九种，没有黑色 |
+| `pairs` | 36 对：`{ "colors": [颜色, 颜色], "hair": 发色 }`。两种不同颜色的花各放 `count_each` 朵，染出 `hair`。每对只写一次（图上的表两侧相同，`白色 × 红色` 和 `红色 × 白色` 是同一格）。同一种颜色的两朵不算混染 |
+
+**`by_flower[]`：每个花色能染什么**
+
+| 字段 | 说明 |
+|---|---|
+| `item` | 花色全名（物品 id） |
+| `flower_color` | 花的颜色，九种之一。参与混染的花才写；不参与混染的写 `null` |
+| `single` | 单染：`{ "hair", "count", "basis" }`，用 `count` 朵这种花染出 `hair` |
+| `mix` | 参与混染写 `{ "basis" }`：混染时等同于 `mixing.base` 里同色的那朵基础花，结果查 `mixing.pairs`。不参与混染写 `null` |
+
+`basis` 是依据，只有两个值：
+
+- `图上写明`：染发图上直接写着。单染：花出现在单染图的“优先用”（单用）或“也能单用”里。混染：花是混染表的 9 种基础花之一，或是“同色替换”例子里点名的花（红帝王花）。
+- `同色互换`：图上没点名，按图上的规则“用同色的基础花替换，仍是 30 朵”推出来的。
+
+推导规则（只对普通品质的花）：
+
+1. 花的颜色取 wiki 花色页的“颜色”字段。只写了一种颜色、而且是九种之一的才推；写了两种颜色或没有这个字段的不推（现在 42 个普通花色都是单色，都在九种之内）。
+2. 普通花单染 30 朵，染出和花的颜色同名的发色（白色的花染白色……）。
+3. 普通花参与混染，等同于混染表里同色的基础花。
+4. 图上点了名的普通花，按颜色推出来的结果和图上逐条一致。
+5. 推出来的条目不标待确认，也不估算图上没有的数字。
+
+这一轮不收：
+
+- 蓝品、紫品：只收图上点了名的 10 个（单染 3 朵或 2 朵）。它们不参与混染（`flower_color`、`mix` 为 `null`）。其余蓝品、紫品没有条目。
+- 金品：没有条目。金品花用来挑染，是另一个机制，本站暂未收录。
+- 黑色：没有同名颜色的花。染黑色只有图上写的办法：混染表里的 4 对、单染图上的两种搭配、嫣紫小丽花 2 朵。
+
+示例（三个花色）：
+
+```json
+{ "item": "白百合", "flower_color": "白色", "single": { "hair": "白色", "count": 30, "basis": "图上写明" },
+  "mix": { "basis": "同色互换" },
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/白百合", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"] } }
+{ "item": "红向日葵", "flower_color": "红色", "single": { "hair": "红色", "count": 30, "basis": "同色互换" },
+  "mix": { "basis": "同色互换" },
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/红向日葵", "refs": "dying/mixing.jpg" } }
+{ "item": "淡粉雏菊", "flower_color": null, "single": { "hair": "粉色", "count": 3, "basis": "图上写明" },
+  "mix": null, "source": { "refs": "dying/single-color.jpg" } }
+```
+
 ---
 
 ## 校验
@@ -473,12 +547,14 @@ python tools/test_validate_data.py                  # 校验脚本自测
    - 星屿 `output_notes` 的 `item` → 同一星屿的 `outputs`。
    - 区概览 `uncertain_items` 的 `item` → 同一栏的 `items`；星门的 `to`、`limited.entry_region` → `starsea.json` 的区。
    - 同一区里星屿的 `order`、`drift_stars` 不重复；有 `order` 的星屿 `recommended` 必须为 `true`。
+   - `dye.json`：用到的花色 → `flowers.json` 的花色全名。
    - `guides.json`：布局格子里的代号 → 同一篇的 `legend`；每个布局各行一样长；有空格时必须写 `empty`。
    - 被引用的文件还不存在时（数据分批合成），跳过这类检查并打印“提示”。
 4. 一种作物是菜谱槽位的大类（如“百香果”）时，它的每个形态的 `groups` 都要包含它。形态按名字认：类别为 `作物`、id 以这种作物的 id 结尾（如 `瘦小百香果`、`梦幻果王百香果`）。
 5. 写了 `cook_warning` 的物品不能在任何食材大类里（`groups` 为空），也不能是菜谱槽位的可选食材。
 6. 物品价格（`price`）：大类（`kind` 为 `大类`）不能有 `price`；只写上面列出的四个键；数都是正整数（`24.0` 这种写法也不收）；`sell_stars` 正好三个、从 1 星到 3 星不减；`buy` 和 `buy_what` 成对出现；`sell` 和 `sell_stars` 不同时写；`buy_what` 为 `种子` 的只能是作物。
-7. `--check-assets`：每道菜、每个品种、每个花色的图标必须存在（路径见“图标路径”）；其他物品没有图标不算错，但 `has_icon` 为 `true` 的必须有文件、有文件的 `has_icon` 必须为 `true`；`sources.json` 的 `assets` 和 `site/assets` 下的文件一一对应。
+7. 染发（`dye.json`）：`hair_colors` 是固定的 10 种、按固定顺序；`by_hair` 每种发色正好一条；`mixing.base` 按顺序是九种颜色各一种；`mixing.pairs` 的 36 对齐全，没有重复（反过来写的也算重复），没有同色配同色；用到的花色都是 `flowers.json` 的花色全名；`by_flower` 不重复、没有金品；蓝品、紫品的 `mix` 是 `null`；`flower_color` 和 `mix` 同为 `null` 或同不为 `null`；写了 `flower_color` 的，单染的发色和它同名。朵数是正整数、`basis` 只能是两个值，由 schema 查。`flowers.json` 不在时跳过和它有关的检查。
+8. `--check-assets`：每道菜、每个品种、每个花色的图标必须存在（路径见“图标路径”）；其他物品没有图标不算错，但 `has_icon` 为 `true` 的必须有文件、有文件的 `has_icon` 必须为 `true`；`sources.json` 的 `assets` 和 `site/assets` 下的文件一一对应。
 
 有错误时，每条错误打印一行（哪个文件、哪条记录、什么问题），退出码 1。
 

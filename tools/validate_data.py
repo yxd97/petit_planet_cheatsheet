@@ -16,12 +16,17 @@
    星海：区概览的待确认条目 → 同一栏的条目；星门通向的区、限时区的入口区 → starsea.json；
    同一区里推荐顺序、漂流星编号不重复；有推荐顺序的星屿 recommended 为 true；
    攻略（guides.json）布局格子里的代号 → 同一篇的图例，每行一样长，有空格时必须写空格的含义。
+   染发（dye.json）：用到的花色 → flowers.json 的花色全名；见 check_dye。
    一种作物是菜谱槽位的大类时，它的每个形态（类别为作物、id 以作物 id 结尾）的 groups 都要包含它。
    写了 cook_warning（不能做菜）的物品不能在任何食材大类里，也不能是菜谱槽位的可选食材。
    被引用的文件不存在时，跳过这类检查并打印提示（数据分批合成时会出现）。
 4. 物品价格（price）：大类不能有价格；数是整数，星级售价从 1 星到 3 星不减，buy_what 为“种子”的只能是作物。
    正整数、三个星级价、buy 和 buy_what 成对，由 schema 查。
-5. --check-assets：每道菜（dishes/<菜谱 id>）、每个品种（flowers/<品种 id>）、每个花色（items/<花色全名>）
+5. 染发（dye.json）：发色是固定的 10 种、按固定顺序；每种发色一条做法；混染表的基础花是九种颜色各一种；
+   36 对两两组合齐全、不重复（A×B 和 B×A 只写一次，所以对称）；花色条目不重复、不是金品；
+   不参与混染的（蓝品、紫品）不写花的颜色；参与混染的写了花的颜色，单染染出同名发色。
+   朵数是正整数、依据只能是“图上写明”“同色互换”，由 schema 查。
+6. --check-assets：每道菜（dishes/<菜谱 id>）、每个品种（flowers/<品种 id>）、每个花色（items/<花色全名>）
    的图标必须存在；其他物品没有图标不算错，但 has_icon 为 true 的物品必须有图标，有图标的物品 has_icon 必须为 true；
    sources.json 的 assets 和 site/assets 下的文件一一对应。
 """
@@ -34,7 +39,9 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 SITE = Path(__file__).resolve().parents[1]
-FILES = ["recipes", "items", "flowers", "flower-guides", "crops", "guides", "starsea", "names", "sources"]
+FILES = ["recipes", "items", "flowers", "flower-guides", "crops", "guides", "starsea", "names", "sources", "dye"]
+HAIR = ["白色", "红色", "粉色", "紫色", "蓝色", "青色", "绿色", "黄色", "橙色", "黑色"]  # 染发图的顺序
+FLOWER_COLORS = HAIR[:9]  # 混染表的九种花的颜色，没有黑色
 ICON_EXT = ".webp"
 
 
@@ -239,6 +246,70 @@ def check_prices(d, rep):
             rep.err(w, f"buy_what 为“种子”的只能是作物，这个物品的类别是 {x.get('category')}")
 
 
+def check_dye(d, rep, notes):
+    """染发：schema 查不了的组合约束。"""
+    dye = d.get("dye")
+    if dye is None:
+        return
+    w = "dye.json"
+    if dye["hair_colors"] != HAIR:
+        rep.err(f"{w}.hair_colors", f"要按这个顺序写 10 种发色：{'、'.join(HAIR)}")
+    hairs = [h["hair"] for h in dye["by_hair"]]
+    dup_ids(f"{w}.by_hair", hairs, rep)
+    for h in HAIR:
+        if h not in hairs:
+            rep.err(f"{w}.by_hair", f"缺少发色：{h}")
+    mx = dye["mixing"]
+    if [b["color"] for b in mx["base"]] != FLOWER_COLORS:
+        rep.err(f"{w}.mixing.base", f"要按这个顺序写九种颜色各一种基础花：{'、'.join(FLOWER_COLORS)}")
+    seen = set()
+    for p in mx["pairs"]:
+        a, b = p["colors"]
+        if a == b:
+            rep.err(f"{w}.mixing.pairs", f"同一种颜色不算混染：{a} × {b}")
+            continue
+        key = frozenset((a, b))
+        if key in seen:
+            rep.err(f"{w}.mixing.pairs", f"重复（A×B 和 B×A 只写一次）：{a} × {b}")
+        seen.add(key)
+    for i, a in enumerate(FLOWER_COLORS):
+        for b in FLOWER_COLORS[i + 1:]:
+            if frozenset((a, b)) not in seen:
+                rep.err(f"{w}.mixing.pairs", f"缺少一对：{a} × {b}")
+
+    flowers = d.get("flowers")
+    quality = {c["name"]: c["quality"] for f in flowers for c in f["colors"]} if flowers is not None else None
+    if quality is None:
+        notes.append("缺少 flowers.json，跳过 dye.json 里“花色存在、品质”的检查")
+
+    def need_flower(where, item):
+        if quality is not None and item not in quality:
+            rep.err(where, f"花色不存在（不是 flowers.json 的花色全名）：{item}")
+
+    for h in dye["by_hair"]:
+        for u in [*h["preferred"], *h["alternatives"], *[x for c in h["more_combos"] for x in c]]:
+            need_flower(f"{w}（发色={h['hair']}）", u["item"])
+    for b in mx["base"]:
+        need_flower(f"{w}.mixing.base（{b['color']}）", b["item"])
+    for r in dye["rules"]:
+        for item in r.get("example", {}).values():
+            need_flower(f"{w}.rules（id={r['id']}）", item)
+
+    dup_ids(f"{w}.by_flower", [e["item"] for e in dye["by_flower"]], rep)
+    for e in dye["by_flower"]:
+        ew = f"{w}（花色={e['item']}）"
+        need_flower(ew, e["item"])
+        q = quality.get(e["item"]) if quality is not None else None
+        if q == "金":
+            rep.err(ew, "金品花不写条目（用来挑染，本站暂未收录）")
+        if (e["flower_color"] is None) != (e["mix"] is None):
+            rep.err(ew, "参与混染的要写花的颜色 flower_color；不参与混染的 flower_color 和 mix 都写 null")
+        if e["mix"] is not None and q in ("蓝", "紫"):
+            rep.err(ew, f"{q}品花不参与混染，mix 要写 null")
+        if e["flower_color"] is not None and e["single"]["hair"] != e["flower_color"]:
+            rep.err(ew, f"花的颜色是 {e['flower_color']}，单染却是 {e['single']['hair']}（同色的花单染出同名发色）")
+
+
 def check_assets(d, assets_dir, rep, notes):
     def need_file(where, rel):
         if not (assets_dir / rel).is_file():
@@ -300,6 +371,7 @@ def main(argv=None):
 
     check_refs(d, rep, notes)
     check_prices(d, rep)
+    check_dye(d, rep, notes)
     if args.check_assets:
         check_assets(d, args.assets_dir, rep, notes)
 

@@ -290,6 +290,107 @@ class ValidateDataTest(unittest.TestCase):
         self.edit("items", lambda d: d[5].update(cook_warning="烹饪有风险，无法烹饪", groups=[]))
         self.assert_fails("recipes.json（id=番茄龙虾汤）槽位 2", "可选食材 蓝龙虾 写了 cook_warning")
 
+    # ---------------------------------------------------------------- 染发 dye.json
+    def edit_flower_entry(self, item, fn):
+        self.edit("dye", lambda d: fn(next(e for e in d["by_flower"] if e["item"] == item)))
+
+    def test_dye_flower_missing(self):
+        self.edit("dye", lambda d: d["by_flower"].append(dict(d["by_flower"][0], item="不存在雏菊")))
+        self.assert_fails("dye.json（花色=不存在雏菊）", "花色不存在")
+
+    def test_dye_hair_item_missing(self):
+        self.edit("dye", lambda d: d["by_hair"][0]["alternatives"].append({"item": "白风铃草", "count": 30}))
+        self.assert_fails("dye.json（发色=白色）", "花色不存在（不是 flowers.json 的花色全名）：白风铃草")
+
+    def test_dye_base_item_missing(self):
+        self.edit("dye", lambda d: d["mixing"]["base"][0].update(item="白雏菊花"))
+        self.assert_fails("dye.json.mixing.base（白色）", "花色不存在")
+
+    def test_dye_hair_not_in_ten(self):
+        self.edit_flower_entry("白雏菊", lambda e: e["single"].update(hair="金色"))
+        self.assert_fails("dye.json [by_flower]", "金色")
+        self.edit("dye", lambda d: d["by_hair"][0].update(hair="银色"))
+        self.assert_fails("dye.json [by_hair].0.hair")
+
+    def test_dye_hair_order(self):
+        self.edit("dye", lambda d: d["hair_colors"].reverse())
+        self.assert_fails("dye.json.hair_colors", "要按这个顺序")
+
+    def test_dye_by_hair_missing_and_dup(self):
+        self.edit("dye", lambda d: d["by_hair"].__setitem__(9, dict(d["by_hair"][8])))
+        self.assert_fails("dye.json.by_hair", "id 重复：橙色", "缺少发色：黑色")
+
+    def test_dye_black_is_not_flower_color(self):
+        self.edit("dye", lambda d: d["mixing"]["pairs"][0].update(colors=["白色", "黑色"]))
+        self.assert_fails("dye.json [mixing].pairs.0.colors.1")
+
+    def test_dye_pairs_missing(self):
+        self.edit("dye", lambda d: d["mixing"]["pairs"].pop())
+        self.assert_fails("dye.json.mixing.pairs", "缺少一对：黄色 × 橙色")
+
+    def test_dye_pairs_reversed_duplicate(self):
+        # A×B 和 B×A 只写一次：写了反过来的一条（结果不同）也算重复，不对称不可能存下来
+        self.edit("dye", lambda d: d["mixing"]["pairs"].append({"colors": ["红色", "白色"], "hair": "黑色"}))
+        self.assert_fails("dye.json.mixing.pairs", "重复（A×B 和 B×A 只写一次）：红色 × 白色")
+
+    def test_dye_pair_same_color(self):
+        self.edit("dye", lambda d: d["mixing"]["pairs"][0].update(colors=["白色", "白色"]))
+        self.assert_fails("dye.json.mixing.pairs", "同一种颜色不算混染", "缺少一对：白色 × 红色")
+
+    def test_dye_base_order(self):
+        self.edit("dye", lambda d: d["mixing"]["base"].reverse())
+        self.assert_fails("dye.json.mixing.base", "九种颜色")
+
+    def test_dye_count_positive_int(self):
+        self.edit_flower_entry("淡粉雏菊", lambda e: e["single"].update(count=0))
+        self.assert_fails("dye.json [by_flower]", "single.count")
+        self.edit_flower_entry("淡粉雏菊", lambda e: e["single"].update(count=2.5))
+        self.assert_fails("dye.json [by_flower]", "single.count")
+        self.edit("dye", lambda d: d["by_hair"][0]["preferred"][0].update(count=-30))
+        self.assert_fails("dye.json [by_hair].0.preferred.0.count")
+        self.edit("dye", lambda d: d["mixing"].update(count_each=0))
+        self.assert_fails("dye.json [mixing].count_each")
+
+    def test_dye_basis_enum(self):
+        self.edit_flower_entry("青月季", lambda e: e["single"].update(basis="推测"))
+        self.assert_fails("dye.json [by_flower]", "single.basis")
+        self.edit_flower_entry("青月季", lambda e: e["single"].update(basis="同色互换") or e["mix"].update(basis="估算"))
+        self.assert_fails("dye.json [by_flower]", ".mix", "估算")
+
+    def test_dye_duplicate_flower(self):
+        self.edit("dye", lambda d: d["by_flower"].append(dict(d["by_flower"][0])))
+        self.assert_fails("dye.json.by_flower", "id 重复")
+
+    def test_dye_gold_rejected(self):
+        self.edit("flowers", lambda d: d[0]["colors"].append(
+            {"id": "金", "name": "金月季", "quality": "金", "source": {"wiki": "https://wiki.biligame.com/xbgd/月季"}}))
+        self.edit("dye", lambda d: d["by_flower"].append(
+            {"item": "金月季", "flower_color": None, "single": {"hair": "黄色", "count": 1, "basis": "图上写明"},
+             "mix": None, "source": {"refs": "dying/single-color.jpg"}}))
+        self.assert_fails("dye.json（花色=金月季）", "金品花不写条目")
+
+    def test_dye_blue_purple_not_mixing(self):
+        self.edit_flower_entry("黑绒月季", lambda e: e.update(flower_color="紫色", mix={"basis": "同色互换"}, single=dict(e["single"], hair="紫色")))
+        self.assert_fails("dye.json（花色=黑绒月季）", "紫品花不参与混染")
+
+    def test_dye_mix_needs_flower_color(self):
+        self.edit_flower_entry("青月季", lambda e: e.update(flower_color=None))
+        self.assert_fails("dye.json（花色=青月季）", "参与混染的要写花的颜色")
+
+    def test_dye_same_color_single(self):
+        self.edit_flower_entry("青月季", lambda e: e["single"].update(hair="蓝色"))
+        self.assert_fails("dye.json（花色=青月季）", "单染却是 蓝色")
+
+    def test_dye_unknown_field(self):
+        self.edit_flower_entry("青月季", lambda e: e.update(uncertain=True))
+        self.assert_fails("dye.json [by_flower]", "uncertain")
+
+    def test_dye_without_flowers_skips(self):
+        (self.data / "flowers.json").unlink()
+        code, out = run(self.data)
+        self.assertEqual(code, 0, out)
+        self.assertIn("缺少 flowers.json，跳过 dye.json", out)
+
     def make_assets(self):
         assets = self.tmp / "assets"
         rels = []

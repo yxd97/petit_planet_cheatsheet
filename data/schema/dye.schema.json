@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xbgd.invalid/schema/dye.schema.json",
+  "title": "染发 dye.json",
+  "description": "鲜花染发：10 种发色、每种发色的做法、9 种花的颜色两两混染的结果、每个花色能染什么。说明见 data/README.md“dye.json 染发”。",
+  "$defs": {
+    "hair": {
+      "description": "发色（色系）。",
+      "enum": ["白色", "红色", "粉色", "紫色", "蓝色", "青色", "绿色", "黄色", "橙色", "黑色"]
+    },
+    "flowerColor": {
+      "description": "花的颜色：混染表的九种。没有黑色。",
+      "enum": ["白色", "红色", "粉色", "紫色", "蓝色", "青色", "绿色", "黄色", "橙色"]
+    },
+    "count": { "description": "朵数，正整数。", "type": "integer", "minimum": 1 },
+    "basis": {
+      "description": "依据：图上写明 = 染发图上直接写着；同色互换 = 按图上的规则“用同色的基础花替换，仍是 30 朵”推出来的。",
+      "enum": ["图上写明", "同色互换"]
+    },
+    "use": {
+      "description": "用一种花：花色全名（物品 id）和朵数。",
+      "type": "object",
+      "properties": {
+        "item": { "$ref": "common.schema.json#/$defs/id" },
+        "count": { "$ref": "#/$defs/count" }
+      },
+      "required": ["item", "count"],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "hair_colors": {
+      "description": "10 种发色，按染发图的顺序。",
+      "type": "array",
+      "items": { "$ref": "#/$defs/hair" },
+      "minItems": 10,
+      "maxItems": 10,
+      "uniqueItems": true
+    },
+    "rules": {
+      "description": "染发图上的文字规则，原文照录。",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "description": "概率 / 混染 / 同色替换。", "$ref": "common.schema.json#/$defs/id" },
+          "text": { "description": "原文。", "type": "string", "minLength": 1 },
+          "example": {
+            "description": "图上举的替换例子：from 可以换成 to。",
+            "type": "object",
+            "properties": {
+              "from": { "$ref": "common.schema.json#/$defs/id" },
+              "to": { "$ref": "common.schema.json#/$defs/id" }
+            },
+            "required": ["from", "to"],
+            "additionalProperties": false
+          },
+          "source": { "$ref": "common.schema.json#/$defs/source" }
+        },
+        "required": ["id", "text", "source"],
+        "additionalProperties": false
+      }
+    },
+    "by_hair": {
+      "description": "每种发色一条，照单色染发图写。",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "hair": { "$ref": "#/$defs/hair" },
+          "preferred": {
+            "description": "优先用的基础花。一种时单用；两种时一起用（各放这么多朵）。",
+            "type": "array",
+            "items": { "$ref": "#/$defs/use" },
+            "minItems": 1,
+            "maxItems": 2
+          },
+          "alternatives": {
+            "description": "手上有这些也能单用：每一项单独用。",
+            "type": "array",
+            "items": { "$ref": "#/$defs/use" }
+          },
+          "more_combos": {
+            "description": "图上另写的“也能这样染”：每一项是一起用的两种花。",
+            "type": "array",
+            "items": { "type": "array", "items": { "$ref": "#/$defs/use" }, "minItems": 2, "maxItems": 2 }
+          },
+          "source": { "$ref": "common.schema.json#/$defs/source" }
+        },
+        "required": ["hair", "preferred", "alternatives", "more_combos", "source"],
+        "additionalProperties": false
+      }
+    },
+    "mixing": {
+      "description": "混染表：两种颜色的花各放 count_each 朵，染出 hair。",
+      "type": "object",
+      "properties": {
+        "count_each": { "$ref": "#/$defs/count" },
+        "base": {
+          "description": "九种颜色各自的基础花（混染表的行），按表的顺序。",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "color": { "$ref": "#/$defs/flowerColor" },
+              "item": { "$ref": "common.schema.json#/$defs/id" }
+            },
+            "required": ["color", "item"],
+            "additionalProperties": false
+          },
+          "minItems": 9,
+          "maxItems": 9
+        },
+        "pairs": {
+          "description": "36 对，每对只写一次（两种不同的颜色）。",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "colors": { "type": "array", "items": { "$ref": "#/$defs/flowerColor" }, "minItems": 2, "maxItems": 2 },
+              "hair": { "$ref": "#/$defs/hair" }
+            },
+            "required": ["colors", "hair"],
+            "additionalProperties": false
+          }
+        },
+        "source": { "$ref": "common.schema.json#/$defs/source" }
+      },
+      "required": ["count_each", "base", "pairs", "source"],
+      "additionalProperties": false
+    },
+    "by_flower": {
+      "description": "每个有资料的花色一条。没有条目的花色 = 暂无资料。",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": { "description": "花色全名，也就是物品 id（flowers.json 的 colors[].name）。", "$ref": "common.schema.json#/$defs/id" },
+          "flower_color": {
+            "description": "花的颜色（九种之一）。只有参与混染的花写；不参与混染的写 null。",
+            "anyOf": [{ "$ref": "#/$defs/flowerColor" }, { "type": "null" }]
+          },
+          "single": {
+            "description": "单染：用 count 朵这种花，染出 hair。",
+            "type": "object",
+            "properties": {
+              "hair": { "$ref": "#/$defs/hair" },
+              "count": { "$ref": "#/$defs/count" },
+              "basis": { "$ref": "#/$defs/basis" }
+            },
+            "required": ["hair", "count", "basis"],
+            "additionalProperties": false
+          },
+          "mix": {
+            "description": "参与混染：等同于混染表里 flower_color 那一行的基础花。不参与混染写 null。",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": { "basis": { "$ref": "#/$defs/basis" } },
+                "required": ["basis"],
+                "additionalProperties": false
+              },
+              { "type": "null" }
+            ]
+          },
+          "source": { "$ref": "common.schema.json#/$defs/source" }
+        },
+        "required": ["item", "flower_color", "single", "mix", "source"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["hair_colors", "rules", "by_hair", "mixing", "by_flower"],
+  "additionalProperties": false
+}
