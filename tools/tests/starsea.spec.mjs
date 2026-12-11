@@ -80,7 +80,11 @@ for (const r of mapRegions) {
     expect(Math.abs(pc.x - r.map.center.x), '整备点 x').toBeLessThan(0.005);
     expect(Math.abs(pc.y - r.map.center.y), '整备点 y').toBeLessThan(0.005);
     await expect(page.locator('.ss-map .clbl')).toHaveText(r.map.center.label);
-    // 星门：位置、图上的字和小字；通向别的区的是链接，没写通向哪里的只是文字
+    // 星门：只表示在岛群的哪一侧——在岛群（星屿和整备点）外框的哪一侧和原图一致，原图位置落在外框范围里的那一轴照原图画。
+    // 图上的字和小字；通向别的区的是链接，没写通向哪里的只是文字
+    const pts = [...r.islands.map((is) => is.map_pos), r.map.center];
+    const range = { x: [Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x))], y: [Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.y))] };
+    const side = (v, [lo, hi]) => (v < lo ? -1 : v > hi ? 1 : 0);
     const gates = r.map.gates ?? [];
     await expect(page.locator('.ss-map .gate')).toHaveCount(gates.length);
     for (const g of gates) {
@@ -88,8 +92,18 @@ for (const r of mapRegions) {
       await expect(gate).toHaveCount(1);
       const ab = await gate.locator('.arch').boundingBox(); // 拱门的底边在星门位置下面 10px，顶在上面 8px
       const gp = f.back(ab.x + ab.width / 2, ab.y + ab.height - 10);
-      expect(Math.abs(gp.x - g.x), `${g.label} x`).toBeLessThan(0.005);
-      expect(Math.abs(gp.y - g.y), `${g.label} y`).toBeLessThan(0.005);
+      for (const axis of ['x', 'y']) {
+        expect(side(gp[axis], range[axis]), `${g.label} 在岛群的哪一侧（${axis}）`).toBe(side(g[axis], range[axis]));
+        if (side(g[axis], range[axis]) === 0) expect(Math.abs(gp[axis] - g[axis]), `${g.label} ${axis}`).toBeLessThan(0.005);
+        // 收紧过的不比原图远
+        else {
+          const edge = range[axis][side(g[axis], range[axis]) > 0 ? 1 : 0];
+          expect(Math.abs(gp[axis] - edge), `${g.label} ${axis} 离岛群不比原图远`).toBeLessThanOrEqual(Math.abs(g[axis] - edge) + 0.005);
+          // 不按远近画：贴着海岸线外面，图标中心离岛群外框（最外面的圆心）不超过 120px
+          const px = Math.abs(gp[axis] - edge) * (axis === 'x' ? f.sx : f.sy);
+          expect(px, `${g.label} ${axis} 离岛群的像素`).toBeLessThanOrEqual(120);
+        }
+      }
       if (g.caption) await expect(gate.locator('.gcap')).toHaveText(g.caption);
       else await expect(gate.locator('.gcap')).toHaveCount(0);
       await expect(gate).toBeVisible();
@@ -113,7 +127,7 @@ for (const r of mapRegions) {
     expect(errors).toEqual([]);
   });
 
-  test(`${r.id} 地图：可点区域、标签不重叠、编号和名字对得上、无横向滚动`, async ({ page }) => {
+  test(`${r.id} 地图：可点区域、标签和星门不重叠、星门在海岸线外、海岸线不出画布、编号和名字对得上、无横向滚动`, async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(href(r));
     await page.waitForLoadState('networkidle');
@@ -151,6 +165,21 @@ for (const r of mapRegions) {
       expect(b.x + b.w, b.t).toBeLessThanOrEqual(svgBox.x + svgBox.width + 0.5);
       expect(b.y, b.t).toBeGreaterThanOrEqual(svgBox.y - 0.5);
       expect(b.y + b.h, b.t).toBeLessThanOrEqual(svgBox.y + svgBox.height + 0.5);
+    }
+
+    // 海岸线整条在画布里（不被画布边裁掉）；星门的图标和字都在海岸线的外接框外面
+    const coast = await page.locator('.ss-svg .coast').boundingBox();
+    expect(coast.x, '海岸线左').toBeGreaterThanOrEqual(svgBox.x - 0.5);
+    expect(coast.y, '海岸线上').toBeGreaterThanOrEqual(svgBox.y - 0.5);
+    expect(coast.x + coast.width, '海岸线右').toBeLessThanOrEqual(svgBox.x + svgBox.width + 0.5);
+    expect(coast.y + coast.height, '海岸线下').toBeLessThanOrEqual(svgBox.y + svgBox.height + 0.5);
+    const gateParts = await page.locator('.ss-svg .gate .arch, .ss-svg .gate .glbl, .ss-svg .gate .gcap').evaluateAll((els) => els.map((el) => {
+      const b = el.getBoundingClientRect(); return { t: el.textContent || 'arch', x: b.x, y: b.y, w: b.width, h: b.height };
+    }));
+    expect(gateParts.length).toBeGreaterThanOrEqual((r.map.gates ?? []).length * 2);
+    for (const b of gateParts) {
+      const hit = b.x < coast.x + coast.width && coast.x < b.x + b.w && b.y < coast.y + coast.height && coast.y < b.y + b.h;
+      expect(hit, `星门的 ${b.t} 压到海岸线`).toBe(false);
     }
 
     // 地图上没写名字时，清单里有编号 + 名字

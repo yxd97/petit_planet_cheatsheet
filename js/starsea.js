@@ -137,7 +137,7 @@ function markHits() {
 
 // ---------- 地图 ----------
 
-const PAD = 26; // 星屿圆心离地图边的最小距离，44×44 的可点区域放得下
+const PAD = 26; // 只显示编号时星屿左右留的地方，44×44 的可点区域放得下（实际还要不小于 COAST_PAD）
 const R = 14; // 星屿圆圈半径
 const HIT = 48; // 可点区域边长（不小于 44）
 const LINE_H = 20; // 地图上一行字的高度
@@ -145,6 +145,8 @@ const LABEL_H = 24; // 星屿标签（名字 + 推荐顺序）的高度，和推
 const TAG_X = 8; // 推荐顺序小标签的左右内边距
 const GAP = 4;
 const LABEL_PAD = 80; // 显示名字时，星屿左右多留的地方
+const COAST_PAD = 44; // 海岸线在岛群外面绕一圈（最远约 38px，曲线再鼓出一点）：星屿、整备点离画布边至少留这么多
+const GATE_GAP = 52; // 星门（图标连同文字）离岛群和整备点的外框至少这么远：在海岸线外面
 const LEGEND_H = 64; // 横屏时地图下面图例（一行）连同上下留白的高度
 const MIN_STEP = 44; // 相邻两个点（星屿、整备点）在画布上至少相距这么多像素：屏幕再矮，地图也不缩到比这还小
 
@@ -161,7 +163,7 @@ const grow = (b, d) => ({ x: b.x - d, y: b.y - d, w: b.w + 2 * d, h: b.h + 2 * d
 
 /**
  * 标签的候选位置：围着一个点（半宽 hw、半高 hh 的外接框）依次试。
- * first 为 'below' 时先试下面（整备点），否则先试右、左（星屿）。
+ * first 为 'below' 时只试上下（整备点），否则先试右、左（星屿）。
  */
 function candidates({ x, y, hw, hh, w, h, first }) {
   const right = x + hw + GAP;
@@ -170,7 +172,9 @@ function candidates({ x, y, hw, hh, w, h, first }) {
   const above = [x - w / 2, y - hh - GAP - h];
   const sides = [[right, y - h / 2], [left, y - h / 2]];
   const corners = [[right, y - hh - h + 4], [right, y + hh - 4], [left, y - hh - h + 4], [left, y + hh - 4]];
-  const order = first === 'below' ? [below, above, ...sides, ...corners] : [...sides, below, above, ...corners];
+  // 整备点的名字只放在星球上下（可以错开半个字宽），不放在左右：免得挨着某个星屿，看着像那个星屿的名字
+  const shifted = [[x - w, below[1]], [x, below[1]], [x - w, above[1]], [x, above[1]]];
+  const order = first === 'below' ? [below, above, ...shifted] : [...sides, below, above, ...corners];
   return order.map(([bx, by]) => ({ x: bx, y: by, w, h }));
 }
 
@@ -260,27 +264,45 @@ function gateShape(g) {
 }
 
 /**
+ * 星门画在哪：星门只表示在岛群的哪一侧，不按远近画。原图位置超出“岛群和整备点的外框再往外 GATE_GAP”时，
+ * 逐轴收到这条线上（方向不变）；没超出的轴照原图位置。x、y 是星门在原图的位置，frame 是外框 [左, 右, 上, 下]，都已乘过缩放。
+ */
+function gateSpot(x, y, shape, [x0, x1, y0, y1]) {
+  const hw = shape.w / 2;
+  return {
+    x: Math.min(Math.max(x, x0 - GATE_GAP - hw), x1 + GATE_GAP + hw),
+    y: Math.min(Math.max(y, y0 - GATE_GAP - shape.bottom), y1 + GATE_GAP - shape.top),
+  };
+}
+
+/**
  * 算地图尺寸和各点的位置：px = ox + x·sx，py = oy + y·sy，sx = sy·aspect（map_pos 是相对原图地图框的坐标，
- * map.aspect 是这个框的宽高比，乘回去才是真实比例，不拉伸）。
+ * map.aspect 是这个框的宽高比，乘回去才是真实比例，不拉伸）。星门的位置见 gateSpot。
  * 缩放取三者中合适的：宽度放得下（必须）；高度放得下（星屿、详情尽量同屏）；相邻两点至少相距 MIN_STEP（太矮的屏幕上宁可让地图高过一屏）。
  * scale 大于 1 时在这个基础上再放大（标签放不下时用），宽度仍然要放得下。
  */
 function fitMap(r, W, padX, scale = 1) {
   const a = r.map.aspect;
   const gates = (r.map.gates ?? []).map((g) => ({ g, shape: gateShape(g) }));
-  // 每样东西在原图里的位置，和它在画布上向左右上下要占的像素
-  const things = [
-    ...r.islands.map((is) => ({ p: is.map_pos, l: padX, r: padX, t: PAD, b: PAD })),
-    { p: r.map.center, l: PAD, r: PAD, t: PAD, b: PAD },
-    ...gates.map(({ g, shape }) => ({ p: g, l: shape.w / 2 + 2, r: shape.w / 2 + 2, t: -shape.top + 2, b: shape.bottom + 2 })),
-  ];
+  const pts = [...r.islands.map((is) => is.map_pos), r.map.center];
+  // 岛群和整备点的外框（原图坐标）
+  const frame = [Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x)), Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.y))];
+  const frameAt = (k) => [frame[0] * a * k, frame[1] * a * k, frame[2] * k, frame[3] * k];
+  /** 缩放为 k 时各样东西在画布上占的框（还没加偏移）：星屿和整备点四周留出海岸线和标签的地方，星门是图标连同文字。 */
+  const boxes = (k) => {
+    const side = Math.max(padX, COAST_PAD);
+    const own = pts.map((p) => [p.x * a * k - side, p.y * k - COAST_PAD, p.x * a * k + side, p.y * k + COAST_PAD]);
+    const fk = frameAt(k);
+    const gs = gates.map(({ g, shape }) => {
+      const q = gateSpot(g.x * a * k, g.y * k, shape, fk);
+      return [q.x - shape.w / 2 - 2, q.y + shape.top - 2, q.x + shape.w / 2 + 2, q.y + shape.bottom + 2];
+    });
+    return [...own, ...gs];
+  };
   const extent = (k) => {
-    const xs0 = things.map((t) => t.p.x * a * k - t.l);
-    const xs1 = things.map((t) => t.p.x * a * k + t.r);
-    const ys0 = things.map((t) => t.p.y * k - t.t);
-    const ys1 = things.map((t) => t.p.y * k + t.b);
-    const [x0, y0] = [Math.min(...xs0), Math.min(...ys0)];
-    return { x0, y0, w: Math.max(...xs1) - x0, h: Math.max(...ys1) - y0 };
+    const bs = boxes(k);
+    const [x0, y0] = [Math.min(...bs.map((b) => b[0])), Math.min(...bs.map((b) => b[1]))];
+    return { x0, y0, w: Math.max(...bs.map((b) => b[2])) - x0, h: Math.max(...bs.map((b) => b[3])) - y0 };
   };
   /** 满足条件的最大缩放（二分）。 */
   const largest = (fits) => {
@@ -297,7 +319,6 @@ function fitMap(r, W, padX, scale = 1) {
   const hits = el.hits.hidden ? 0 : el.hits.getBoundingClientRect().height + parseFloat(getComputedStyle(el.hits.parentElement).rowGap || 0);
   const mapTop = el.map.getBoundingClientRect().top + scrollY - hits;
   const maxH = Math.max(280, sideBySide() ? innerHeight - mapTop - LEGEND_H : view - 240);
-  const pts = [...r.islands.map((is) => is.map_pos), r.map.center];
   let step = Infinity;
   for (let i = 0; i < pts.length; i++) {
     for (let j = i + 1; j < pts.length; j++) step = Math.min(step, Math.hypot((pts[i].x - pts[j].x) * a, pts[i].y - pts[j].y));
@@ -320,8 +341,10 @@ function fitMap(r, W, padX, scale = 1) {
   planet.rx = Math.max(12, Math.min(28, near - R - 6));
   planet.r = Math.round(planet.rx / 2);
   obstacles.push({ x: planet.x - planet.rx - 2, y: planet.y - planet.r - 2, w: 2 * planet.rx + 4, h: 2 * planet.r + 4 });
+  const fk = frameAt(k);
   const gatePts = gates.map(({ g, shape }) => {
-    const p = { g, shape, ...at(g) };
+    const q = gateSpot(g.x * sx, g.y * sy, shape, fk);
+    const p = { g, shape, x: ox + q.x, y: oy + q.y };
     p.box = { x: p.x - shape.w / 2, y: p.y + shape.top, w: shape.w, h: shape.bottom - shape.top };
     obstacles.push(p.box);
     return p;
