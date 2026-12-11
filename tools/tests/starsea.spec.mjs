@@ -467,6 +467,60 @@ test('?item= 相当于搜这个特产：只有一处时直接定位，多处时�
   await expect(page.locator('.ss-tabs a[aria-current] .t')).toHaveText(islandsOf(many.id)[0].r.name);
 });
 
+test('?item= 也认别名：物品自己的旧名、names.json 的别名都落到正名的物品', async ({ page }) => {
+  const errors = watchErrors(page);
+  // [别名, 物品]：旅行漂流星的两个旧名；names.json 里的“香槟雏菊”；再找一个只记在 names.json、物品自己没记的别名
+  const cases = [...itemById.get('旅行漂流星').aliases.map((a) => [a, itemById.get('旅行漂流星')])];
+  const n = names.find((x) => x.aliases.includes('香槟雏菊'));
+  cases.push(['香槟雏菊', items.find((it) => it.id === n.name || it.name === n.name)]);
+  const onlyNames = names.filter((x) => ['物品', '花卉', '花色'].includes(x.type)).flatMap((x) => {
+    const it = items.find((y) => y.id === x.name || y.name === x.name);
+    return it ? x.aliases.filter((a) => !it.aliases.includes(a) && !items.some((y) => y.id === a || y.name === a)).map((a) => [a, it]) : [];
+  })[0];
+  if (onlyNames) cases.push(onlyNames);
+  expect(cases.length).toBeGreaterThanOrEqual(3);
+  for (const [alias, it] of cases) {
+    expect(it, alias).toBeTruthy();
+    await page.goto(`starsea.html?item=${encodeURIComponent(alias)}`);
+    await expect(search(page), alias).toHaveValue(it.name);
+    if (onStarsea(it.id)) {
+      await expect(page.locator('.ss-hit h2')).toHaveText([it.name]);
+    } else {
+      await expect(page.locator('.ss-hits')).toContainText(`没有星屿产出${it.name}`);
+    }
+    await expect(page.locator('.ss-hits')).not.toContainText('没有找到');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('特产搜索：结果指向区的概览栏、而那一栏把它标了待确认时，结果上也标“待确认”', async ({ page }) => {
+  const errors = watchErrors(page);
+  // 照页面的规则算：通用产出指向区；有星屿产出就列星屿；否则指向列了它的概览栏
+  const doubtOf = (id) => regions.map((r) => {
+    const rows = r.overview.filter((o) => o.items.includes(id));
+    const common = rows.filter((o) => o.label === '通用产出');
+    const use = common.length ? common : r.islands.some((is) => is.outputs.includes(id)) ? [] : rows;
+    return use.length ? { r, doubt: use.some((o) => (o.uncertain_items ?? []).some((u) => u.item === id)) } : null;
+  }).filter(Boolean);
+  const ids = [...new Set(regions.flatMap((r) => r.overview.flatMap((o) => (o.uncertain_items ?? []).map((u) => u.item))))];
+  const id = ids.find((x) => doubtOf(x).some((d) => d.doubt));
+  expect(id, '数据里有标了待确认、又没有星屿产出的条目').toBeTruthy();
+  await page.goto(`starsea.html?item=${encodeURIComponent(id)}`);
+  await expect(page.locator('.ss-hit')).toHaveCount(1);
+  for (const { r, doubt } of doubtOf(id)) {
+    const reg = page.locator('.ss-hit-reg').filter({ hasText: r.name }); // 三个区名互不包含
+    await expect(reg.locator('a.go[data-hit]'), r.id).toHaveCount(1);
+    await expect(reg.locator('.tag.warn'), r.id).toHaveCount(doubt ? 1 : 0);
+    if (doubt) await expect(reg.locator('.tag.warn')).toHaveText('待确认');
+  }
+  // 没有待确认的物品，结果上不标
+  const plain = items.find((it) => doubtOf(it.id).length && doubtOf(it.id).every((d) => !d.doubt));
+  await page.goto(`starsea.html?item=${encodeURIComponent(plain.id)}`);
+  await expect(page.locator('.ss-hit')).toHaveCount(1);
+  await expect(page.locator('.ss-hits .tag.warn')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('从物品小卡的“星屿产出”链接跳过来能对上（别的页面、本页）', async ({ page }) => {
   const errors = watchErrors(page);
   const it = items.find((x) => x.obtain.some((o) => o.island) && x.obtain.filter((o) => o.island).length >= 2);

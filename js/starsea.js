@@ -37,20 +37,24 @@ const gateTo = (g) => (g.to && regionById.get(g.to)) || null;
  * - 是某区的“通用产出”：指向区，不逐个列星屿。
  * - 否则列出产出它的星屿；qualifier 给了时只列带这个限定词的。
  * - 某区没有星屿产出它、但区域概览里列了（如特产动物）：指向区，label 是概览里的栏名。
+ * 指向区的那几条，doubt 为 true 表示它在那几栏里标了待确认（uncertain_items）。
  */
 function placesOf(id, qualifier = null) {
   const out = [];
   for (const r of regions) {
-    if (!qualifier && r.overview.some((o) => o.label === '通用产出' && o.items.includes(id))) {
-      out.push({ region: r, label: '通用产出' });
+    const doubtIn = (rows) => rows.some((o) => (o.uncertain_items ?? []).some((u) => u.item === id));
+    const common = r.overview.filter((o) => o.label === '通用产出' && o.items.includes(id));
+    if (!qualifier && common.length) {
+      out.push({ region: r, label: '通用产出', doubt: doubtIn(common) });
       continue;
     }
     const isl = r.islands.filter((is) => is.outputs.includes(id) && (!qualifier || outNote(is, id).qualifier === qualifier));
     if (isl.length) {
       for (const is of isl) out.push({ region: r, island: is });
     } else if (!qualifier) {
-      const labels = [...new Set(r.overview.filter((o) => o.items.includes(id)).map((o) => o.label))];
-      if (labels.length) out.push({ region: r, label: labels.join('、') });
+      const rows = r.overview.filter((o) => o.items.includes(id));
+      const labels = [...new Set(rows.map((o) => o.label))];
+      if (labels.length) out.push({ region: r, label: labels.join('、'), doubt: doubtIn(rows) });
     }
   }
   return out;
@@ -65,6 +69,11 @@ const nameAliases = aliasMap(names, '物品', '花卉', '花色');
 const keysOf = (it) => [...new Set([it.name, it.id, ...it.aliases, ...(nameAliases.get(it.id) ?? []), ...(nameAliases.get(it.name) ?? [])])];
 
 const entries = items.map((it) => ({ item: it, qualifier: null, keys: keysOf(it).map(norm) }));
+
+/** 网址 ?item= 的值对应的物品：先按 id，再按名称，再按别名（物品的 aliases、names.json），和物品小卡、特产搜索一致。 */
+function itemFor(v) {
+  return itemById.get(v) ?? items.find((it) => it.name === v) ?? items.find((it) => keysOf(it).includes(v)) ?? null;
+}
 const seenQ = new Set();
 for (const r of regions) {
   for (const is of r.islands) {
@@ -105,7 +114,9 @@ function placeLink(p, item) {
     return `<li><a class="go" href="${esc(href)}">${p.region.has_map ? `<span class="n">${p.island.no}</span>` : ''}<span class="lnk">${esc(p.island.name)}</span></a>${
       qualifier ? `<span class="lab">${esc(qualifier)}</span>` : ''}</li>`;
   }
-  return `<li><a class="go" href="${esc(pageHref('starsea', { region: p.region.id }))}" data-hit="${esc(item.id)}">${icon('pin')}<span class="lnk">${esc(p.label)}</span></a></li>`;
+  // 区域概览里这一栏把它标了待确认：结果上也标（原因在区域概览里写，这里不重复）
+  return `<li><a class="go" href="${esc(pageHref('starsea', { region: p.region.id }))}" data-hit="${esc(item.id)}">${icon('pin')}<span class="lnk">${esc(p.label)}</span></a>${
+    p.doubt ? '<span class="tag warn">待确认</span>' : ''}</li>`;
 }
 
 function renderHits(result, q) {
@@ -674,8 +685,8 @@ let regionId = getParam('region');
 let islandNo = Number(getParam('island'));
 let initHits = null;
 if (itemParam) {
-  // ?item=<物品 id>：相当于搜这个特产。没给区时，只有一处就直接定位过去，多处就切到第一处所在的区
-  const it = itemById.get(itemParam);
+  // ?item=<物品 id 或别名>：相当于搜这个特产。没给区时，只有一处就直接定位过去，多处就切到第一处所在的区
+  const it = itemFor(itemParam);
   const places = it ? placesOf(it.id) : [];
   el.input.value = it?.name ?? itemParam;
   initHits = places.length ? { hits: [{ item: it, qualifier: null, places }], miss: null } : { hits: [], miss: it ?? null };
@@ -686,7 +697,8 @@ if (itemParam) {
 }
 state.region = regions.find((x) => x.id === regionId) ?? regions[0];
 state.island = state.region.islands.find((is) => is.no === islandNo) ?? null;
-if (itemParam && !state.island && placesOf(itemParam).some((p) => p.region === state.region && !p.island)) state.hit = itemParam;
+const hitItem = itemParam && itemFor(itemParam);
+if (hitItem && !state.island && placesOf(hitItem.id).some((p) => p.region === state.region && !p.island)) state.hit = hitItem.id;
 stickDetail();
 render(true);
 if (initHits) renderHits(initHits, el.input.value);

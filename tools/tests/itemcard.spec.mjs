@@ -405,6 +405,26 @@ test('途径带星海区时，途径类型（钓鱼、赶海、捕虫等）和�
   }
 });
 
+test('途径说明里的“；待确认：原因”：“待确认”显示成标签，原因照写', async ({ page }) => {
+  const DOUBT = '；待确认：';
+  const it = items.find((x) => x.obtain.some((o) => (o.note ?? '').includes(DOUBT)));
+  expect(it, '数据里有带待确认的途径说明').toBeTruthy();
+  const o = it.obtain.find((x) => (x.note ?? '').includes(DOUBT));
+  const [text, why] = o.note.split(DOUBT);
+  await page.goto(`${HOST}${hash(it.id)}`);
+  const row = field(page, '从哪获得').locator('li').filter({ has: page.getByRole('link', { name: regionName.get(o.region) }) }).filter({ hasText: text });
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('.tag.warn')).toHaveText('待确认');
+  await expect(row.locator('.lab')).toHaveText([text, why]);
+  await expect(row).not.toContainText(DOUBT);
+  // 不带待确认的说明不标
+  const plain = it.obtain.find((x) => x.region && x.note && !x.note.includes(DOUBT));
+  if (plain) {
+    const other = field(page, '从哪获得').locator('li').filter({ has: page.getByRole('link', { name: regionName.get(plain.region) }) }).filter({ hasText: plain.note });
+    await expect(other.locator('.tag.warn')).toHaveCount(0);
+  }
+});
+
 test('星屿产出的途径说明照原样写在星屿后面（如“限定：三色”）', async ({ page }) => {
   // 数据里的说明不讲出处：没有“wiki”“玩家攻略”这类字样
   for (const it of items) {

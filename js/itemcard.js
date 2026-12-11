@@ -93,8 +93,13 @@ const FLOWER_CATEGORIES = new Set(['花', '花卉品种']);
 // 开头的“wiki 自述”讲的是出处，去掉，显示成“共 17 种，这里列出 14 种”
 const PARTIAL_NOTE = /^wiki 自述(共 \d+ 种)/;
 
+// 途径说明里“；待确认：原因”这一段（写法见 data/README.md）：“待确认”用标签标出来，和别处一样；原因照写
+const DOUBT = '；待确认：';
+
 function obtainRow(o, idx) {
-  const note = o.note ? ` <span class="lab">${esc(o.note)}</span>` : '';
+  const [text, why] = (o.note ?? '').split(DOUBT);
+  const note = (text ? ` <span class="lab">${esc(text)}</span>` : '')
+    + (why !== undefined ? ` <span class="tag warn">待确认</span>${why ? ` <span class="lab">${esc(why)}</span>` : ''}` : '');
   const hit = o.island && idx.islands.get(o.island);
   if (hit) {
     const href = pageHref('starsea', { region: hit.region.id, island: hit.island.no });
