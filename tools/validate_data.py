@@ -13,6 +13,8 @@
 2. id 不重复。
 3. 引用：菜谱槽位的可选食材和大类、物品的大类、星屿产出和生物、攻略提到的物品 → items.json；
    物品获取途径的区和星屿 → starsea.json；花卉配方的亲本和产出 → 同一品种的花色；
+   星海：区概览的待确认条目 → 同一栏的条目；星门通向的区、限时区的入口区 → starsea.json；
+   同一区里推荐顺序、漂流星编号不重复；有推荐顺序的星屿 recommended 为 true；
    攻略（guides.json）布局格子里的代号 → 同一篇的图例，每行一样长，有空格时必须写空格的含义。
    一种作物是菜谱槽位的大类时，它的每个形态（类别为作物、id 以作物 id 结尾）的 groups 都要包含它。
    写了 cook_warning（不能做菜）的物品不能在任何食材大类里，也不能是菜谱槽位的可选食材。
@@ -165,17 +167,32 @@ def check_refs(d, rep, notes):
     if regions is not None:
         dup_ids("starsea.json", [r["id"] for r in regions], rep)
         dup_ids("starsea.json 星屿", [i["id"] for r in regions for i in r["islands"]], rep)
+        region_ids = {r["id"] for r in regions}
         for r in regions:
-            dup_ids(f"starsea.json（id={r['id']}）星屿编号", [i["no"] for i in r["islands"]], rep)
+            w = f"starsea.json（id={r['id']}）"
+            dup_ids(f"{w}星屿编号", [i["no"] for i in r["islands"]], rep)
+            dup_ids(f"{w}推荐顺序", [i["order"] for i in r["islands"] if "order" in i], rep)
+            dup_ids(f"{w}漂流星编号", [n for i in r["islands"] for n in i.get("drift_stars", [])], rep)
             for ov in r.get("overview", []):
                 for it in ov["items"]:
-                    need_item(f"starsea.json（id={r['id']}）概览“{ov['label']}”", it)
+                    need_item(f"{w}概览“{ov['label']}”", it)
+                for u in ov.get("uncertain_items", []):
+                    if u["item"] not in ov["items"]:
+                        rep.err(f"{w}概览“{ov['label']}”.uncertain_items", f"不在这一栏的 items 里：{u['item']}")
+            for g in r.get("map", {}).get("gates", []):
+                if "to" in g and g["to"] not in region_ids:
+                    rep.err(f"{w}星门“{g['label']}”", f"通向的星海区 id 不存在：{g['to']}")
+            lim = r.get("limited", {})
+            if "entry_region" in lim and lim["entry_region"] not in region_ids:
+                rep.err(f"{w}.limited", f"入口所在的星海区 id 不存在：{lim['entry_region']}")
             for i in r["islands"]:
                 for it in i["outputs"]:
                     need_item(f"starsea.json（id={i['id']}）", it)
                 for e in i.get("output_notes", []):
                     if e["item"] not in i["outputs"]:
                         rep.err(f"starsea.json（id={i['id']}）.output_notes", f"不在 outputs 里：{e['item']}")
+                if "order" in i and i.get("recommended") is not True:
+                    rep.err(f"starsea.json（id={i['id']}）", "有推荐顺序 order，recommended 却不是 true")
 
     for g in ("flower-guides", "crops"):
         if g in d:

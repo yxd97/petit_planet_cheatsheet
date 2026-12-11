@@ -3,6 +3,17 @@
   "$id": "https://xbgd.invalid/schema/starsea.schema.json",
   "title": "星海 starsea.json",
   "description": "每个星海区一条，星屿挂在区下面。",
+  "$defs": {
+    "pos": {
+      "description": "地图框里的相对位置，左上 (0,0)，右下 (1,1)。",
+      "type": "object",
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["x", "y"]
+    }
+  },
   "type": "array",
   "items": {
     "type": "object",
@@ -12,15 +23,39 @@
       "name": { "description": "区名，照 wiki 写，如“禾夏‑H84区（沐雪季）”。", "$ref": "common.schema.json#/$defs/name" },
       "aliases": { "$ref": "common.schema.json#/$defs/aliases" },
       "season": { "type": ["string", "null"] },
+      "limited": {
+        "description": "可选。限时开放的区写：label 是限时的说法（如“沐雪季限定”），entry 是怎么进去（一句话，照图写），entry_region 是入口所在的区 id。",
+        "type": "object",
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "entry": { "type": "string", "minLength": 1 },
+          "entry_region": { "$ref": "common.schema.json#/$defs/id" }
+        },
+        "required": ["label"],
+        "additionalProperties": false
+      },
       "neighbors": { "description": "分布友邻（名字）。", "type": "array", "items": { "type": "string", "minLength": 1 } },
       "overview": {
-        "description": "区域概览，按标签分组：wiki 的 通用产出 / 树种 / 花卉 / 果实，refs 的 特产植物 / 特产动物 等。",
+        "description": "区域概览，按标签分组：通用产出 / 树种 / 花卉 / 果实 / 当季植物 / 特产植物 / 特产动物 等。",
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
             "label": { "type": "string", "minLength": 1 },
             "items": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+            "uncertain_items": {
+              "description": "可选。这一栏里待确认的条目：item 必须也在 items 里；note 是给玩家看的简短原因。页面在这个条目旁标“待确认”。",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "item": { "$ref": "common.schema.json#/$defs/id" },
+                  "note": { "type": "string", "minLength": 1 }
+                },
+                "required": ["item", "note"],
+                "additionalProperties": false
+              }
+            },
             "note": { "type": "string" },
             "source": { "$ref": "common.schema.json#/$defs/source" }
           },
@@ -30,19 +65,31 @@
       },
       "has_map": { "description": "有没有星屿地图位置资料。false 时页面只列清单。", "type": "boolean" },
       "map": {
-        "description": "可选。有地图的区：地图框的宽高比和地图中央大星球图标的位置。",
+        "description": "可选。有地图的区：地图框的宽高比、中心点和星门。",
         "type": "object",
         "properties": {
           "aspect": { "description": "地图框宽除以高（按读图时量的地图框像素算）。", "type": "number", "exclusiveMinimum": 0 },
           "center": {
-            "description": "地图中央大星球图标的中心，坐标系和星屿的 map_pos 相同。图上没有文字，推测是玩家星球。",
-            "type": "object",
-            "properties": {
-              "x": { "type": "number", "minimum": 0, "maximum": 1 },
-              "y": { "type": "number", "minimum": 0, "maximum": 1 }
-            },
-            "required": ["x", "y"],
-            "additionalProperties": false
+            "description": "地图中心点图标的位置，坐标系和星屿的 map_pos 相同。label 是图上的名字（“整备点”）。",
+            "allOf": [{ "$ref": "#/$defs/pos" }],
+            "properties": { "x": true, "y": true, "label": { "type": "string", "minLength": 1 } },
+            "unevaluatedProperties": false
+          },
+          "gates": {
+            "description": "可选。地图上的星门：label 是图上的字，caption 是图上的小字，to 是通向的区 id（图上没写的不写），x、y 是星门图标的位置。",
+            "type": "array",
+            "items": {
+              "allOf": [{ "$ref": "#/$defs/pos" }],
+              "properties": {
+                "label": { "type": "string", "minLength": 1 },
+                "caption": { "type": "string", "minLength": 1 },
+                "to": { "$ref": "common.schema.json#/$defs/id" },
+                "x": true,
+                "y": true
+              },
+              "required": ["label"],
+              "unevaluatedProperties": false
+            }
           }
         },
         "required": ["aspect", "center"],
@@ -54,40 +101,51 @@
           "type": "object",
           "allOf": [{ "$ref": "common.schema.json#/$defs/uncertainFields" }],
           "properties": {
-            "id": { "description": "星屿 id，用 wiki 星屿名（全局唯一），如“海滨之屿”。编号变了 id 也不变。", "$ref": "common.schema.json#/$defs/id" },
-            "no": { "description": "区内编号，网址参数 island= 用它。用 refs 地图上的编号；没有地图资料的区按 wiki 表格顺序从 1 编。", "type": "integer", "minimum": 1 },
+            "id": { "description": "星屿 id，用正式版岛名（全局唯一），如“海滨屿”。", "$ref": "common.schema.json#/$defs/id" },
+            "no": { "description": "区内编号，网址参数 island= 用它。用星海图上的编号。", "type": "integer", "minimum": 1 },
             "name": { "$ref": "common.schema.json#/$defs/name" },
-            "aliases": { "$ref": "common.schema.json#/$defs/aliases" },
-            "outputs": { "description": "产出（物品 id），照 wiki 顺序；只有 refs 列了的产出接在后面（见 output_notes）。", "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+            "aliases": { "description": "旧名（测试版岛名、旧版星海图的写法）。搜索认，页面不显示。", "$ref": "common.schema.json#/$defs/aliases" },
+            "outputs": { "description": "特产（物品 id），照星海图文字框的顺序。搜索和物品小卡只看这一项。", "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
             "output_notes": {
-              "description": "可选。给 outputs 里的个别产出加说明：限定词（如“三色”“白”），或标明只有 refs 列了、wiki 没列。item 必须也在 outputs 里。",
+              "description": "可选。给 outputs 里的个别产出加限定词（如“三色”）。item 必须也在 outputs 里。",
               "type": "array",
               "items": {
                 "type": "object",
                 "properties": {
                   "item": { "description": "outputs 里的物品 id。", "$ref": "common.schema.json#/$defs/id" },
-                  "qualifier": { "description": "限定词，照来源写，如“三色”“白”“青色”。", "type": "string", "minLength": 1 },
-                  "only_refs": { "description": "true = 只有 refs 列了这项产出，wiki 没列。页面显示“玩家攻略记载，wiki 未列”。", "const": true }
+                  "qualifier": { "description": "限定词，如“三色”。", "type": "string", "minLength": 1 }
                 },
-                "required": ["item"],
+                "required": ["item", "qualifier"],
                 "additionalProperties": false
               }
             },
-            "creatures": { "description": "生物，照来源写的文字，如“虫群”“河鱼/海鱼群”。不指向物品。没有资料写空数组。", "type": "array", "items": { "type": "string", "minLength": 1 } },
-            "stage": { "description": "基础 / 2阶段。没有资料写 null。", "enum": ["基础", "2阶段", null] },
-            "recommended": { "description": "refs 标了“推荐先去”。", "type": "boolean" },
+            "creatures": {
+              "description": "生物大类，只用四种写法。不指向物品。没有资料写空数组。",
+              "type": "array",
+              "items": { "enum": ["河鱼", "海鱼", "海岸生物", "昆虫"] },
+              "uniqueItems": true
+            },
+            "tags": {
+              "description": "可选。星海图上的标签：采矿、钓鱼。",
+              "type": "array",
+              "items": { "enum": ["采矿", "钓鱼"] },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "stage": { "description": "基础（初始开放）/ 2阶段（后开）。没有资料写 null。", "enum": ["基础", "2阶段", null] },
+            "recommended": { "description": "星海图推荐先去的岛（有 order 的岛）为 true。", "type": "boolean" },
+            "order": { "description": "可选。推荐顺序：1 = 首站，2 = 第 2 站，3 = 第 3 站。同一区里不重复。", "type": "integer", "minimum": 1 },
+            "drift_stars": {
+              "description": "可选。这座岛上漂流星的编号（星海图上的数字）。页面上这东西叫“漂流流星”（物品 id）。",
+              "type": "array",
+              "items": { "type": "integer", "minimum": 1 },
+              "minItems": 1,
+              "uniqueItems": true
+            },
             "map_pos": {
               "description": "星屿在地图框里的相对位置，左上 (0,0)，右下 (1,1)。没有资料写 null。",
               "anyOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "x": { "type": "number", "minimum": 0, "maximum": 1 },
-                    "y": { "type": "number", "minimum": 0, "maximum": 1 }
-                  },
-                  "required": ["x", "y"],
-                  "additionalProperties": false
-                },
+                { "$ref": "#/$defs/pos", "properties": { "x": true, "y": true }, "additionalProperties": false },
                 { "type": "null" }
               ]
             },

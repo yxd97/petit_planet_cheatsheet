@@ -104,12 +104,64 @@ class ValidateDataTest(unittest.TestCase):
 
     def test_island_output_missing_item(self):
         self.edit("starsea", lambda d: d[0]["islands"][1]["outputs"].append("竹笋"))
-        self.assert_fails("starsea.json（id=海滨之屿）", "物品 id 不存在：竹笋")
+        self.assert_fails("starsea.json（id=海滨屿）", "物品 id 不存在：竹笋")
 
     def test_output_note_not_in_outputs(self):
-        self.edit("starsea", lambda d: d[0]["islands"][0]["output_notes"].append({"item": "树胶", "only_refs": True})
+        self.edit("starsea", lambda d: d[0]["islands"][0]["output_notes"].append({"item": "树胶", "qualifier": "三色"})
                   or d[0]["islands"][0]["outputs"].remove("树胶"))
-        self.assert_fails("starsea.json（id=海岸小憩之屿）.output_notes", "不在 outputs 里：树胶")
+        self.assert_fails("starsea.json（id=礁石屿）.output_notes", "不在 outputs 里：树胶")
+
+    def test_output_note_only_refs_gone(self):
+        # “只见于玩家攻略图”的标记已经去掉；限定词必填
+        self.edit("starsea", lambda d: d[0]["islands"][0]["output_notes"].append({"item": "树胶", "only_refs": True}))
+        self.assert_fails("starsea.json", "only_refs")
+
+    def test_creatures_four_kinds(self):
+        self.edit("starsea", lambda d: d[0]["islands"][0].update(creatures=["海岸生物群"]))
+        self.assert_fails("starsea.json [0]（id=H83）.islands.0.creatures.0")
+
+    def test_island_tags_enum(self):
+        self.edit("starsea", lambda d: d[0]["islands"][0].update(tags=["首站"]))
+        self.assert_fails("starsea.json [0]（id=H83）.islands.0.tags.0")
+
+    def test_order_needs_recommended(self):
+        self.edit("starsea", lambda d: d[0]["islands"][1].update(recommended=False))
+        self.assert_fails("starsea.json（id=海滨屿）", "recommended 却不是 true")
+
+    def test_order_duplicate(self):
+        self.edit("starsea", lambda d: d[0]["islands"][0].update(order=1, recommended=True))
+        self.assert_fails("starsea.json（id=H83）推荐顺序", "id 重复：1")
+
+    def test_drift_stars_duplicate(self):
+        self.edit("starsea", lambda d: d[1]["islands"].append(dict(d[1]["islands"][0], id="雪原屿", name="雪原屿", no=11)))
+        self.assert_fails("starsea.json（id=H84）漂流星编号", "id 重复：10")
+
+    def test_overview_uncertain_not_in_items(self):
+        self.edit("starsea", lambda d: d[0]["overview"][1]["uncertain_items"].append({"item": "树胶", "note": "x"}))
+        self.assert_fails("starsea.json（id=H83）概览“花卉”.uncertain_items", "不在这一栏的 items 里：树胶")
+
+    def test_overview_uncertain_needs_note(self):
+        self.edit("starsea", lambda d: d[0]["overview"][1]["uncertain_items"][0].pop("note"))
+        self.assert_fails("starsea.json [0]（id=H83）.overview.1.uncertain_items.0", "note")
+
+    def test_gate_to_unknown_region(self):
+        self.edit("starsea", lambda d: d[0]["map"]["gates"][0].update(to="T31"))
+        self.assert_fails("starsea.json（id=H83）星门“去塔法”", "通向的星海区 id 不存在：T31")
+
+    def test_gate_bad_field(self):
+        self.edit("starsea", lambda d: d[0]["map"]["gates"][0].update(region="T31"))
+        self.assert_fails("starsea.json [0]（id=H83）.map.gates.0", "region")
+        self.edit("starsea", lambda d: d[0]["map"]["gates"][0].pop("region") and None
+                  or d[0]["map"]["gates"][0].update(x=1.2))
+        self.assert_fails("starsea.json [0]（id=H83）.map.gates.0.x")
+
+    def test_limited_entry_region_unknown(self):
+        self.edit("starsea", lambda d: d[1]["limited"].update(entry_region="T31"))
+        self.assert_fails("starsea.json（id=H84）.limited", "入口所在的星海区 id 不存在：T31")
+
+    def test_center_label_ok_unknown_key_rejected(self):
+        self.edit("starsea", lambda d: d[0]["map"]["center"].update(name="整备点"))
+        self.assert_fails("starsea.json [0]（id=H83）.map.center", "name")
 
     def test_starsea_map_bad(self):
         # map 是可选字段；写了就要有 aspect（正数）和 center（0～1 的坐标）

@@ -164,7 +164,7 @@
   "id": "苹果", "name": "苹果", "aliases": [], "kind": "物品", "category": "野果与蘑菇",
   "groups": [],
   "obtain": [
-    { "type": "星屿产出", "island": "海岸小憩之屿" },
+    { "type": "星屿产出", "region": "H83", "note": "区概览“果实”一栏列出，没写具体星屿" },
     { "type": "采集", "note": "摇晃果树或伐木后拾取" }
   ],
   "has_icon": true,
@@ -326,57 +326,85 @@
 
 | 字段 | 必填 | 说明 |
 |---|---|---|
+岛名、编号、生物、特产、标签、推荐顺序、阶段、地图位置、星门、整备点都取自三张星海地图（`exploration/new/` 下，正式版岛名）。区概览里“通用产出 / 树种 / 花卉 / 果实”四行出自 wiki 星屿产出页（测试版本记录），和图矛盾的条目标了待确认。
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
 | `id` | 是 | 区 id，如 `T31`、`H83`、`H84`。网址参数 `region=` 用它 |
 | `name` / `aliases` | name | 区名照 wiki 写，如 `禾夏‑H84区（沐雪季）` |
 | `season` | | 赛季区写赛季名 |
+| `limited` | | 可选，限时开放的区写：`{ "label", "entry", "entry_region" }`。`label` 是限时的说法（`沐雪季限定`）；`entry` 是怎么进去，一句话，照图写（`首次从禾夏 H83 右下角的星门进入`）；`entry_region` 是入口所在的区 id（`H83`）。只有 `label` 必填 |
 | `neighbors` | | 分布友邻（名字数组） |
-| `overview` | | 区域概览：`[{ "label", "items": [物品 id], "note", "source" }]`。label 如 通用产出 / 树种 / 花卉 / 果实 / 特产植物 / 特产动物 |
+| `overview` | | 区域概览：`[{ "label", "items": [物品 id], "uncertain_items", "note", "source" }]`。label 如 通用产出 / 树种 / 花卉 / 果实 / 当季植物 / 特产植物 / 特产动物 |
+| `overview[].uncertain_items` | | 可选，这一栏里待确认的条目：`[{ "item", "note" }]`。`item` 必须也在这一栏的 `items` 里；`note` 是给玩家看的简短原因（不写出处）。页面在这个条目旁标“待确认” |
 | `has_map` | 是 | 有没有星屿地图位置资料。`false` 时页面只列清单 |
-| `map` | | 可选，有地图的区写：`{ "aspect", "center": { "x", "y" } }`。`aspect` 是地图框宽除以高，按读图时量的地图框像素算，每个区各算各的；`center` 是地图中央大星球图标的中心，坐标系和 `islands[].map_pos` 相同。图上没有文字，推测是玩家星球 |
+| `map` | | 可选，有地图的区写：`{ "aspect", "center", "gates" }`，见下 |
+| `map.aspect` | 是 | 地图框宽除以高，按读图时量的地图框像素算，每个区各算各的（星海图的地图框是竖的，约 0.93～1.05） |
+| `map.center` | 是 | 地图中心点图标的位置 `{ "x", "y", "label" }`，坐标系和 `islands[].map_pos` 相同。`label` 是图上的名字，现在都是 `整备点`（可选） |
+| `map.gates` | | 可选，地图上的星门：`[{ "label", "caption", "to", "x", "y" }]`。`label` 是图上的字（如 `去塔法`、`沐雪季星门`、`回禾夏 H83`、`星门`）；`caption` 是图上的小字（如 `12月11日开启`，没有不写）；`to` 是通向的区 id，图上没写通向哪里的不写；`x`、`y` 是星门图标的位置，坐标系同上 |
 | `islands` | 是 | 星屿数组 |
-| `islands[].id` | 是 | 用 wiki 星屿名，全局唯一，如 `海滨之屿`。编号变了 id 也不变 |
-| `islands[].no` | 是 | 区内编号，网址参数 `island=` 用它。用 refs 地图上的编号；没有地图资料的区按 wiki 表格顺序从 1 编 |
-| `islands[].name` / `aliases` | name | 星屿名 |
-| `islands[].outputs` | 是 | 产出（物品 id），照 wiki 顺序；只有 refs 列了的产出接在后面。搜索和物品小卡只看这一项 |
-| `islands[].output_notes` | | 可选，给 `outputs` 里的个别产出加说明：`[{ "item", "qualifier", "only_refs" }]`。`item` 必须也在 `outputs` 里；`qualifier` 是限定词，照来源写（如 refs 的“紫罗兰三色”记成 `{"item": "紫罗兰", "qualifier": "三色"}`）；`only_refs: true` 表示只有 refs 列了、wiki 没列（只做记录，页面不显示） |
-| `islands[].creatures` | | 生物，照来源的文字写，如 `虫群`、`河鱼/海鱼群`。不指向物品 |
-| `islands[].stage` | | `基础` / `2阶段` / `null` |
-| `islands[].recommended` | | refs 标了“推荐先去” |
+| `islands[].id` | 是 | 用正式版岛名，全局唯一，如 `海滨屿` |
+| `islands[].no` | 是 | 区内编号，网址参数 `island=` 用它。T31、H83 沿用原来的编号；H84 用图上的漂流星编号（`雪栈之屿` 有 12～14 三颗，记 12） |
+| `islands[].name` | 是 | 星屿名，同 id |
+| `islands[].aliases` | | 旧名：测试版的岛名和旧版星海图的写法。搜索认，页面不显示。某个旧名正好是另一座岛的正式名时不收（`陶罐之屿` 现在是原“陶罐花池之屿”的正式名，不作 `小罐屿` 的别名） |
+| `islands[].outputs` | 是 | 特产（物品 id），照星海图文字框的顺序。图上写了花色的指向花色物品（如 `白风铃草`）；只写花名的指向品种（如 `百子莲`、`紫罗兰（品种）`）。搜索和物品小卡只看这一项 |
+| `islands[].output_notes` | | 可选，给 `outputs` 里的个别产出加限定词：`[{ "item", "qualifier" }]`，两项都必填。`item` 必须也在 `outputs` 里；`qualifier` 现在只有 `三色`（这座岛的这种花有三个花色，没写是哪三个） |
+| `islands[].creatures` | | 生物大类，只用四种写法：`河鱼`、`海鱼`、`海岸生物`、`昆虫`，一座岛可以有几种。不指向物品。没有资料写 `[]` |
+| `islands[].tags` | | 可选，星海图上的标签：`采矿`、`钓鱼` |
+| `islands[].stage` | | `基础`（初始开放的 8 座）/ `2阶段`（后开的 4 座）/ `null` |
+| `islands[].recommended` | | 星海图推荐先去的岛为 `true`，也就是有 `order` 的岛 |
+| `islands[].order` | | 可选，推荐顺序：`1` = 首站，`2` = 第 2 站，`3` = 第 3 站。同一区里不重复 |
+| `islands[].drift_stars` | | 可选，这座岛上漂流星的编号数组（星海图上的数字），如 `[12, 13, 14]`。只有 H84 有。页面上这东西叫“漂流流星”（物品 id `漂流流星`） |
 | `islands[].map_pos` | 是 | `{ "x", "y" }`，地图框里的相对位置，左上 (0,0)、右下 (1,1)。没有资料写 `null` |
 
-示例 1（有地图的区）：
+物品的获取途径（`items.json` 的 `obtain`）由本文件反推：逐岛的特产 → 带 `island` 的“星屿产出”，`source` 记那张星海图；区概览里列了、但没有哪座岛产出的 → 只带 `region`，说明写“区概览“××”一栏列出，没写具体星屿”，待确认的条目在说明后面接“；待确认：原因”。
+
+示例 1（禾夏 H83）：
 
 ```json
 {
   "id": "H83", "name": "禾夏‑H83区", "aliases": ["禾夏 H83"], "season": null, "neighbors": [],
-  "overview": [ { "label": "花卉", "items": ["小丽花", "雏菊", "风铃草", "紫罗兰"],
+  "overview": [ { "label": "花卉", "items": ["小丽花", "雏菊", "风铃草", "紫罗兰（品种）"],
+                  "uncertain_items": [ { "item": "雏菊", "note": "和别的资料对不上（示例）" } ],
                   "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } } ],
   "has_map": true,
-  "map": { "aspect": 1.921, "center": { "x": 0.545, "y": 0.654 } },
+  "map": { "aspect": 0.928, "center": { "x": 0.444, "y": 0.57, "label": "整备点" },
+           "gates": [ { "label": "去塔法", "to": "T31", "x": 0.933, "y": 0.142 },
+                      { "label": "沐雪季星门", "caption": "12月11日开启", "to": "H84", "x": 0.701, "y": 0.89 } ] },
   "islands": [
-    { "id": "海岸小憩之屿", "no": 11, "name": "海岸小憩之屿", "aliases": ["滩岸小憩之屿"],
-      "outputs": ["苹果树", "紫罗兰", "苹果", "树胶", "石块", "雏菊"],
-      "output_notes": [ { "item": "紫罗兰", "qualifier": "三色" }, { "item": "雏菊", "only_refs": true } ],
-      "creatures": ["海岸生物群"], "stage": "2阶段", "recommended": false,
-      "map_pos": { "x": 0.42, "y": 0.18 },
-      "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出", "refs": "exploration/0e60372c5b0a51236bbcb78115466a72.jpg" } }
+    { "id": "礁石屿", "no": 11, "name": "礁石屿", "aliases": ["海岸小憩之屿", "滩岸小憩之屿"],
+      "outputs": ["紫罗兰（品种）"], "output_notes": [ { "item": "紫罗兰（品种）", "qualifier": "三色" } ],
+      "creatures": ["海岸生物"], "stage": "2阶段", "recommended": false,
+      "map_pos": { "x": 0.274, "y": 0.359 },
+      "source": { "refs": ["exploration/new/H83.jpg", "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"] } },
+    { "id": "秋风屿", "no": 7, "name": "秋风屿", "aliases": ["金秋麦浪之屿"],
+      "outputs": ["银杏树", "银杏木", "栀子花丛"], "creatures": ["昆虫"],
+      "stage": "基础", "recommended": true, "order": 1,
+      "map_pos": { "x": 0.693, "y": 0.452 },
+      "source": { "refs": ["exploration/new/H83.jpg", "exploration/0e60372c5b0a51236bbcb78115466a72.jpg"] } }
   ],
-  "notes": ["wiki 自述星屿产出是“测试版本记录”"],
-  "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" }
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出", "refs": "exploration/new/H83.jpg" }
 }
 ```
 
-示例 2（没有地图的区）：
+示例 2（沐雪季限定的 H84）：
 
 ```json
 {
-  "id": "H84", "name": "禾夏‑H84区（沐雪季）", "season": "沐雪季", "neighbors": [], "overview": [],
-  "has_map": false,
+  "id": "H84", "name": "禾夏‑H84区（沐雪季）", "season": "沐雪季",
+  "limited": { "label": "沐雪季限定", "entry": "首次从禾夏 H83 右下角的星门进入", "entry_region": "H83" },
+  "neighbors": [],
+  "overview": [ { "label": "当季植物", "items": ["蓝莓", "冰凌花", "南天竹丛", "迎客松"],
+                  "source": { "refs": "exploration/new/H84.jpg" } } ],
+  "has_map": true,
+  "map": { "aspect": 1.049, "center": { "x": 0.521, "y": 0.508, "label": "整备点" },
+           "gates": [ { "label": "回禾夏 H83", "to": "H83", "x": 0.657, "y": 0.092 } ] },
   "islands": [
-    { "id": "夜栀之屿", "no": 1, "name": "夜栀之屿", "outputs": ["苹果树", "小丽花", "苹果", "树胶", "雏菊", "石块"],
-      "creatures": [], "stage": null, "map_pos": null, "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } }
+    { "id": "雪栈之屿", "no": 12, "name": "雪栈之屿", "outputs": ["南天竹丛", "黄小丽花"],
+      "creatures": ["河鱼", "昆虫"], "stage": "2阶段", "recommended": false, "drift_stars": [12, 13, 14],
+      "map_pos": { "x": 0.634, "y": 0.429 }, "source": { "refs": "exploration/new/H84.jpg" } }
   ],
-  "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" }
+  "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出", "refs": "exploration/new/H84.jpg" }
 }
 ```
 
@@ -445,6 +473,8 @@ python tools/test_validate_data.py                  # 校验脚本自测
    - 物品获取途径的 `region`、`island` → `starsea.json`。
    - 花卉配方的亲本和产出 → 同一品种的花色。
    - 星屿 `output_notes` 的 `item` → 同一星屿的 `outputs`。
+   - 区概览 `uncertain_items` 的 `item` → 同一栏的 `items`；星门的 `to`、`limited.entry_region` → `starsea.json` 的区。
+   - 同一区里星屿的 `order`、`drift_stars` 不重复；有 `order` 的星屿 `recommended` 必须为 `true`。
    - `guides.json`：布局格子里的代号 → 同一篇的 `legend`；每个布局各行一样长；有空格时必须写 `empty`。
    - 被引用的文件还不存在时（数据分批合成），跳过这类检查并打印“提示”。
 4. 一种作物是菜谱槽位的大类（如“百香果”）时，它的每个形态的 `groups` 都要包含它。形态按名字认：类别为 `作物`、id 以这种作物的 id 结尾（如 `瘦小百香果`、`梦幻果王百香果`）。
