@@ -371,19 +371,28 @@ class ValidateDataTest(unittest.TestCase):
 
     def test_dye_blue_purple_not_mixing(self):
         self.edit_flower_entry("黑绒月季", lambda e: e.update(flower_color="紫色", mix={"basis": "同色互换"}, single=dict(e["single"], hair="紫色")))
-        self.assert_fails("dye.json（花色=黑绒月季）", "紫品花不参与混染")
+        self.assert_fails("dye.json（花色=黑绒月季）", "紫品花没有混染资料")
 
     def test_dye_mix_needs_flower_color(self):
         self.edit_flower_entry("青月季", lambda e: e.update(flower_color=None))
-        self.assert_fails("dye.json（花色=青月季）", "参与混染的要写花的颜色")
+        self.assert_fails("dye.json（花色=青月季）", "有混染资料的要写花的颜色")
 
     def test_dye_same_color_single(self):
         self.edit_flower_entry("青月季", lambda e: e["single"].update(hair="蓝色"))
         self.assert_fails("dye.json（花色=青月季）", "单染却是 蓝色")
 
     def test_dye_unknown_field(self):
-        self.edit_flower_entry("青月季", lambda e: e.update(uncertain=True))
-        self.assert_fails("dye.json [by_flower]", "uncertain")
+        self.edit_flower_entry("青月季", lambda e: e.update(待确认=True))
+        self.assert_fails("dye.json [by_flower]", "待确认")
+
+    def test_dye_uncertain_needs_note(self):
+        self.edit_flower_entry("粉紫罗兰", lambda e: e.pop("uncertain_note"))
+        self.assert_fails("dye.json [by_flower]", "uncertain_note")
+
+    def test_dye_uncertain_ok_on_any_entry(self):
+        self.edit_flower_entry("青月季", lambda e: e.update(uncertain=True, uncertain_note="flower_color：示例"))
+        code, out = run(self.data)
+        self.assertEqual(code, 0, out)
 
     def test_dye_without_flowers_skips(self):
         (self.data / "flowers.json").unlink()

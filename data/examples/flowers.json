@@ -154,5 +154,18 @@
     "recipes": [],
     "notes": [],
     "source": { "wiki": "https://wiki.biligame.com/xbgd/小丽花" }
+  },
+  {
+    "id": "紫罗兰",
+    "name": "紫罗兰",
+    "aliases": [],
+    "origin": "星海花种花卉",
+    "season": null,
+    "colors": [
+      { "id": "粉", "name": "粉紫罗兰", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/粉紫罗兰" } }
+    ],
+    "recipes": [],
+    "notes": [],
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/紫罗兰" }
   }
 ]

@@ -24,7 +24,7 @@
    正整数、三个星级价、buy 和 buy_what 成对，由 schema 查。
 5. 染发（dye.json）：发色是固定的 10 种、按固定顺序；每种发色一条做法；混染表的基础花是九种颜色各一种；
    36 对两两组合齐全、不重复（A×B 和 B×A 只写一次，所以对称）；花色条目不重复、不是金品；
-   不参与混染的（蓝品、紫品）不写花的颜色；参与混染的写了花的颜色，单染染出同名发色。
+   没有混染资料的（蓝品、紫品）不写花的颜色；有混染资料的写了花的颜色，单染染出同名发色。
    朵数是正整数、依据只能是“图上写明”“同色互换”，由 schema 查。
 6. --check-assets：每道菜（dishes/<菜谱 id>）、每个品种（flowers/<品种 id>）、每个花色（items/<花色全名>）
    的图标必须存在；其他物品没有图标不算错，但 has_icon 为 true 的物品必须有图标，有图标的物品 has_icon 必须为 true；
@@ -303,9 +303,9 @@ def check_dye(d, rep, notes):
         if q == "金":
             rep.err(ew, "金品花不写条目（用来挑染，本站暂未收录）")
         if (e["flower_color"] is None) != (e["mix"] is None):
-            rep.err(ew, "参与混染的要写花的颜色 flower_color；不参与混染的 flower_color 和 mix 都写 null")
+            rep.err(ew, "有混染资料的要写花的颜色 flower_color；没有混染资料的 flower_color 和 mix 都写 null")
         if e["mix"] is not None and q in ("蓝", "紫"):
-            rep.err(ew, f"{q}品花不参与混染，mix 要写 null")
+            rep.err(ew, f"{q}品花没有混染资料，mix 要写 null")
         if e["flower_color"] is not None and e["single"]["hair"] != e["flower_color"]:
             rep.err(ew, f"花的颜色是 {e['flower_color']}，单染却是 {e['single']['hair']}（同色的花单染出同名发色）")
 

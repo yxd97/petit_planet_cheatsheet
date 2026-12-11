@@ -131,14 +131,15 @@
       "additionalProperties": false
     },
     "by_flower": {
-      "description": "每个有资料的花色一条。没有条目的花色 = 暂无资料。",
+      "description": "每个有资料的花色一条。没有条目的花色：金品是挑染用的（未收录），其余是暂无资料，要到 flowers.json 查品质区分。",
       "type": "array",
       "items": {
         "type": "object",
+        "allOf": [{ "$ref": "common.schema.json#/$defs/uncertainFields" }],
         "properties": {
           "item": { "description": "花色全名，也就是物品 id（flowers.json 的 colors[].name）。", "$ref": "common.schema.json#/$defs/id" },
           "flower_color": {
-            "description": "花的颜色（九种之一）。只有参与混染的花写；不参与混染的写 null。",
+            "description": "花的颜色（九种之一）。有混染资料的花写；没有混染资料的写 null。",
             "anyOf": [{ "$ref": "#/$defs/flowerColor" }, { "type": "null" }]
           },
           "single": {
@@ -153,7 +154,7 @@
             "additionalProperties": false
           },
           "mix": {
-            "description": "参与混染：等同于混染表里 flower_color 那一行的基础花。不参与混染写 null。",
+            "description": "混染资料：等同于混染表里 flower_color 那一行的基础花。没有混染资料写 null。",
             "anyOf": [
               {
                 "type": "object",
@@ -164,7 +165,9 @@
               { "type": "null" }
             ]
           },
-          "source": { "$ref": "common.schema.json#/$defs/source" }
+          "source": { "$ref": "common.schema.json#/$defs/source" },
+          "uncertain": true,
+          "uncertain_note": true
         },
         "required": ["item", "flower_color", "single", "mix", "source"],
         "additionalProperties": false
