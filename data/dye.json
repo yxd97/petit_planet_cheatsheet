@@ -114,7 +114,7 @@
 {"item":"青百合","flower_color":"青色","single":{"hair":"青色","count":30,"basis":"图上写明"},"mix":{"basis":"图上写明"},"source":{"wiki":"https://wiki.biligame.com/xbgd/青百合","refs":["dying/single-color.jpg","dying/mixing.jpg"]}},
 {"item":"白雏菊","flower_color":"白色","single":{"hair":"白色","count":30,"basis":"图上写明"},"mix":{"basis":"图上写明"},"source":{"wiki":"https://wiki.biligame.com/xbgd/白雏菊","refs":["dying/single-color.jpg","dying/mixing.jpg"]}},
 {"item":"淡粉雏菊","flower_color":null,"single":{"hair":"粉色","count":3,"basis":"图上写明"},"mix":null,"source":{"refs":"dying/single-color.jpg"}},
-{"item":"黄雏菊","flower_color":"黄色","single":{"hair":"黄色","count":30,"basis":"图上写明"},"mix":{"basis":"图上写明"},"source":{"wiki":"https://wiki.biligame.com/xbgd/黄雏菊","refs":"dying/single-color.jpg"}},
+{"item":"黄雏菊","flower_color":"黄色","single":{"hair":"黄色","count":30,"basis":"图上写明"},"mix":{"basis":"图上写明"},"source":{"wiki":"https://wiki.biligame.com/xbgd/黄雏菊","refs":["dying/single-color.jpg","dying/mixing.jpg"]}},
 {"item":"堇紫雏菊","flower_color":null,"single":{"hair":"青色","count":2,"basis":"图上写明"},"mix":null,"source":{"refs":"dying/single-color.jpg"}},
 {"item":"青雏菊","flower_color":"青色","single":{"hair":"青色","count":30,"basis":"同色互换"},"mix":{"basis":"同色互换"},"source":{"wiki":"https://wiki.biligame.com/xbgd/青雏菊","refs":"dying/mixing.jpg"}},
 {"item":"青夏雏菊","flower_color":null,"single":{"hair":"绿色","count":3,"basis":"图上写明"},"mix":null,"source":{"refs":"dying/single-color.jpg"}},
