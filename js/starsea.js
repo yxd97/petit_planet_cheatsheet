@@ -1,18 +1,19 @@
-// 星海地图页：特产搜索、区域切换、笔记风 SVG 地图、星屿详情、区域概览。
+// 星海地图页：特产搜索、区域切换、笔记风 SVG 地图（星屿、整备点、星门、推荐顺序）、星屿详情、区域概览。
 // 网址：?region=<区 id>&island=<编号 no> 定位星屿；?item=<物品 id> 按特产搜索。约定见 site/README.md。
-// 页面内所有指向 starsea.html 的链接（区、星屿、搜索结果、物品小卡里的星屿产出）都由 go() 接管，不整页刷新。
+// 页面内所有指向 starsea.html 的链接（区、星屿、星门、搜索结果、物品小卡里的星屿产出）都由 go() 接管，不整页刷新。
 
-import { loadData, itemLink, icon, esc, pageHref, getParam, closeItem, norm, matchScore, aliasMap, onInput, scrollToEl, reveal, clearable } from './site.js';
+import { loadData, itemLink, icon, esc, pageHref, getParam, closeItem, norm, matchScore, aliasMap, onInput, scrollToEl, reveal, clearable, headBottom } from './site.js';
 
 const $ = (s) => document.querySelector(s);
 const el = {
-  input: $('.ss-find input'), hits: $('.ss-hits'), region: $('.ss-region'), tabs: $('.ss-tabs'), body: $('.ss-body'),
+  input: $('.ss-find input'), hits: $('.ss-hits'), region: $('.ss-region'), tabs: $('.ss-tabs'), limit: $('.ss-limit'), body: $('.ss-body'),
   map: $('.ss-map'), detail: $('.ss-detail'), list: $('.ss-list'), over: $('.ss-over'),
 };
 
 const [regions, items, names] = await Promise.all([loadData('starsea'), loadData('items'), loadData('names')]);
 const itemById = new Map(items.map((it) => [it.id, it]));
 const itemName = (id) => itemById.get(id)?.name ?? id;
+const regionById = new Map(regions.map((r) => [r.id, r]));
 
 const state = { region: regions[0], island: null, hit: null, numOnly: false };
 
@@ -21,8 +22,15 @@ const state = { region: regions[0], island: null, hit: null, numOnly: false };
 /** 星屿某个产出的说明：{ qualifier }，没有时为空对象。 */
 const outNote = (is, id) => (is.output_notes ?? []).find((n) => n.item === id) ?? {};
 
-/** 星屿的称呼。没有地图的区，编号是数据里按 wiki 表格顺序暂编的，不是游戏内编号，所以不显示。 */
-const islandText = (r, is) => (r.has_map ? `${is.no} ${is.name}` : is.name);
+/** 星屿上 drift_stars 编号的那种东西（物品 id）。详情里那一栏用它的物品名做栏名。 */
+const DRIFT_STAR = '旅行漂流星';
+
+/** 推荐顺序的说法：1 首站、2 第 2 站、3 第 3 站。没有顺序时为 null。 */
+const ORDER_TEXT = { 1: '首站', 2: '第 2 站', 3: '第 3 站' };
+const orderText = (is) => ORDER_TEXT[is.order] ?? null;
+
+/** 星门通向的区；图上没写通向哪里、或数据里没有这个区时为 null。 */
+const gateTo = (g) => (g.to && regionById.get(g.to)) || null;
 
 /**
  * 一个物品在星海的出处：[{ region, island }] 或 [{ region, label }]（指向区）。
@@ -132,13 +140,19 @@ function markHits() {
 const PAD = 26; // 星屿圆心离地图边的最小距离，44×44 的可点区域放得下
 const R = 14; // 星屿圆圈半径
 const HIT = 48; // 可点区域边长（不小于 44）
-const LABEL_H = 20;
+const LINE_H = 20; // 地图上一行字的高度
+const LABEL_H = 24; // 星屿标签（名字 + 推荐顺序）的高度，和推荐顺序的小标签一样高
+const TAG_X = 8; // 推荐顺序小标签的左右内边距
 const GAP = 4;
+const LABEL_PAD = 80; // 显示名字时，星屿左右多留的地方
+const LEGEND_H = 64; // 横屏时地图下面图例（一行）连同上下留白的高度
+const MIN_STEP = 44; // 相邻两个点（星屿、整备点）在画布上至少相距这么多像素：屏幕再矮，地图也不缩到比这还小
 
 let measureCtx = null;
-function textWidth(s) {
+/** 14px 字的宽度。weight 默认按选中时的粗体量，宽一点。 */
+function textWidth(s, weight = 700) {
   measureCtx ??= document.createElement('canvas').getContext('2d');
-  measureCtx.font = `700 14px ${getComputedStyle(document.body).fontFamily}`; // 按选中时的粗体量，宽一点
+  measureCtx.font = `${weight} 14px ${getComputedStyle(document.body).fontFamily}`;
   return Math.ceil(measureCtx.measureText(s).width);
 }
 
@@ -146,33 +160,43 @@ const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h 
 const grow = (b, d) => ({ x: b.x - d, y: b.y - d, w: b.w + 2 * d, h: b.h + 2 * d });
 
 /**
- * 给每个星屿的名字找一个位置：依次试右、左、下、上和四个斜角，不出界、不压别的圆圈、星球和已放好的名字。
- * 有一个放不下就返回 null（整张图改成只显示编号，名字放到下面的清单里）。
+ * 标签的候选位置：围着一个点（半宽 hw、半高 hh 的外接框）依次试。
+ * first 为 'below' 时先试下面（整备点），否则先试右、左（星屿）。
  */
-function placeLabels(pts, W, H, obstacles) {
-  const placed = [];
-  for (const p of pts) {
-    const w = textWidth(p.is.name);
-    const h = LABEL_H;
-    const right = p.x + R + GAP;
-    const left = p.x - R - GAP - w;
-    const mid = p.y - h / 2;
-    const cands = [
-      [right, mid], [left, mid], [p.x - w / 2, p.y + R + GAP], [p.x - w / 2, p.y - R - GAP - h],
-      [right, p.y - R - h + 4], [right, p.y + R - 4], [left, p.y - R - h + 4], [left, p.y + R - 4],
-    ];
-    const ok = cands.map(([x, y]) => ({ x, y, w, h })).find((b) =>
-      b.x >= 2 && b.y >= 2 && b.x + b.w <= W - 2 && b.y + b.h <= H - 2
-      && !obstacles.some((o) => overlap(grow(b, 2), o))
-      && !placed.some((o) => overlap(grow(b, GAP), o)));
-    if (!ok) return null;
-    placed.push(ok);
-    p.label = ok;
-  }
-  return pts;
+function candidates({ x, y, hw, hh, w, h, first }) {
+  const right = x + hw + GAP;
+  const left = x - hw - GAP - w;
+  const below = [x - w / 2, y + hh + GAP];
+  const above = [x - w / 2, y - hh - GAP - h];
+  const sides = [[right, y - h / 2], [left, y - h / 2]];
+  const corners = [[right, y - hh - h + 4], [right, y + hh - 4], [left, y - hh - h + 4], [left, y + hh - 4]];
+  const order = first === 'below' ? [below, above, ...sides, ...corners] : [...sides, below, above, ...corners];
+  return order.map(([bx, by]) => ({ x: bx, y: by, w, h }));
 }
 
-/** 海岸线示意：把星屿和星球的凸包往外推一圈，再连成手画感的平滑闭合曲线。 */
+/**
+ * 给每个标签找一个位置：不出界、不压圆圈、星门和已放好的标签。
+ * 有一个放不下：force 为 true 时放在第一个不出界的候选位置（宁可挨得近，也要显示）；否则整批返回 false。
+ */
+function placeLabels(reqs, W, H, obstacles, force = false) {
+  const placed = [];
+  for (const q of reqs) {
+    const cands = candidates(q);
+    const inside = (b) => b.x >= 2 && b.y >= 2 && b.x + b.w <= W - 2 && b.y + b.h <= H - 2;
+    let ok = cands.find((b) => inside(b)
+      && !obstacles.some((o) => overlap(grow(b, 2), o))
+      && !placed.some((o) => overlap(grow(b, GAP), o)));
+    if (!ok) {
+      if (!force) return false;
+      ok = cands.find(inside) ?? cands[0];
+    }
+    placed.push(ok);
+    q.box = ok;
+  }
+  return true;
+}
+
+/** 海岸线示意：把星屿和整备点的凸包往外推一圈，再连成手画感的平滑闭合曲线。 */
 function coastPath(points) {
   const ps = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
   const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
@@ -218,36 +242,149 @@ const LEGEND = `<ul class="ss-legend">
 
 let mapWidth = 0;
 
-// map_pos 和 map.center 是相对原图地图框的坐标；map.aspect 是这个框的宽高比（见 data/README.md）。
-// 乘上这个比例换回真实比例，再按星屿和中心星球的范围等比缩放到画布里，不拉伸。
-const LABEL_PAD = 80;
+/** 地图和详情左右并排（横屏）时为 true；竖屏时详情在地图下面。 */
+const sideBySide = () => matchMedia('(orientation:landscape) and (min-width:720px)').matches;
+/** 详情吸顶（矮的横屏，见 starsea.css）时为 true。 */
+const stickyDetail = () => getComputedStyle(el.detail).position === 'sticky';
 
-/** 算地图尺寸和每个星屿的位置：px = ox + x·sx，py = oy + y·sy，sx = sy·aspect。pp 是中心星球位置。 */
-function fitMap(r, pp, W, padX) {
-  const { aspect } = r.map;
-  const all = [...r.islands.map((is) => is.map_pos), pp];
-  const xs = all.map((p) => p.x * aspect);
-  const ys = all.map((p) => p.y);
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  // 高度上限：连同图例一屏放得下（减去顶栏）
-  const head = document.querySelector('.site-head').getBoundingClientRect().height;
-  const maxH = Math.max(280, window.innerHeight - head - 96);
-  const k = Math.min((W - 2 * padX) / (x1 - x0), (maxH - 2 * PAD) / (y1 - y0));
-  const H = Math.round((y1 - y0) * k + 2 * PAD);
+/**
+ * 星门在画布上的样子：拱门图标在 (0,0)，下面一行字（图上的字），有 caption 时再一行小字。
+ * 返回相对星门位置的外接框和各行文字的宽度。
+ */
+function gateShape(g) {
+  const lw = textWidth(g.label, 500);
+  const cw = g.caption ? textWidth(g.caption, 400) : 0;
+  const lines = g.caption ? 2 : 1;
+  const w = Math.max(HIT, lw + 8, cw + 8);
+  return { lw, cw, w, top: -16, bottom: 10 + GAP + lines * LINE_H + 4 };
+}
+
+/**
+ * 算地图尺寸和各点的位置：px = ox + x·sx，py = oy + y·sy，sx = sy·aspect（map_pos 是相对原图地图框的坐标，
+ * map.aspect 是这个框的宽高比，乘回去才是真实比例，不拉伸）。
+ * 缩放取三者中合适的：宽度放得下（必须）；高度放得下（星屿、详情尽量同屏）；相邻两点至少相距 MIN_STEP（太矮的屏幕上宁可让地图高过一屏）。
+ * scale 大于 1 时在这个基础上再放大（标签放不下时用），宽度仍然要放得下。
+ */
+function fitMap(r, W, padX, scale = 1) {
+  const a = r.map.aspect;
+  const gates = (r.map.gates ?? []).map((g) => ({ g, shape: gateShape(g) }));
+  // 每样东西在原图里的位置，和它在画布上向左右上下要占的像素
+  const things = [
+    ...r.islands.map((is) => ({ p: is.map_pos, l: padX, r: padX, t: PAD, b: PAD })),
+    { p: r.map.center, l: PAD, r: PAD, t: PAD, b: PAD },
+    ...gates.map(({ g, shape }) => ({ p: g, l: shape.w / 2 + 2, r: shape.w / 2 + 2, t: -shape.top + 2, b: shape.bottom + 2 })),
+  ];
+  const extent = (k) => {
+    const xs0 = things.map((t) => t.p.x * a * k - t.l);
+    const xs1 = things.map((t) => t.p.x * a * k + t.r);
+    const ys0 = things.map((t) => t.p.y * k - t.t);
+    const ys1 = things.map((t) => t.p.y * k + t.b);
+    const [x0, y0] = [Math.min(...xs0), Math.min(...ys0)];
+    return { x0, y0, w: Math.max(...xs1) - x0, h: Math.max(...ys1) - y0 };
+  };
+  /** 满足条件的最大缩放（二分）。 */
+  const largest = (fits) => {
+    let [lo, hi] = [0, 4000];
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      if (fits(mid)) lo = mid; else hi = mid;
+    }
+    return lo;
+  };
+  // 高度上限。横屏（详情在右边）：打开页面的第一屏就能看到整张地图和下面的图例，地图顶边的位置不算特产搜索的结果
+  // （结果展开时重画，地图大小不跟着变）。竖屏（详情在地图下面）：滚到地图顶边时，下面还露得出详情的标题和第一栏
+  const view = (getComputedStyle($('.site-nav')).position === 'fixed' ? $('.site-nav').getBoundingClientRect().top : innerHeight) - headBottom();
+  const hits = el.hits.hidden ? 0 : el.hits.getBoundingClientRect().height + parseFloat(getComputedStyle(el.hits.parentElement).rowGap || 0);
+  const mapTop = el.map.getBoundingClientRect().top + scrollY - hits;
+  const maxH = Math.max(280, sideBySide() ? innerHeight - mapTop - LEGEND_H : view - 240);
+  const pts = [...r.islands.map((is) => is.map_pos), r.map.center];
+  let step = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    for (let j = i + 1; j < pts.length; j++) step = Math.min(step, Math.hypot((pts[i].x - pts[j].x) * a, pts[i].y - pts[j].y));
+  }
+  const kW = largest((k) => extent(k).w <= W);
+  const kH = largest((k) => extent(k).h <= maxH);
+  const k = Math.min(kW, Math.max(kH, MIN_STEP / step) * scale);
+  const e = extent(k);
+  const H = Math.ceil(e.h);
   const sy = k;
-  const sx = k * aspect;
-  const ox = (W - (x1 - x0) * k) / 2 - x0 * k;
-  const oy = PAD - y0 * k;
+  const sx = k * a;
+  const ox = (W - e.w) / 2 - e.x0;
+  const oy = -e.y0;
   const at = (pos) => ({ x: ox + pos.x * sx, y: oy + pos.y * sy });
-  const pts = r.islands.map((is) => ({ is, ...at(is.map_pos) }));
-  const planet = at(pp);
-  const obstacles = pts.map((p) => grow({ x: p.x - R, y: p.y - R, w: 2 * R, h: 2 * R }, 2));
-  // 星球（带一圈星环）的大小：不碰到最近的星屿圆圈，最大环宽 56
-  const near = Math.min(...pts.map((p) => Math.max(Math.abs(p.x - planet.x), Math.abs(p.y - planet.y))));
+  const isl = r.islands.map((is) => ({ is, ...at(is.map_pos) }));
+  const planet = at(r.map.center);
+  const obstacles = isl.map((p) => grow({ x: p.x - R, y: p.y - R, w: 2 * R, h: 2 * R }, 2));
+  // 整备点（带一圈星环的星球）的大小：不碰到最近的星屿圆圈，最大环宽 56
+  const near = Math.min(...isl.map((p) => Math.max(Math.abs(p.x - planet.x), Math.abs(p.y - planet.y))));
   planet.rx = Math.max(12, Math.min(28, near - R - 6));
   planet.r = Math.round(planet.rx / 2);
   obstacles.push({ x: planet.x - planet.rx - 2, y: planet.y - planet.r - 2, w: 2 * planet.rx + 4, h: 2 * planet.r + 4 });
-  return { W, H, pts, planet, obstacles, ox, oy, sx, sy };
+  const gatePts = gates.map(({ g, shape }) => {
+    const p = { g, shape, ...at(g) };
+    p.box = { x: p.x - shape.w / 2, y: p.y + shape.top, w: shape.w, h: shape.bottom - shape.top };
+    obstacles.push(p.box);
+    return p;
+  });
+  return { W, H, isl, planet, gates: gatePts, obstacles, ox, oy, sx, sy, full: k >= kW };
+}
+
+/**
+ * 地图上要放的标签：星屿的标签是名字加推荐顺序的小标签（只显示编号时只有小标签）；整备点的名字（放在星球下面最好）。
+ * 先放有推荐顺序的星屿，再放整备点的名字（它周围空，哪边都行），最后放别的星屿的名字。
+ */
+function labelRequests(r, m, withNames) {
+  const reqs = [];
+  const { planet } = m;
+  if (r.map.center.label) {
+    reqs.push({ kind: 'center', text: r.map.center.label, x: planet.x, y: planet.y, hw: planet.rx, hh: planet.r,
+      w: textWidth(r.map.center.label, 500), h: LINE_H, first: 'below' });
+  }
+  for (const p of m.isl) {
+    const tag = orderText(p.is);
+    if (!tag && !withNames) continue;
+    const nw = withNames ? textWidth(p.is.name) : 0;
+    const tw = tag ? textWidth(tag, 600) + 2 * TAG_X : 0;
+    reqs.push({ kind: 'island', p, tag, nw, tw, x: p.x, y: p.y, hw: R, hh: R, w: nw + (nw && tw ? 8 : 0) + tw, h: LABEL_H });
+  }
+  const rank = (q) => (q.tag ? 0 : q.kind === 'center' ? 1 : 2);
+  return reqs.sort((a, b) => rank(a) - rank(b));
+}
+
+/** 拱门图标（星门），底边中点在 (x, y + 10)。 */
+const archPath = (x, y) => `M${x - 11},${y + 10}H${x + 11}M${x - 8},${y + 10}V${y}a8,8 0 0 1 16,0V${y + 10}M${x - 4},${y + 10}V${y + 1}a4,4 0 0 1 8,0V${y + 10}`;
+
+function gateSvg(p) {
+  const { g, shape, x, y, box } = p;
+  const to = gateTo(g);
+  const ly = y + 10 + GAP;
+  const inner = `<rect class="ghit" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="8"/>`
+    + `<path class="arch" d="${archPath(x, y)}"/>`
+    + `<text class="glbl" x="${x}" y="${ly + LINE_H / 2}">${esc(g.label)}</text>`
+    + (to ? `<path class="gu" d="M${x - shape.lw / 2},${ly + LINE_H}H${x + shape.lw / 2}"/>` : '')
+    + (g.caption ? `<text class="gcap" x="${x}" y="${ly + LINE_H * 1.5}">${esc(g.caption)}</text>` : '');
+  if (!to) return `<g class="gate">${inner}</g>`;
+  const href = pageHref('starsea', { region: to.id });
+  const label = [`${g.label}：去${to.name}`, g.caption].filter(Boolean).join('，');
+  return `<a class="gate" href="${esc(href)}" data-to="${esc(to.id)}" aria-label="${esc(label)}">${inner}</a>`;
+}
+
+/** 星屿的标签：名字（选中时压马克笔）和推荐顺序的小标签。 */
+function islandLabel(q) {
+  if (!q) return '';
+  const { box: b, nw, tw, tag, p } = q;
+  const cy = b.y + LABEL_H / 2;
+  let s = `<rect class="lhit" x="${b.x - 2}" y="${b.y - 4}" width="${b.w + 4}" height="${LABEL_H + 8}"/>`;
+  if (nw) {
+    s += `<rect class="hlr" x="${b.x - 2}" y="${cy}" width="${nw + 4}" height="10"/>`
+      + `<text class="lbl" x="${b.x}" y="${cy}">${esc(p.is.name)}</text>`;
+  }
+  if (tag) {
+    const tx = b.x + b.w - tw;
+    s += `<rect class="otag" x="${tx}" y="${b.y}" width="${tw}" height="${LABEL_H}" rx="8"/>`
+      + `<text class="otxt" x="${tx + tw / 2}" y="${cy}">${esc(tag)}</text>`;
+  }
+  return s;
 }
 
 function renderMap() {
@@ -259,37 +396,42 @@ function renderMap() {
   }
   const W = Math.floor(el.map.clientWidth);
   mapWidth = W;
-  const pp = r.map.center;
-  // 显示名字时左右多留地方放标签；放不下就改成只显示编号，左右只留可点区域的空
-  const fit = (padX) => fitMap(r, pp, W, padX);
-  let m = W >= 420 ? fit(LABEL_PAD) : null;
-  state.numOnly = !m || !placeLabels(m.pts, m.W, m.H, m.obstacles);
-  if (state.numOnly) m = fit(PAD);
-  const { H, pts, planet } = m;
+  // 显示名字时左右多留地方放标签；放不下就改成只显示编号，左右只留可点区域的空。
+  // 只显示编号时，推荐顺序的小标签和整备点的名字还放不下，就把地图一点点放大（宽度放得下为止），再不行就挨着放
+  let m = W >= 420 ? fitMap(r, W, LABEL_PAD) : null;
+  let reqs = m && labelRequests(r, m, true);
+  state.numOnly = !m || !placeLabels(reqs, m.W, m.H, m.obstacles);
+  for (let scale = 1; state.numOnly; scale *= 1.1) {
+    m = fitMap(r, W, PAD, scale);
+    reqs = labelRequests(r, m, false);
+    if (placeLabels(reqs, m.W, m.H, m.obstacles, m.full) || m.full) break;
+  }
+  const { H, isl, planet } = m;
+  const center = reqs.find((q) => q.kind === 'center');
+  const labelOf = new Map(reqs.filter((q) => q.kind === 'island').map((q) => [q.p, q]));
 
-  const isl = pts.map((p) => {
+  const islSvg = isl.map((p) => {
     const { is } = p;
     const cls = ['isl', is.stage === '2阶段' ? 's2' : '', is.recommended ? 'rec' : ''].filter(Boolean).join(' ');
     const href = pageHref('starsea', { region: r.id, island: is.no });
-    const label = state.numOnly ? '' : `<rect class="hlr" x="${p.label.x - 2}" y="${p.label.y + 10}" width="${p.label.w + 4}" height="10"/>`
-      + `<rect class="lhit" x="${p.label.x - 2}" y="${p.label.y - 4}" width="${p.label.w + 4}" height="${LABEL_H + 8}"/>`
-      + `<text class="lbl" x="${p.label.x}" y="${p.label.y + LABEL_H / 2}">${esc(is.name)}</text>`;
-    return `<a class="${cls}" href="${esc(href)}" data-no="${is.no}" aria-label="${is.no} 号 ${esc(is.name)}">`
+    const order = orderText(is);
+    return `<a class="${cls}" href="${esc(href)}" data-no="${is.no}" aria-label="${is.no} 号 ${esc(is.name)}${order ? `，${order}` : ''}">`
       + `<circle class="ring" cx="${p.x}" cy="${p.y}" r="${R + 5}"/>`
       + `<circle class="mk" cx="${p.x}" cy="${p.y}" r="${R}"/>`
-      + `<text class="no" x="${p.x}" y="${p.y}">${is.no}</text>${label}</a>`;
+      + `<text class="no" x="${p.x}" y="${p.y}">${is.no}</text>${islandLabel(labelOf.get(p))}</a>`;
   }).join('');
 
   // 48×48 的可点方块单独放在最底层：相邻星屿的方块可能交叠，但盖不住别的星屿的圆圈和名字
-  const hits = `<g class="hits">${pts.map((p) =>
+  const hits = `<g class="hits">${isl.map((p) =>
     `<rect data-no="${p.is.no}" x="${p.x - HIT / 2}" y="${p.y - HIT / 2}" width="${HIT}" height="${HIT}"/>`).join('')}</g>`;
   const planetSvg = `<g class="planet" aria-hidden="true">
       <ellipse cx="${planet.x}" cy="${planet.y}" rx="${planet.rx}" ry="${planet.rx / 3}" transform="rotate(-18 ${planet.x} ${planet.y})"/>
-      <circle cx="${planet.x}" cy="${planet.y}" r="${planet.r}"/></g>`;
-  const coast = coastPath([...pts, planet]);
+      <circle cx="${planet.x}" cy="${planet.y}" r="${planet.r}"/></g>`
+    + (center ? `<text class="clbl" x="${center.box.x + center.box.w / 2}" y="${center.box.y + LINE_H / 2}">${esc(center.text)}</text>` : '');
+  const coast = coastPath([...isl, planet]);
 
   el.map.innerHTML = `<svg class="ss-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-ox="${m.ox}" data-oy="${m.oy}" data-sx="${m.sx}" data-sy="${m.sy}" role="group" aria-label="${esc(r.name)}地图">
-    <path class="coast" d="${coast}"/>${planetSvg}${hits}${isl}</svg>${LEGEND}`;
+    <path class="coast" d="${coast}"/>${planetSvg}${hits}${m.gates.map(gateSvg).join('')}${islSvg}</svg>${LEGEND}`;
 }
 
 // ---------- 星屿清单、详情 ----------
@@ -312,15 +454,17 @@ function renderDetail() {
   const is = state.island;
   el.detail.hidden = !is;
   if (!is) { el.detail.innerHTML = ''; return; }
-  const sub = [r.name, ...(is.aliases?.length ? [`也写作 ${is.aliases.join('、')}`] : [])].join(' · ');
+  const order = orderText(is);
   const rows = [
-    ['产出', is.outputs.length ? `<ul class="rows wrap">${is.outputs.map((id) => outputRow(is, id)).join('')}</ul>` : none],
+    ['特产', is.outputs.length ? `<ul class="rows wrap">${is.outputs.map((id) => outputRow(is, id)).join('')}</ul>` : none],
     ['生物', is.creatures?.length ? `<span>${esc(is.creatures.join('、'))}</span>` : none],
+    ...(is.tags?.length ? [['标签', `<ul class="ss-tags">${is.tags.map((t) => `<li class="tag">${esc(t)}</li>`).join('')}</ul>`]] : []),
     ['阶段', is.stage ? `<span>${esc(is.stage)}</span>` : none],
+    ...(is.drift_stars?.length ? [[esc(itemName(DRIFT_STAR)), `<span>${esc(is.drift_stars.join('、'))} 号</span>`]] : []),
   ];
   el.detail.innerHTML = `<div class="head">${r.has_map ? `<span class="n ss-no">${is.no}</span>` : ''}
-      <div class="ttl"><h2 id="ss-detail-title"><span class="hl">${esc(is.name)}</span></h2><span class="lab">${esc(sub)}</span></div>
-      ${is.recommended ? '<span class="tag key">推荐先去</span>' : ''}</div>
+      <div class="ttl"><h2 id="ss-detail-title"><span class="hl">${esc(is.name)}</span></h2><span class="lab">${esc(r.name)}</span></div>
+      ${order ? `<span class="tag key">${order}</span>` : ''}</div>
     <dl class="ss-dl">${rows.map(([dt, dd]) => `<dt>${dt}</dt><dd>${dd}</dd>`).join('')}</dl>`;
 }
 
@@ -330,17 +474,22 @@ const FOLD = 12; // 超过这么多项的栏（特产动物）默认收起
 
 function renderOverview() {
   const r = state.region;
-  const links = (ids) => `<ul class="rows wrap">${ids.map((id) =>
-    `<li${id === state.hit ? ' class="hit"' : ''}>${itemLink(id, itemName(id))}</li>`).join('')}</ul>`;
+  const links = (o) => {
+    const doubt = new Map((o.uncertain_items ?? []).map((u) => [u.item, u.note]));
+    return `<ul class="rows wrap">${o.items.map((id) => {
+      const why = doubt.has(id) ? `<span class="tag warn">待确认</span>${doubt.get(id) ? `<span class="lab">${esc(doubt.get(id))}</span>` : ''}` : '';
+      return `<li${id === state.hit ? ' class="hit"' : ''}>${itemLink(id, itemName(id))}${why}</li>`;
+    }).join('')}</ul>`;
+  };
   const rows = [];
   if (r.neighbors?.length) rows.push(`<div class="ss-ov-row"><h3>分布友邻</h3><p>${esc(r.neighbors.join('、'))}</p></div>`);
   for (const o of r.overview) {
     const head = `<h3>${esc(o.label)}</h3>`;
     if (o.items.length > FOLD) {
       const open = o.items.includes(state.hit) ? ' open' : '';
-      rows.push(`<details class="ss-ov-row ss-fold"${open}><summary>${head}<span class="lab">${o.items.length} 种</span><span class="ss-chev">${icon('arrow')}</span></summary>${links(o.items)}</details>`);
+      rows.push(`<details class="ss-ov-row ss-fold"${open}><summary>${head}<span class="lab">${o.items.length} 种</span><span class="ss-chev">${icon('arrow')}</span></summary>${links(o)}</details>`);
     } else {
-      rows.push(`<div class="ss-ov-row">${head}${links(o.items)}</div>`);
+      rows.push(`<div class="ss-ov-row">${head}${links(o)}</div>`);
     }
   }
   el.over.innerHTML = `<h2 id="ss-over-title"><span class="hl">区域概览</span> <span class="lab">${esc(r.name)}</span></h2>
@@ -351,15 +500,25 @@ function renderOverview() {
 
 function renderTabs() {
   el.tabs.innerHTML = regions.map((r) => `<a href="${esc(pageHref('starsea', { region: r.id }))}"${
-    r === state.region ? ' aria-current="true"' : ''}><span>${esc(r.name)}</span></a>`).join('');
+    r === state.region ? ' aria-current="true"' : ''}><span class="t">${esc(r.name)}</span>${
+    r.limited ? `<span class="tag">${esc(r.limited.label)}</span>` : ''}</a>`).join('');
+  // 限时开放的区：切过去时在区名下面写怎么进去
+  const entry = state.region.limited?.entry;
+  el.limit.hidden = !entry;
+  el.limit.textContent = entry ?? '';
 }
 
 function markIsland() {
   for (const a of document.querySelectorAll('.ss-map a.isl, .ss-list a')) {
     a.toggleAttribute('aria-current', Number(a.dataset.no) === state.island?.no);
   }
-  // 地图上能看到名字时，选中后清单让位给详情
-  el.list.hidden = state.region.has_map && !state.numOnly && !!state.island;
+  // 地图上能看到名字时，选中后清单让位给详情（详情吸顶的矮横屏除外：清单在地图下面，不和详情抢地方）
+  el.list.hidden = state.region.has_map && !state.numOnly && !!state.island && !stickyDetail();
+}
+
+/** 详情吸顶时贴在顶栏下面 16px。 */
+function stickDetail() {
+  el.detail.style.top = `${headBottom() + 16}px`;
 }
 
 function render(regionChanged) {
@@ -395,21 +554,48 @@ function apply(params, hit = null) {
 /**
  * 选中星屿后，把详情和它在地图上的高亮一起露出来（手机竖屏详情在地图下面，横屏地图可能比一屏高）。
  * 先保证详情的标题和第一栏的栏名；再照顾高亮的星屿（只有清单、没有地图时是清单里那一项）；还放得下就把第一栏整栏露出来。
+ * 详情吸顶时，详情只要不在屏幕下面就一直看得到，所以先照顾高亮的星屿。
  */
 function revealIsland(smooth) {
   if (!state.island) return;
   const spot = el.map.querySelector('a.isl[aria-current] .mk') ?? el.list.querySelector('a[aria-current]');
+  if (stickyDetail() && spot) {
+    stickDetail();
+    // 详情的本来位置（不吸顶时）和地图顶边对齐：滚到这一段的下沿露出来以后，它就贴在顶栏下面了
+    const top = headBottom() + 16;
+    const bottom = innerHeight - 16;
+    const dt = el.detail.querySelector('dt');
+    const need = el.body.getBoundingClientRect().top + (dt.getBoundingClientRect().bottom - el.detail.getBoundingClientRect().top) + scrollY - bottom;
+    const s = spot.getBoundingClientRect();
+    const [lo, hi] = [Math.max(need, s.bottom + scrollY - bottom), s.top + scrollY - top];
+    const y = Math.min(Math.max(scrollY, lo), hi);
+    if (Math.abs(y - scrollY) >= 1) {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scrollTo({ top: y, behavior: smooth && !still ? 'smooth' : 'instant' });
+    }
+    return;
+  }
   const spans = [[el.detail, el.detail.querySelector('dt')], ...(spot ? [[spot, spot]] : []), [el.detail, el.detail.querySelector('dd')]];
   reveal(spans, { smooth });
 }
 
-/** 页面内跳转：区、星屿、搜索结果、小卡里的星屿产出。a 不是指向本页某个区的链接时返回 false。 */
+/** 页面内跳转：区、星屿、星门、搜索结果、小卡里的星屿产出。a 不是指向本页某个区的链接时返回 false。 */
 function follow(a) {
   const u = new URL(a.href.baseVal ?? a.href, location.href); // SVG 里的 <a> 的 href 是 SVGAnimatedString
   if (u.pathname !== location.pathname || u.hash || !u.searchParams.has('region')) return false;
   const fromCard = !!a.closest('dialog');
+  const gate = a.matches('.ss-map a.gate');
+  const from = state.region.id;
   if (fromCard) closeItem();
   apply(u.searchParams, a.dataset.hit ?? null);
+  if (gate) {
+    // 走星门：焦点放到对面回来的那道星门（没有就放到区标签），区标签和这道星门尽量都露出来
+    const back = el.map.querySelector(`a.gate[data-to="${from}"]`);
+    const tab = el.tabs.querySelector('a[aria-current]');
+    (back ?? tab).focus({ preventScroll: true });
+    reveal([[el.tabs, el.limit.hidden ? el.tabs : el.limit], ...(back ? [[back, back]] : [])], { smooth: true });
+    return true;
+  }
   if (a.closest('.ss-map, .ss-list')) {
     document.querySelector(`${a.closest('.ss-map') ? '.ss-map a.isl' : '.ss-list a'}[data-no="${state.island?.no}"]`)?.focus({ preventScroll: true });
   }
@@ -431,7 +617,7 @@ document.addEventListener('click', (e) => {
 });
 // SVG 里的 <a> 按回车时浏览器直接整页跳转（不理会 click 里的 preventDefault），所以回车自己处理
 el.map.addEventListener('keydown', (e) => {
-  const a = e.target.closest('a.isl');
+  const a = e.target.closest('a.isl, a.gate');
   if (a && e.key === 'Enter' && follow(a)) e.preventDefault();
 });
 
@@ -448,11 +634,13 @@ el.input.form.addEventListener('submit', (e) => {
 
 // 宽度变了重画地图（标签位置、只显示编号与否都和宽度有关）
 new ResizeObserver(() => {
+  stickDetail();
   if (!state.region.has_map || Math.floor(el.map.clientWidth) === mapWidth) return;
-  const focused = document.activeElement?.closest?.('.ss-map a.isl')?.dataset.no;
+  const focused = document.activeElement?.closest?.('.ss-map a.isl, .ss-map a.gate');
+  const sel = focused && (focused.matches('.isl') ? `a.isl[data-no="${focused.dataset.no}"]` : `a.gate[data-to="${focused.dataset.to}"]`);
   renderMap();
   markIsland();
-  if (focused) el.map.querySelector(`a.isl[data-no="${focused}"]`)?.focus();
+  if (sel) el.map.querySelector(sel)?.focus();
 }).observe(el.map);
 
 // ---------- 初始状态 ----------
@@ -476,6 +664,7 @@ if (itemParam) {
 state.region = regions.find((x) => x.id === regionId) ?? regions[0];
 state.island = state.region.islands.find((is) => is.no === islandNo) ?? null;
 if (itemParam && !state.island && placesOf(itemParam).some((p) => p.region === state.region && !p.island)) state.hit = itemParam;
+stickDetail();
 render(true);
 if (initHits) renderHits(initHits, el.input.value);
 revealIsland(false);

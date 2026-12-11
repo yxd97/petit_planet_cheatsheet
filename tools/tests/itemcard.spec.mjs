@@ -75,7 +75,7 @@ test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号'
   await expectThumb(page, '苹果');
   await expect(card(page).locator('dt')).toHaveText(['从哪获得', '价格', '能做的菜']);
 
-  // 每条途径一行：1 条采集 + 12 个星屿
+  // 每条途径一行
   const rows = field(page, '从哪获得').locator('li');
   await expect(rows).toHaveCount(byId.get('苹果').obtain.length);
   await expect(rows.first()).toContainText('采集');
@@ -90,15 +90,17 @@ test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号'
   await expectNoHScroll(page);
   await expectNoteInViewport(page);
 
-  await rows.filter({ hasText: '海岸小憩之屿' }).getByRole('link').click();
+  // 星屿产出：竹笋产在禾夏 H83 的 4 号竹夜屿
+  await page.goto(`${HOST}${hash('竹笋')}`);
+  await field(page, '从哪获得').locator('li').filter({ hasText: '竹夜屿' }).getByRole('link').click();
   await expect(page).toHaveURL(/\/starsea\.html\?/);
-  expect(params(page)).toEqual({ region: 'H83', island: '11' });
+  expect(params(page)).toEqual({ region: 'H83', island: '4' });
 
   // 区内通用产出跳到区
   await page.goto(`${HOST}${hash('树胶')}`);
   await field(page, '从哪获得').getByRole('link', { name: '禾夏‑H84区（沐雪季）' }).click();
   expect(params(page)).toEqual({ region: 'H84' });
-  expectIconRequests(assets, ['苹果', '树胶']);
+  expectIconRequests(assets, ['苹果', '竹笋', '树胶']);
   expect(errors).toEqual([]);
 });
 
@@ -349,8 +351,8 @@ test('特别的 id（含“或”、全角括号）能编码、解码、打开',
 
 test('内容很长时在小卡内部滚动，不撑破屏幕', async ({ page }) => {
   const errors = watchErrors(page);
-  // 石块：36 条获取途径；小麦：55 道菜；蔬菜：73 个成员
-  for (const id of ['石块', '小麦', '蔬菜']) {
+  // 小麦：55 道菜；蔬菜：73 个成员（星海的逐岛产出撤下后，获取途径最多的物品也只有几条，撑不满小卡）
+  for (const id of ['小麦', '蔬菜']) {
     await page.goto(`${HOST}${hash(id)}`);
     await expect(card(page).locator('h2')).toHaveText(id);
     await expectNoteInViewport(page);
@@ -403,20 +405,18 @@ test('途径带星海区时，途径类型（钓鱼、赶海、捕虫等）和�
   }
 });
 
-test('途径说明不写出处：“玩家攻略记载，wiki 未列”不显示，括号里的限定词写成“限定：…”', async ({ page }) => {
-  const RE = /^玩家攻略记载(?:（(.+)）)?，wiki 未列$/;
-  const rows = items.flatMap((it) => it.obtain.filter((o) => RE.test(o.note ?? '')).map((o) => ({ it, q: o.note.match(RE)[1] })));
-  // 带限定词的、不带的各挑一个
-  const picks = [rows.find((x) => x.q), rows.find((x) => !x.q)];
-  for (const p of picks) expect(p).toBeTruthy();
-  for (const { it, q } of picks) {
-    await page.goto(`${HOST}${hash(it.id)}`);
-    const dd = field(page, '从哪获得');
-    await expect(dd).toBeVisible();
-    await expect(dd).not.toContainText('玩家攻略');
-    await expect(dd).not.toContainText('wiki 未列');
-    if (q) await expect(dd).toContainText(`限定：${q}`);
+test('星屿产出的途径说明照原样写在星屿后面（如“限定：三色”）', async ({ page }) => {
+  // 数据里的说明不讲出处：没有“wiki”“玩家攻略”这类字样
+  for (const it of items) {
+    for (const o of it.obtain) expect(o.note ?? '', `${it.id} 的途径说明`).not.toMatch(/wiki|玩家攻略/);
   }
+  const islandName = new Map(read('starsea').flatMap((r) => r.islands.map((is) => [is.id, is.name])));
+  const it = items.find((x) => x.obtain.some((o) => o.island && o.note));
+  const o = it.obtain.find((x) => x.island && x.note);
+  await page.goto(`${HOST}${hash(it.id)}`);
+  const row = field(page, '从哪获得').locator('li').filter({ has: page.getByRole('link', { name: new RegExp(`· ${islandName.get(o.island)}$`) }) });
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('.lab')).toHaveText(o.note);
 });
 
 test('待确认的物品：原因用次要文字写在标题下面，字段名换成中文', async ({ page }) => {

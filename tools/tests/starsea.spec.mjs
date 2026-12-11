@@ -1,4 +1,5 @@
-// 星海地图页：地图（数量、坐标换算、标签不重叠、可点区域）、星屿详情、特产搜索、网址参数、物品小卡跳转、没有地图的区。
+// 星海地图页：地图（数量、坐标换算、整备点、星门、推荐顺序、标签不重叠、可点区域）、星门跳转、限时的区、星屿详情、
+// 区域概览的“待确认”、特产搜索、网址参数、物品小卡跳转、没有地图的区（用改过的数据模拟）。
 // 期望值都从 data/*.json 读，不写死。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -9,53 +10,104 @@ const regions = read('starsea');
 const items = read('items');
 const names = read('names');
 const itemById = new Map(items.map((it) => [it.id, it]));
+const regionById = new Map(regions.map((r) => [r.id, r]));
 
 const mapRegions = regions.filter((r) => r.has_map);
-const noMapRegion = regions.find((r) => !r.has_map);
 const common = (id) => regions.some((r) => r.overview.some((o) => o.label === '通用产出' && o.items.includes(id)));
 const islandsOf = (id) => regions.flatMap((r) => r.islands.filter((is) => is.outputs.includes(id)).map((is) => ({ r, is })));
 const onStarsea = (id) => islandsOf(id).length > 0 || regions.some((r) => r.overview.some((o) => o.items.includes(id)));
 const href = (r, is) => `starsea.html?region=${encodeURIComponent(r.id)}${is ? `&island=${is.no}` : ''}`;
+const allIslands = regions.flatMap((r) => r.islands.map((is) => ({ r, is })));
+const ORDER_TEXT = { 1: '首站', 2: '第 2 站', 3: '第 3 站' };
+const linkedGates = mapRegions.flatMap((r) => (r.map.gates ?? []).filter((g) => regionById.has(g.to)).map((g) => ({ r, g })));
 
 /** 断言当前选中的是这个星屿：网址、区标签、地图或清单的高亮、详情标题。 */
 async function expectSelected(page, r, is, { url = true } = {}) {
   if (url) await expect.poll(() => params(page)).toMatchObject({ region: r.id, island: String(is.no) });
-  await expect(page.locator('.ss-tabs a[aria-current]')).toHaveText(r.name);
+  await expect(page.locator('.ss-tabs a[aria-current] .t')).toHaveText(r.name);
   const sel = r.has_map ? `.ss-map a.isl[data-no="${is.no}"]` : `.ss-list a[data-no="${is.no}"]`;
   await expect(page.locator(sel)).toHaveAttribute('aria-current', '');
   await expect(page.locator('.ss-map a.isl[aria-current], .ss-list a[aria-current]')).toHaveCount(r.has_map ? 2 : 1);
   await expect(page.locator('#ss-detail-title')).toHaveText(is.name);
 }
 
-const box = (el) => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+/** 页面读到的 starsea.json 先用 change(区数组) 改一下（模拟正式数据里没有的情况）。 */
+function withStarsea(page, change) {
+  return page.route('**/data/starsea.json', async (route) => {
+    const list = await (await route.fetch()).json();
+    change(list);
+    await route.fulfill({ json: list });
+  });
+}
+
+/** 把某个区改成没有地图（正式数据里三个区都有地图）。返回改过的区，期望值照它算。 */
+async function withoutMap(page, id) {
+  await withStarsea(page, (list) => {
+    const r = list.find((x) => x.id === id);
+    r.has_map = false;
+    delete r.map;
+    for (const is of r.islands) is.map_pos = null;
+  });
+  return { ...regionById.get(id), has_map: false };
+}
+
+/** SVG 的换算参数和画布位置。 */
+async function mapFrame(page) {
+  const t = await page.locator('.ss-svg').evaluate((s) => ({ ...s.dataset, box: (({ x, y }) => ({ x, y }))(s.getBoundingClientRect()) }));
+  const [ox, oy, sx, sy] = [t.ox, t.oy, t.sx, t.sy].map(Number);
+  /** 画布上的点换回原图的相对坐标。 */
+  return { ox, oy, sx, sy, back: (px, py) => ({ x: (px - t.box.x - ox) / sx, y: (py - t.box.y - oy) / sy }) };
+}
 
 for (const r of mapRegions) {
-  test(`${r.id} 地图：星屿数、坐标换算`, async ({ page }) => {
+  test(`${r.id} 地图：星屿数、坐标换算、整备点、星门、推荐顺序`, async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(href(r));
-    const isl = page.locator('.ss-map a.isl');
-    await expect(isl).toHaveCount(r.islands.length);
-    const svg = page.locator('.ss-svg');
-    const t = await svg.evaluate((s) => ({ ...s.dataset, box: (({ x, y }) => ({ x, y }))(s.getBoundingClientRect()) }));
-    const [ox, oy, sx, sy] = [t.ox, t.oy, t.sx, t.sy].map(Number);
-    expect(sx / sy, '横纵按原图地图框的比例缩放，不拉伸').toBeCloseTo(r.map.aspect, 3);
+    await expect(page.locator('.ss-map a.isl')).toHaveCount(r.islands.length);
+    await expect(page.locator('.ss-map')).not.toContainText('暂无地图');
+    const f = await mapFrame(page);
+    expect(f.sx / f.sy, '横纵按原图地图框的比例缩放，不拉伸').toBeCloseTo(r.map.aspect, 3);
     for (const is of r.islands) {
       const b = await page.locator(`.ss-map a.isl[data-no="${is.no}"] .mk`).boundingBox();
-      const cx = b.x + b.width / 2 - t.box.x;
-      const cy = b.y + b.height / 2 - t.box.y;
-      expect(Math.abs((cx - ox) / sx - is.map_pos.x), `${is.name} x`).toBeLessThan(0.005);
-      expect(Math.abs((cy - oy) / sy - is.map_pos.y), `${is.name} y`).toBeLessThan(0.005);
+      const p = f.back(b.x + b.width / 2, b.y + b.height / 2);
+      expect(Math.abs(p.x - is.map_pos.x), `${is.name} x`).toBeLessThan(0.005);
+      expect(Math.abs(p.y - is.map_pos.y), `${is.name} y`).toBeLessThan(0.005);
       await expect(page.locator(`.ss-map a.isl[data-no="${is.no}"] .no`)).toHaveText(String(is.no));
     }
-    // 中心星球画在 map.center
+    // 整备点画在 map.center，名字写在旁边
     const pb = await page.locator('.ss-map .planet circle').boundingBox();
-    expect(Math.abs((pb.x + pb.width / 2 - t.box.x - ox) / sx - r.map.center.x), '星球 x').toBeLessThan(0.005);
-    expect(Math.abs((pb.y + pb.height / 2 - t.box.y - oy) / sy - r.map.center.y), '星球 y').toBeLessThan(0.005);
-    // 阶段、推荐先去的样式
+    const pc = f.back(pb.x + pb.width / 2, pb.y + pb.height / 2);
+    expect(Math.abs(pc.x - r.map.center.x), '整备点 x').toBeLessThan(0.005);
+    expect(Math.abs(pc.y - r.map.center.y), '整备点 y').toBeLessThan(0.005);
+    await expect(page.locator('.ss-map .clbl')).toHaveText(r.map.center.label);
+    // 星门：位置、图上的字和小字；通向别的区的是链接，没写通向哪里的只是文字
+    const gates = r.map.gates ?? [];
+    await expect(page.locator('.ss-map .gate')).toHaveCount(gates.length);
+    for (const g of gates) {
+      const gate = page.locator('.ss-map .gate', { has: page.locator('.glbl', { hasText: new RegExp(`^${g.label}$`) }) });
+      await expect(gate).toHaveCount(1);
+      const ab = await gate.locator('.arch').boundingBox(); // 拱门的底边在星门位置下面 10px，顶在上面 8px
+      const gp = f.back(ab.x + ab.width / 2, ab.y + ab.height - 10);
+      expect(Math.abs(gp.x - g.x), `${g.label} x`).toBeLessThan(0.005);
+      expect(Math.abs(gp.y - g.y), `${g.label} y`).toBeLessThan(0.005);
+      if (g.caption) await expect(gate.locator('.gcap')).toHaveText(g.caption);
+      else await expect(gate.locator('.gcap')).toHaveCount(0);
+      await expect(gate).toBeVisible();
+      if (regionById.has(g.to)) {
+        await expect(gate).toHaveAttribute('href', href(regionById.get(g.to)));
+        await expect(gate).toHaveAttribute('aria-label', new RegExp(`^${g.label}：去${regionById.get(g.to).name}`));
+      } else {
+        expect(await gate.evaluate((x) => x.closest('a') === null), `${g.label} 不是链接`).toBe(true);
+      }
+    }
+    // 阶段、推荐顺序：有顺序的星屿填马克笔黄，旁边的小标签写第几站
     for (const is of r.islands) {
-      const cls = await page.locator(`.ss-map a.isl[data-no="${is.no}"]`).getAttribute('class');
+      const a = page.locator(`.ss-map a.isl[data-no="${is.no}"]`);
+      const cls = await a.getAttribute('class');
       expect(cls.includes('s2'), `${is.name} 阶段样式`).toBe(is.stage === '2阶段');
       expect(cls.includes('rec'), `${is.name} 推荐先去样式`).toBe(!!is.recommended);
+      if (is.order) await expect(a.locator('.otxt')).toHaveText(ORDER_TEXT[is.order]);
+      else await expect(a.locator('.otxt')).toHaveCount(0);
     }
     await expect(page.locator('.ss-legend li')).toHaveCount(3);
     expect(errors).toEqual([]);
@@ -70,6 +122,7 @@ for (const r of mapRegions) {
     const hits = page.locator('.ss-svg .hits rect');
     await expect(hits).toHaveCount(r.islands.length);
     for (const h of await hits.all()) await expectHitArea(h);
+    for (const g of await page.locator('.ss-map a.gate').all()) await expectHitArea(g);
 
     // 每个星屿圆圈的中心点，点到的是它自己（可点区域没被别的星屿盖住）
     const own = await page.evaluate(() => [...document.querySelectorAll('.ss-map a.isl')].map((a) => {
@@ -79,9 +132,10 @@ for (const r of mapRegions) {
     }));
     expect(own.every(Boolean), '圆圈中心被别的星屿盖住').toBe(true);
 
-    // 标签（名字）、星屿圆圈、中心星球的外接框两两不相交
-    const boxes = await page.evaluate(() => [...document.querySelectorAll('.ss-map .lbl, .ss-map .mk, .ss-map .planet')]
-      .map((el) => { const b = el.getBoundingClientRect(); return { t: el.textContent || el.getAttribute('class'), x: b.x, y: b.y, w: b.width, h: b.height }; }));
+    // 名字、推荐顺序的小标签、星屿圆圈、整备点和它的名字、星门（图标和字）的外接框两两不相交
+    const boxes = await page.evaluate(() => [...document.querySelectorAll(
+      '.ss-svg .lbl, .ss-svg .otag, .ss-svg .mk, .ss-svg .planet, .ss-svg .clbl, .ss-svg .gate .arch, .ss-svg .gate .glbl, .ss-svg .gate .gcap',
+    )].map((el) => { const b = el.getBoundingClientRect(); return { t: el.textContent || el.getAttribute('class'), x: b.x, y: b.y, w: b.width, h: b.height }; }));
     expect(boxes.length).toBeGreaterThanOrEqual(r.islands.length);
     for (let i = 0; i < boxes.length; i++) {
       for (let j = i + 1; j < boxes.length; j++) {
@@ -90,11 +144,13 @@ for (const r of mapRegions) {
         expect(hit, `重叠：${a.t} 和 ${b.t}`).toBe(false);
       }
     }
-    // 标签都在地图里
+    // 都在地图里
     const svgBox = await page.locator('.ss-svg').boundingBox();
     for (const b of boxes) {
-      expect(b.x).toBeGreaterThanOrEqual(svgBox.x - 0.5);
-      expect(b.x + b.w).toBeLessThanOrEqual(svgBox.x + svgBox.width + 0.5);
+      expect(b.x, b.t).toBeGreaterThanOrEqual(svgBox.x - 0.5);
+      expect(b.x + b.w, b.t).toBeLessThanOrEqual(svgBox.x + svgBox.width + 0.5);
+      expect(b.y, b.t).toBeGreaterThanOrEqual(svgBox.y - 0.5);
+      expect(b.y + b.h, b.t).toBeLessThanOrEqual(svgBox.y + svgBox.height + 0.5);
     }
 
     // 地图上没写名字时，清单里有编号 + 名字
@@ -108,17 +164,95 @@ for (const r of mapRegions) {
       expect(labels).toBe(r.islands.length);
       for (const is of r.islands) await expect(page.locator(`.ss-map a.isl[data-no="${is.no}"] .lbl`)).toHaveText(is.name);
     }
+    // 相邻星屿的圆心至少隔 44px：屏幕再矮，地图也不缩成一团
+    const centers = await page.locator('.ss-map a.isl .mk').evaluateAll((cs) => cs.map((c) => {
+      const b = c.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2];
+    }));
+    let step = Infinity;
+    centers.forEach(([x1, y1], i) => centers.slice(i + 1).forEach(([x2, y2]) => { step = Math.min(step, Math.hypot(x1 - x2, y1 - y2)); }));
+    expect(step).toBeGreaterThanOrEqual(43.5);
     await expectNoHScroll(page);
     expect(errors).toEqual([]);
   });
 }
 
-test('点星屿：详情列出全部产出，带限定词；只见于玩家攻略的产出当普通产出显示，不标出处', async ({ page }) => {
+// ---------- 星门、限时的区 ----------
+
+test('点星门切到对面的区：不整页刷新，焦点到回来的那道星门，回车也能走', async ({ page }) => {
   const errors = watchErrors(page);
-  // 选一个既有限定词、又有只见于玩家攻略的产出的星屿
-  const pick = mapRegions.flatMap((r) => r.islands.map((is) => ({ r, is })))
-    .find(({ is }) => (is.output_notes ?? []).some((n) => n.only_refs) && (is.output_notes ?? []).some((n) => n.qualifier));
-  const { r, is } = pick;
+  // 两个区互相有星门（禾夏 H83 的沐雪季星门、H84 的回禾夏 H83）
+  const { r, g } = linkedGates.find(({ r: a, g: x }) => (regionById.get(x.to).map.gates ?? []).some((y) => y.to === a.id));
+  const t = regionById.get(g.to);
+  await page.goto(href(r));
+  await page.evaluate(() => { window.notReloaded = true; });
+  await page.locator(`.ss-map a.gate[data-to="${t.id}"]`).click();
+  await expect.poll(() => params(page)).toEqual({ region: t.id });
+  await expect(page.locator('.ss-tabs a[aria-current] .t')).toHaveText(t.name);
+  await expect(page.locator('.ss-map a.isl')).toHaveCount(t.islands.length);
+  expect(await page.evaluate(() => window.notReloaded), '没有整页刷新').toBe(true);
+  const back = page.locator(`.ss-map a.gate[data-to="${r.id}"]`);
+  await expect(back).toBeFocused();
+  await expect(page.locator('.ss-tabs')).toBeInViewport();
+  // 键盘：焦点在回来的星门上，按回车回到原来的区，焦点又落在去那边的星门上
+  await page.keyboard.press('Enter');
+  await expect.poll(() => params(page)).toEqual({ region: r.id });
+  await expect(page.locator(`.ss-map a.gate[data-to="${t.id}"]`)).toBeFocused();
+  expect(await page.evaluate(() => window.notReloaded)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Tab 能走到星门；没写通向哪里的星门只是文字，点了不切区', async ({ page }) => {
+  const errors = watchErrors(page);
+  const { r, g } = linkedGates[0];
+  // 数据结构允许星门不写 to（图上没写通向哪里）：把这道星门的 to 去掉再打开
+  await withStarsea(page, (list) => { delete list.find((x) => x.id === r.id).map.gates.find((y) => y.label === g.label).to; });
+  await page.goto(href(r));
+  const text = page.locator('.ss-map .gate', { has: page.locator('.glbl', { hasText: new RegExp(`^${g.label}$`) }) });
+  await expect(text).toBeVisible();
+  expect(await text.evaluate((x) => x.tagName.toLowerCase() === 'g' && x.closest('a') === null), '不是链接').toBe(true);
+  await expect(text.locator('.gu')).toHaveCount(0); // 字下面没有链接的虚线
+  await text.locator('.glbl').click();
+  await expect(page.locator('.ss-tabs a[aria-current] .t')).toHaveText(r.name);
+  expect(params(page)).toEqual({ region: r.id });
+  await expect(page.locator('.ss-map .gate')).toHaveCount(r.map.gates.length);
+  // 用正式数据：这道星门是链接，Tab 能聚焦
+  await page.unrouteAll();
+  await page.goto(href(r));
+  const gate = page.locator(`.ss-map a.gate[data-to="${g.to}"]`);
+  await gate.focus();
+  await expect(gate).toBeFocused();
+  await expectHitArea(gate);
+  expect(errors).toEqual([]);
+});
+
+test('限时开放的区：区标签上标出限时，切过去时写怎么进去', async ({ page }) => {
+  const limited = regions.filter((r) => r.limited);
+  expect(limited.length).toBeGreaterThan(0);
+  for (const r of regions) {
+    await page.goto(href(r));
+    for (const x of regions) {
+      const tab = page.locator('.ss-tabs a', { has: page.locator('.t', { hasText: new RegExp(`^${x.name.replace(/[()（）]/g, '.')}$`) }) });
+      await expect(tab).toHaveCount(1);
+      if (x.limited) await expect(tab.locator('.tag')).toHaveText(x.limited.label);
+      else await expect(tab.locator('.tag')).toHaveCount(0);
+    }
+    if (r.limited?.entry) await expect(page.locator('.ss-limit')).toHaveText(r.limited.entry);
+    else await expect(page.locator('.ss-limit')).toBeHidden();
+  }
+});
+
+// ---------- 星屿详情 ----------
+
+/** drift_stars 编号的那种东西：物品“旅行漂流星”。详情里那一栏用它的物品名做栏名。 */
+const DRIFT = itemById.get('旅行漂流星')?.name;
+/** 详情的栏名：特产、生物、标签（有才写）、阶段、旅行漂流星（有才写）。 */
+const detailRows = (is) => ['特产', '生物', ...(is.tags?.length ? ['标签'] : []), '阶段', ...(is.drift_stars?.length ? [DRIFT] : [])];
+
+test('点星屿：详情列出特产（带限定词）、生物、标签、阶段，不显示旧名', async ({ page }) => {
+  const errors = watchErrors(page);
+  // 选一个既有限定词、又有标签、又有旧名的星屿
+  const { r, is } = allIslands.find(({ r: x, is: y }) => x.has_map && y.tags?.length && y.aliases?.length
+    && (y.output_notes ?? []).some((n) => n.qualifier));
   await page.goto(href(r));
   await page.locator(`.ss-map a.isl[data-no="${is.no}"]`).click();
   await expectSelected(page, r, is);
@@ -131,16 +265,45 @@ test('点星屿：详情列出全部产出，带限定词；只见于玩家攻�
     if (n.qualifier) await expect(li).toContainText(`· ${n.qualifier}`);
     await expect(li.locator('.lab')).toHaveCount(0);
   }
-  await expect(page.locator('.ss-detail')).not.toContainText('玩家攻略');
-  await expect(page.locator('.ss-detail .ss-dl dt')).toHaveText(['产出', '生物', '阶段']);
+  await expect(page.locator('.ss-detail .ss-dl dt')).toHaveText(detailRows(is));
   await expect(page.locator('.ss-detail')).toContainText(is.creatures.join('、'));
   await expect(page.locator('.ss-detail')).toContainText(is.stage);
-  await expect(page.locator('.ss-detail .tag.key')).toHaveCount(is.recommended ? 1 : 0);
+  await expect(page.locator('.ss-detail .ss-tags .tag')).toHaveText(is.tags);
+  for (const a of is.aliases) await expect(page.locator('main')).not.toContainText(a);
 
-  // 点产出弹物品小卡
+  // 点特产弹物品小卡
   await outs.first().click();
   await expect(page.locator('dialog.itemcard h2')).toContainText(itemById.get(is.outputs[0]).name);
   expect(errors).toEqual([]);
+});
+
+test('推荐顺序：详情标题行写第几站，没有顺序的不写', async ({ page }) => {
+  for (const r of mapRegions) {
+    const ordered = r.islands.filter((is) => is.order);
+    expect(ordered.length, `${r.id} 有推荐顺序`).toBeGreaterThan(0);
+    for (const is of [...ordered, r.islands.find((x) => !x.order)]) {
+      await page.goto(href(r, is));
+      await expect(page.locator('#ss-detail-title')).toHaveText(is.name);
+      if (is.order) await expect(page.locator('.ss-detail .head .tag.key')).toHaveText(ORDER_TEXT[is.order]);
+      else await expect(page.locator('.ss-detail .head .tag')).toHaveCount(0);
+    }
+  }
+});
+
+test('旅行漂流星的编号：有的星屿多一栏，写全部编号', async ({ page }) => {
+  expect(DRIFT, '物品里有旅行漂流星').toBeTruthy();
+  const withStars = allIslands.filter(({ is }) => is.drift_stars?.length);
+  expect(withStars.length).toBeGreaterThan(0);
+  // 编号最多的一个（如 12～14 三颗），再加一个没有旅行漂流星的
+  const { r, is } = [...withStars].sort((a, b) => b.is.drift_stars.length - a.is.drift_stars.length)[0];
+  await page.goto(href(r, is));
+  await expect(page.locator('.ss-detail .ss-dl dt')).toHaveText(detailRows(is));
+  const dd = page.locator('.ss-detail .ss-dl dt', { hasText: DRIFT }).locator('xpath=following-sibling::dd[1]');
+  await expect(dd).toHaveText(`${is.drift_stars.join('、')} 号`);
+  const plain = allIslands.find((x) => !x.is.drift_stars?.length);
+  await page.goto(href(plain.r, plain.is));
+  await expect(page.locator('#ss-detail-title')).toHaveText(plain.is.name);
+  await expect(page.locator('.ss-detail .ss-dl dt', { hasText: DRIFT })).toHaveCount(0);
 });
 
 test('键盘：Tab 聚焦星屿，回车选中', async ({ page }) => {
@@ -220,7 +383,6 @@ test('搜带限定词的写法（如 三色+花名）：只列带这个限定词
   await search(page).fill(n.qualifier + name);
   const hit = page.locator('.ss-hit', { has: page.locator('h2', { hasText: `${name} · ${n.qualifier}` }) });
   await expect(hit.locator('a.go')).toHaveCount(want.length);
-  await expect(hit).not.toContainText('玩家攻略');
 });
 
 test('搜不到：说明没有星屿产出，有别的获取途径时能打开物品小卡', async ({ page }) => {
@@ -253,6 +415,15 @@ test('?region=&island= 定位到星屿；选中后网址跟着变', async ({ pag
   await expect.poll(() => params(page)).toEqual({ region: mapRegions[1].id });
 });
 
+test('改名前的网址照旧能用：编号没变，?region=H83&island=3 还是原来那座岛', async ({ page }) => {
+  // 原来叫“识蒜之屿”的岛，现在是它的旧名
+  const r = regionById.get('H83');
+  const is = r.islands.find((x) => x.aliases?.includes('识蒜之屿'));
+  expect(is.no).toBe(3);
+  await page.goto('starsea.html?region=H83&island=3');
+  await expectSelected(page, r, is, { url: false });
+});
+
 test('?item= 相当于搜这个特产：只有一处时直接定位，多处时列出结果', async ({ page }) => {
   const one = items.find((it) => islandsOf(it.id).length === 1 && !common(it.id));
   const { r, is } = islandsOf(one.id)[0];
@@ -264,7 +435,7 @@ test('?item= 相当于搜这个特产：只有一处时直接定位，多处时�
   await page.goto(`starsea.html?item=${encodeURIComponent(many.id)}`);
   await expect(page.locator('.ss-hit')).toHaveCount(1);
   await expect(page.locator('.ss-hit a.go')).toHaveCount(islandsOf(many.id).length);
-  await expect(page.locator('.ss-tabs a[aria-current]')).toHaveText(islandsOf(many.id)[0].r.name);
+  await expect(page.locator('.ss-tabs a[aria-current] .t')).toHaveText(islandsOf(many.id)[0].r.name);
 });
 
 test('从物品小卡的“星屿产出”链接跳过来能对上（别的页面、本页）', async ({ page }) => {
@@ -289,22 +460,7 @@ test('从物品小卡的“星屿产出”链接跳过来能对上（别的页�
   expect(errors).toEqual([]);
 });
 
-// ---------- 没有地图的区、区域概览 ----------
-
-test(`${noMapRegion.id} 只显示清单和“暂无地图”`, async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto(href(noMapRegion));
-  await expect(page.locator('.ss-map')).toHaveText('暂无地图');
-  await expect(page.locator('.ss-svg')).toHaveCount(0);
-  const list = page.locator('.ss-list a');
-  await expect(list).toHaveText(noMapRegion.islands.map((is) => is.name));
-  for (const a of await list.all()) await expectHitArea(a);
-  const is = noMapRegion.islands[1];
-  await list.nth(1).click();
-  await expectSelected(page, noMapRegion, is);
-  await expectNoHScroll(page);
-  expect(errors).toEqual([]);
-});
+// ---------- 区域概览、页面文字 ----------
 
 test('区域概览：各栏都在、不标出处，长清单默认收起、展开后能点开小卡', async ({ page }) => {
   const errors = watchErrors(page);
@@ -331,6 +487,36 @@ test('区域概览：各栏都在、不标出处，长清单默认收起、展�
   }
   expect(errors).toEqual([]);
 });
+
+test('区域概览：待确认的条目标“待确认”，原因照写，别的条目不标', async ({ page }) => {
+  const withDoubt = regions.filter((r) => r.overview.some((o) => o.uncertain_items?.length));
+  expect(withDoubt.length).toBeGreaterThan(0);
+  for (const r of regions) {
+    await page.goto(href(r));
+    await expect(page.locator('#ss-over-title')).toBeVisible();
+    const doubts = r.overview.flatMap((o) => (o.uncertain_items ?? []).map((u) => ({ o, u })));
+    await expect(page.locator('.ss-over .tag.warn')).toHaveCount(doubts.length);
+    for (const { o, u } of doubts) {
+      const row = page.locator('.ss-ov-row', { has: page.locator('h3', { hasText: new RegExp(`^${o.label}$`) }) });
+      const li = row.locator('li', { has: page.locator(`a[data-item="${u.item}"]`) });
+      await expect(li.locator('.tag.warn')).toHaveText('待确认');
+      await expect(li.locator('.lab')).toHaveText(u.note);
+    }
+  }
+});
+
+for (const r of regions) {
+  test(`${r.id} 页面文字不讲出处、不用旧说法、不显示旧岛名`, async ({ page }) => {
+    const BAD = /wiki|攻略图|出处|玩家攻略|玩家星球|解包/i;
+    for (const is of r.islands) {
+      await page.goto(href(r, is));
+      await expect(page.locator('#ss-detail-title')).toHaveText(is.name);
+      const text = await page.locator('main').innerText();
+      expect(text, `${is.name}`).not.toMatch(BAD);
+      for (const a of is.aliases ?? []) expect(text.includes(a), `${is.name} 的旧名“${a}”`).toBe(false);
+    }
+  });
+}
 
 // ---------- 选中星屿后，详情和高亮的星屿都露在屏幕上 ----------
 
@@ -372,12 +558,6 @@ for (const r of mapRegions) {
 }
 
 test('从清单选中星屿：详情和高亮都露出来', async ({ page }) => {
-  // 没有地图的区：高亮在清单里
-  const is = noMapRegion.islands[noMapRegion.islands.length - 1];
-  await page.goto(href(noMapRegion));
-  await page.locator(`.ss-list a[data-no="${is.no}"]`).click();
-  await expectSelected(page, noMapRegion, is);
-  await eventually(page, noMapRegion);
   // 有地图的区：清单在没选星屿时显示
   const r = mapRegions[0];
   const low = edgeIslands(r)[0];
@@ -408,17 +588,32 @@ test('系统设置了“减少动态效果”时直接跳到详情，不做平�
   await expectIslandShown(page, r); // 不等：点完马上就在
 });
 
-// ---------- 其他：输入法组字、可点区域等 ----------
+// ---------- 没有地图的区（正式数据里没有，改数据模拟） ----------
 
-test(`${noMapRegion.id} 的“暂无地图”和页面其他内容左对齐`, async ({ page }) => {
-  await page.goto(href(noMapRegion));
+test('没有地图的区：只显示清单和“暂无地图”，和页面其他内容左对齐；从清单选中后详情和高亮都露出来', async ({ page }) => {
+  const errors = watchErrors(page);
+  const r = await withoutMap(page, regions[regions.length - 1].id);
+  await page.goto(href(r));
+  await expect(page.locator('.ss-map')).toHaveText('暂无地图');
+  await expect(page.locator('.ss-svg')).toHaveCount(0);
   const left = (sel) => page.locator(sel).first().evaluate((el) => {
     const range = document.createRange();
     range.selectNodeContents(el);
     return range.getBoundingClientRect().left;
   });
   expect(Math.abs(await left('.ss-nomap') - await left('.ss-tabs a'))).toBeLessThanOrEqual(1);
+  const list = page.locator('.ss-list a');
+  await expect(list).toHaveText(r.islands.map((is) => is.name));
+  for (const a of await list.all()) await expectHitArea(a);
+  const is = r.islands[r.islands.length - 1];
+  await page.locator(`.ss-list a[data-no="${is.no}"]`).click();
+  await expectSelected(page, r, is);
+  await eventually(page, r);
+  await expectNoHScroll(page);
+  expect(errors).toEqual([]);
 });
+
+// ---------- 其他：输入法组字、可点区域等 ----------
 
 test('特产搜索：输入法组字期间不过滤，组字结束后再过滤', async ({ page }) => {
   const id = regions[0].islands[0].outputs[0];
@@ -430,7 +625,7 @@ test('特产搜索：输入法组字期间不过滤，组字结束后再过滤',
   await expect(page.locator('.ss-miss')).toHaveCount(0);
 });
 
-test('详情的产出、区域概览里的物品链接：可点区域不小于 44×44', async ({ page }) => {
+test('详情的特产、区域概览里的物品链接：可点区域不小于 44×44', async ({ page }) => {
   for (const r of regions) {
     await page.goto(href(r, r.islands[0]));
     const links = page.locator('.ss-detail .rows li > a, .ss-over .ss-ov-row:not(.ss-fold) .rows li > a');

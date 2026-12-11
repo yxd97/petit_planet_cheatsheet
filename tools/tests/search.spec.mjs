@@ -218,6 +218,39 @@ test('改名的明确用例：搜旧名“香槟雏菊”得到“淡粉雏菊�
   expect(errors).toEqual([]);
 });
 
+test('星屿改了名：搜旧名找到新名的岛；“陶罐之屿”现在是塔法 12 号岛的正式名', async ({ page }) => {
+  const errors = watchErrors(page);
+  const islandAt = (rid, no) => regions.find((r) => r.id === rid).islands.find((is) => is.no === no);
+  const link = (rid, is) => `starsea.html?region=${encodeURIComponent(rid)}&island=${is.no}`;
+  await page.goto(HOST);
+  // [旧名, 区, 编号]：编号没变，岛改了名
+  for (const [old, rid, no] of [['望洋之屿', 'T31', 1], ['金秋麦浪之屿', 'H83', 7], ['陶罐花池之屿', 'T31', 12]]) {
+    const is = islandAt(rid, no);
+    expect(is.aliases, `${is.name} 的旧名`).toContain(old);
+    await box(page).fill(old);
+    const a = hit(page, '星海', is.name);
+    await expect(a, old).toHaveCount(1);
+    await expect(a).toHaveAttribute('href', link(rid, is));
+    // 结果里显示的是新名，没有哪一条叫旧名
+    await expect(results(page).locator('.res .t', { hasText: old })).toHaveCount(0);
+  }
+  // 撞名：旧的“陶罐之屿”改叫小罐屿；现在的“陶罐之屿”是原来的陶罐花池之屿。搜“陶罐之屿”只到 12 号
+  const small = regions.find((r) => r.id === 'T31').islands.find((is) => is.name === '小罐屿');
+  const pot = islandAt('T31', 12);
+  expect(pot.name).toBe('陶罐之屿');
+  expect(small.aliases ?? []).not.toContain('陶罐之屿');
+  await box(page).fill('陶罐之屿');
+  await expect(hit(page, '星海', '陶罐之屿')).toHaveAttribute('href', link('T31', pot));
+  await expect(hit(page, '星海', '小罐屿')).toHaveCount(0);
+  // 点旧名的结果，到星海页看到的是新名
+  await box(page).fill('望洋之屿');
+  await hit(page, '星海', islandAt('T31', 1).name).click();
+  await expect(page).toHaveURL(/\/starsea\.html\?/);
+  expect(params(page)).toEqual({ region: 'T31', island: '1' });
+  await expect(page.locator('#ss-detail-title')).toHaveText(islandAt('T31', 1).name);
+  expect(errors).toEqual([]);
+});
+
 test('认别名：names.json 和数据自己的 aliases', async ({ page }) => {
   await page.goto(HOST);
   // 星屿的别名（names.json）
