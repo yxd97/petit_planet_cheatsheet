@@ -2,7 +2,7 @@
 // 页面代码（js/dye.js）只管控件和显示。测试直接引入本模块（tools/tests/dye-lookup.spec.mjs），所以不从 site.js 取接口。
 //
 // 数据的用法见 data/README.md 的“dye.json 染发”一节，要点：
-// - 倒查单染：名单从 by_flower[].single 取（不是 by_hair，它只有图上点了名的花）。
+// - 倒查单染：名单从 by_flower[].single 取（不是 by_hair，它没有按同色互换推出来的普通花）。
 // - 普通花（mix 不为 null）同色可以互换：按花的颜色和朵数合成一组。蓝品、紫品（mix 为 null）各自一行。
 // - by_hair 的 preferred 只有一项时，那朵花是“优先用的”；有两项时和 more_combos 一样，是两种花一起用的搭配，
 //   不算单染，挂到混染表里对应的那一对上当例子。
@@ -63,6 +63,8 @@ export function mixHair(idx, a, b) {
 
 const qualityOf = (idx, item) => idx.flowerOf.get(item)?.c.quality ?? null;
 const qi = (q) => QUALITIES.indexOf(q);
+/** 依据是不是推出来的（按花色推）：1 是，0 不是。倒查时这种排在同一品质的后面。 */
+const inferred = (r) => Number(r.basis === '按花色推');
 
 /** 一朵花在名单里的写法。 */
 function row(idx, e, preferred) {
@@ -71,6 +73,7 @@ function row(idx, e, preferred) {
     count: e.single?.count ?? null,
     quality: qualityOf(idx, e.item),
     preferred,
+    basis: e.single?.basis ?? null,
     uncertain: !!e.uncertain,
     note: e.uncertain ? e.uncertain_note ?? null : null,
   };
@@ -79,8 +82,9 @@ function row(idx, e, preferred) {
 /**
  * 倒查单染：能单独染出 hair 的花。返回 { swaps, named }：
  * - swaps：能互换的普通花，按（花的颜色，朵数）分组：[{ color, count, items: [行] }]。优先用的排在组里最前，其余按数据的顺序。
- * - named：要杂交才有的花（蓝品、紫品），一朵一行：[行]。优先用的在前，再按品质从低到高、数据的顺序。
- * 行：{ item, count, quality, preferred, uncertain, note }。
+ * - named：要杂交才有的花（蓝品、紫品），一朵一行：[行]。优先用的在前，再按品质从低到高；同一品质里依据是“按花色推”的排在后面
+ *   （图上写明、游戏里确认的在前），其余按数据的顺序。
+ * 行：{ item, count, quality, preferred, basis, uncertain, note }（basis 是单染的依据，见 data/README.md）。
  * 不认识的发色返回 null。
  */
 export function singleFor(idx, hair) {
@@ -101,7 +105,7 @@ export function singleFor(idx, hair) {
     }
   }
   for (const g of swaps) g.items.sort((a, b) => Number(b.preferred) - Number(a.preferred));
-  named.sort((a, b) => Number(b.preferred) - Number(a.preferred) || qi(a.quality) - qi(b.quality));
+  named.sort((a, b) => Number(b.preferred) - Number(a.preferred) || qi(a.quality) - qi(b.quality) || inferred(a) - inferred(b));
   // 有优先用的花的组排在前面
   swaps.sort((a, b) => Number(b.items[0].preferred) - Number(a.items[0].preferred));
   return { swaps, named };

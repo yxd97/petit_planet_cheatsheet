@@ -202,7 +202,8 @@ export async function openItem(id, from = document.activeElement) {
   if (!dialog.open) opener = from;
   current = item.id;
   dialog.innerHTML = render(item, idx, dye);
-  history.replaceState(null, '', location.pathname + location.search + itemHash(item.id));
+  // state 照留：染发页在 history.state 里记着这一笔是怎么来的（见 js/dye.js 开头），改片段不能把它冲掉
+  history.replaceState(history.state, '', location.pathname + location.search + itemHash(item.id));
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('[data-close]').focus();
 }
@@ -227,7 +228,7 @@ export function initItemCard() {
     // 关掉的同一刻改了片段、代码里关了又开），这是上一次关闭晚到的事件：小卡、网址、焦点都已经归新开的那次管，什么都不做
     if (dialog.open) return;
     // 清掉网址里这张小卡的 #item=。这期间网址要是已经换成了别的物品（新的那次还在等数据），就不动它
-    if (readItemHash() === current) history.replaceState(null, '', location.pathname + location.search);
+    if (readItemHash() === current) history.replaceState(history.state, '', location.pathname + location.search);
     if (opener?.isConnected) opener.focus();
     opener = null;
   });
@@ -241,7 +242,7 @@ export function initItemCard() {
     const id = readItemHash();
     if (id) openItem(id);
   });
-  // 浏览器的后退、前进（染发页的查询会记进历史）：小卡跟着网址走。网址里没有 #item= 就关掉；
+  // 浏览器的后退、前进（染发页从空状态查询时会记一笔）：小卡跟着网址走。网址里没有 #item= 就关掉；
   // 有 #item= 而小卡没开着这个物品，就打开它。浏览器只在前后两个网址只差 # 片段时才另派发 hashchange，
   // 查询参数也变了（如 ?hair=粉色 → ?hair=红色#item=…）时只有 popstate，所以这里要自己打开。
   // 两个事件都来时会各调一次 openItem：后一次换了号，前一次等完数据就不再弹出（见 seq），不会弹两次

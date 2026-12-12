@@ -1,7 +1,14 @@
-// 染发页（数据库页）：倒查（选一种发色，看单染、混染各用哪些花）、正查（搜一朵花，看它能染什么）、完整的混染表、两条规则。
+// 染发页（数据库页）：倒查（选一种发色，看单染、混染各用哪些花）、正查（搜一朵花，看它能染什么）、完整的混染表、规则（图上两条，另加一句“按花色推”是什么意思）。
 // 查询逻辑在 js/dye-lookup.js（纯函数），这里只管控件和显示；系谱图的画法和花卉图鉴页共用 js/pedigree-view.js。
 // 网址参数（见 site/README.md）：?hair=粉色 倒查；?flower=淡粉雏菊 正查（也认别名）。不认识的值当作没有。
-// 每次换查询都在浏览器历史里记一笔（pushState），前进、后退能回到上一个查询；打开页面时把网址理成规范的写法（replaceState）。
+// 浏览器历史：不管查了多少次，后退一次回到没有查询的染发页，再后退一次离开本页。
+// - 从“空状态”（网址里没有 ?hair、?flower）做第一次查询：记一笔（pushState），这一笔的 history.state 写 { dyeFromEmpty: true }。
+// - 之后再换查询：只替换（replaceState），state 照留。
+// - 取消查询（再点一次按下的发色）：当前这一笔是从空状态记下的，就后退一步（history.back()）回到那个空状态，
+//   不另记、不替换成空的，免得留下“后退了页面却没变”的一步；不是记下的（如直接带着 ?hair= 打开），就替换成空状态。
+// - 直接带着参数打开时没有空状态可回：查询只替换，后退一次就离开本页。
+// 标记放在 history.state 里，刷新后还在；物品小卡改 #item= 片段时也把 state 照留（js/itemcard.js）。
+// 打开页面时把网址理成规范的写法（replaceState，state 照留）。
 
 import { loadData, itemLink, icon, esc, getParam, pageHref, onInput, clearable, uncertainText, headBottom, scrollToEl } from './site.js';
 import { alternatives, pedigree } from './breeding.js';
@@ -34,6 +41,13 @@ const count = (n) => `<span class="tag">${esc(n)} 朵</span>`;
 const PREFERRED = '<span class="tag key">优先</span>';
 /** 待确认的花：标签 + 原因。 */
 const doubt = (r) => (r.uncertain ? `${WARN}${why(r.note)}` : '');
+/**
+ * 单染的依据（single.basis），只写两种：按花色推（推出来的，没逐个在游戏里试过；意思写在规则里）、游戏里确认。
+ * 图上写明、同色互换不写：前者就是染发图，后者是规则里的“同色替换”。
+ */
+const SHOWN_BASIS = new Set(['按花色推', '游戏里确认']);
+const basisLab = (basis) => (SHOWN_BASIS.has(basis) ? `<span class="lab dy-basis">${esc(basis)}</span>` : '');
+const INFERRED_RULE = '蓝品花单染按花本身的颜色算：3 朵，染出同名的发色。标“按花色推”的还没逐个在游戏里试过。';
 const flowersLink = (item) => `<a class="go" href="${esc(pageHref('flowers', { flower: item }))}">${icon('flower')}<span class="lnk">配方与育种</span></a>`;
 
 let uid = 0;
@@ -72,7 +86,7 @@ function namedHtml(r) {
   const { c } = idx.flowerOf.get(r.item);
   const t = routeToggle(r.item, `<span class="pc" data-q="${esc(c.quality ?? '')}">${flowerImg(c, 32)}</span><span class="nm">${esc(r.item)}</span>${
     count(r.count)}<span class="lab">${esc(qText(r.quality))}</span>${r.preferred ? PREFERRED : ''}<span class="vh">，杂交路线</span>`, true);
-  return `<li class="dy-named">${t.button}${doubt(r)}${t.region}</li>`;
+  return `<li class="dy-named">${t.button}${basisLab(r.basis)}${doubt(r)}${t.region}</li>`;
 }
 
 function hairView(hair) {
@@ -108,7 +122,7 @@ function flowerView(item) {
   const sub = [sp.name, qText(c.quality), ...(c.aliases?.length ? [`又名 ${c.aliases.join('、')}`] : [])].join(' · ');
   const rows = [];
   if (f.status === 'entry') {
-    rows.push(['单染', f.single ? `<ul class="rows"><li>${hairLink(f.single.hair)}${count(f.single.count)}</li></ul>` : '<span class="none">暂无资料</span>']);
+    rows.push(['单染', f.single ? `<ul class="rows"><li>${hairLink(f.single.hair)}${count(f.single.count)}${basisLab(f.single.basis)}</li></ul>` : '<span class="none">暂无资料</span>']);
     rows.push(['混染', f.mix ? `<ul class="rows dy-with">${f.mix.map((x) => `<li><span>和${esc(x.with)}的花</span><span class="tag">各 ${esc(dye.mixing.count_each)} 朵</span>${
       icon('arrow')}${x.hair ? hairLink(x.hair) : '<span class="none">暂无资料</span>'}</li>`).join('')}</ul>` : '<span class="none">暂无资料</span>']);
   } else {
@@ -142,8 +156,11 @@ function tableHtml() {
 chipsBox.innerHTML = idx.hairs.map((h) =>
   `<li><button class="chip" type="button" data-hair="${esc(h)}" aria-pressed="false">${hd(h)}<span class="t">${esc(h)}</span></button></li>`).join('');
 mixBox.innerHTML = `<h2 id="h-mix"><span class="hl">混染表</span></h2><p class="lab">${esc(rule('混染'))}</p>${tableHtml()}`;
-rulesBox.innerHTML = `<h2 id="h-rules"><span class="hl">规则</span></h2><ul class="check">${['概率', '同色替换'].map((id) =>
-  `<li data-rule="${id}">${icon('check')}<span>${esc(rule(id))}</span></li>`).join('')}</ul>`;
+// 规则：图上的两条原文照写；有“按花色推”的花时，再加一句本站写的：这种依据是什么意思
+const rules = ['概率', '同色替换'].map((id) => [id, rule(id)]);
+if (dye.by_flower.some((e) => e.single?.basis === '按花色推')) rules.push(['按花色推', INFERRED_RULE]);
+rulesBox.innerHTML = `<h2 id="h-rules"><span class="hl">规则</span></h2><ul class="check">${rules.map(([id, text]) =>
+  `<li data-rule="${id}">${icon('check')}<span>${esc(text)}</span></li>`).join('')}</ul>`;
 mixBox.hidden = false;
 rulesBox.hidden = false;
 
@@ -161,14 +178,20 @@ function render() {
 }
 
 const sameQuery = (a, b) => a.hair === b.hair && a.flower === b.flower;
+const isEmpty = (x) => !x.hair && !x.flower;
 const href = () => pageHref('dye', queryParams(q));
+/** 当前这一笔历史是不是从空状态查询时记下的（见文件开头）。 */
+const fromEmpty = () => history.state?.dyeFromEmpty === true;
 
-/** 换查询：画出来，网址里记一笔（能前进后退）。 */
+/** 换查询：画出来，改网址。历史怎么记见文件开头。 */
 function go(next) {
   if (sameQuery(next, q)) return;
+  const wasEmpty = isEmpty(q);
   q = next;
   render();
-  history.pushState(null, '', href());
+  if (isEmpty(q) && fromEmpty()) history.back();
+  else if (wasEmpty && !fromEmpty()) history.pushState({ ...history.state, dyeFromEmpty: true }, '', href());
+  else history.replaceState(history.state, '', href());
 }
 
 /** 结果的上沿不在屏幕上时，滚到顶栏下面。 */
@@ -247,4 +270,4 @@ main.addEventListener('click', (e) => {
 
 render();
 // 网址理成规范的写法：别名换成全名，不认识的参数去掉；#item= 片段留着（物品小卡用）
-if (location.search !== new URL(href(), location.href).search) history.replaceState(null, '', href() + location.hash);
+if (location.search !== new URL(href(), location.href).search) history.replaceState(history.state, '', href() + location.hash);

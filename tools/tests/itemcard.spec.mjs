@@ -282,6 +282,25 @@ test('花的小卡有“染发”一栏：单染的发色和朵数，点了到�
   expect(errors).toEqual([]);
 });
 
+test('“染发”一栏：蓝品花都有（图上没点名、按花色推出来的也有），写单染的发色和朵数', async ({ page }, info) => {
+  test.skip(info.project.name !== '电脑横屏', '逐个对照数据，和视口无关');
+  const errors = watchErrors(page);
+  // 独立口径：items.json 里品质为蓝的花，都要有这一栏
+  const blue = items.filter((it) => it.category === '花' && it.quality === '蓝');
+  expect(blue.length).toBeGreaterThan(5);
+  await page.goto(HOST);
+  for (const it of blue) {
+    const { single } = dyeOf.get(it.id) ?? {};
+    expect(single?.count, it.id).toBe(3);
+    await page.evaluate((h) => { location.hash = h; }, hash(it.id));
+    await expect(card(page).locator('h2'), it.id).toContainText(it.name);
+    const link = field(page, '染发').getByRole('link');
+    await expect(link, it.id).toHaveText(`${single.hair} · 3 朵`);
+    await expect(link).toHaveAttribute('href', `dye.html?flower=${encodeURIComponent(it.id)}`);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('“染发”一栏：待确认的带标签和原因；没有资料的花（含金品）、不是花的物品不显示这一栏', async ({ page }) => {
   const errors = watchErrors(page);
   const pv = dyeOf.get('粉紫罗兰');
@@ -292,7 +311,9 @@ test('“染发”一栏：待确认的带标签和原因；没有资料的花�
   await expect(field(page, '染发')).not.toContainText('flower_color');
   const flowers = items.filter((it) => it.category === '花');
   const gold = flowers.find((it) => it.quality === '金' && !dyeOf.has(it.id));
-  const none = flowers.find((it) => it.quality === '蓝' && !dyeOf.has(it.id));
+  // 没有条目的：没点名的紫品（蓝品现在都有条目）
+  expect(flowers.filter((it) => it.quality === '蓝').every((it) => dyeOf.has(it.id))).toBe(true);
+  const none = flowers.find((it) => it.quality === '紫' && !dyeOf.has(it.id));
   for (const id of [gold.id, none.id, '紫罗兰（品种）', '番茄']) {
     await page.goto('about:blank');
     await page.goto(`${HOST}${hash(id)}`);
