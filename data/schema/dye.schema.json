@@ -14,8 +14,8 @@
     },
     "count": { "description": "朵数，正整数。", "type": "integer", "minimum": 1 },
     "basis": {
-      "description": "依据：图上写明 = 染发图上直接写着；同色互换 = 按图上的规则“用同色的基础花替换，仍是 30 朵”推出来的。",
-      "enum": ["图上写明", "同色互换"]
+      "description": "依据：图上写明 = 染发图上直接写着；同色互换 = 按图上的规则“用同色的基础花替换，仍是 30 朵”推出来的；按花色推 = 蓝品花按花的颜色推出来的（单染 3 朵，染出同名发色）；游戏里确认 = 在游戏里试过。",
+      "enum": ["图上写明", "同色互换", "按花色推", "游戏里确认"]
     },
     "use": {
       "description": "用一种花：花色全名（物品 id）和朵数。",
@@ -63,7 +63,7 @@
       }
     },
     "by_hair": {
-      "description": "每种发色一条，照单色染发图写。",
+      "description": "每种发色一条，照单色染发图写；alternatives 另补上图上没点名的蓝品花。",
       "type": "array",
       "items": {
         "type": "object",
@@ -77,7 +77,7 @@
             "maxItems": 2
           },
           "alternatives": {
-            "description": "手上有这些也能单用：每一项单独用。",
+            "description": "手上有这些也能单用：每一项单独用。先是图上的（照图的顺序），后面是图上没点名的蓝品花（游戏里确认的在前，按花色推的在后，同档按花名）。",
             "type": "array",
             "items": { "$ref": "#/$defs/use" }
           },
@@ -139,7 +139,7 @@
         "properties": {
           "item": { "description": "花色全名，也就是物品 id（flowers.json 的 colors[].name）。", "$ref": "common.schema.json#/$defs/id" },
           "flower_color": {
-            "description": "花的颜色（九种之一）。有混染资料的花写；没有混染资料的写 null。",
+            "description": "花的颜色（九种之一）。有混染资料的花写；没有混染资料的（蓝品、紫品）写 null。",
             "anyOf": [{ "$ref": "#/$defs/flowerColor" }, { "type": "null" }]
           },
           "single": {
