@@ -324,6 +324,42 @@ test('dye.json 读不到时：花的小卡照常打开、不显示“染发”�
   await expect(page.locator('main').getByRole('alert')).toHaveText('数据没有加载出来，请刷新重试');
 });
 
+test('关掉的同一步里又打开（换物品、同一个物品）：晚到的 close 事件不清掉新开的小卡的 #item=', async ({ page }, info) => {
+  test.skip(info.project.name !== '电脑横屏', '和视口无关，跑一次就够');
+  const errors = watchErrors(page);
+  const open = page.locator('dialog.itemcard[open]');
+  /** 在页面里同一步做完 act，再等 close 事件派发完（它是排队派发的，晚 1～100ms 不等），返回小卡和网址片段。 */
+  const run = (act, arg) => withSite(page, async (m, [src, a]) => {
+    const d = document.querySelector('dialog.itemcard');
+    const closed = new Promise((r) => d.addEventListener('close', r, { once: true }));
+    new Function('m', 'a', `return (${src})(m, a)`)(m, a);
+    await Promise.race([closed, new Promise((r) => setTimeout(r, 2000))]);
+    await new Promise((r) => setTimeout(r, 50));
+    return { open: d.open, title: d.querySelector('h2')?.textContent ?? null, hash: decodeURIComponent(location.hash) };
+  }, [act.toString(), arg]);
+
+  for (const [what, act, arg, want] of [
+    // 点关闭（或 Esc、点遮罩）的同一刻把片段改成另一个物品
+    ['关掉后改片段', (m, h) => { document.querySelector('dialog.itemcard').close(); location.hash = h; }, hash('番茄'), '番茄'],
+    // 后退关掉后马上前进、代码里关了又开：同一个物品
+    ['关了又开同一个', (m) => { m.closeItem(); m.openItem('苹果', null); }, null, '苹果'],
+    // 关了又开另一个
+    ['关了又开另一个', (m) => { m.closeItem(); m.openItem('番茄', null); }, null, '番茄'],
+  ]) {
+    await page.goto('about:blank');
+    await page.goto(`${HOST}${hash('苹果')}`);
+    await expect(open.locator('h2')).toHaveText('苹果');
+    const got = await run(act, arg);
+    expect.soft(got, what).toEqual({ open: true, title: want, hash: `#item=${want}` }); // soft：三种情况都看一遍
+    await expect.soft(open.locator('h2'), what).toHaveText(want);
+  }
+  // 真的关掉（Esc）：片段照常清掉
+  await page.keyboard.press('Escape');
+  await expect(open).toHaveCount(0);
+  await expectHash(page, '');
+  expect(errors).toEqual([]);
+});
+
 test('等数据的时候换了物品、或者小卡被关掉：先前那次等完数据后不再弹出', async ({ page }, info) => {
   test.skip(info.project.name !== '电脑横屏', '和视口无关，跑一次就够');
   const open = page.locator('dialog.itemcard[open]');

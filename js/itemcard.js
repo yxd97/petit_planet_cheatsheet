@@ -223,7 +223,10 @@ export function initItemCard() {
     if (e.target === dialog || e.target.closest('[data-close]')) dialog.close();
   });
   dialog.addEventListener('close', () => {
-    // 清掉网址里这张小卡的 #item=。close 事件是排队后才派发的：这期间网址要是已经换成了别的物品（如紧接着改了片段），就不动它
+    // close 事件是排队后才派发的（晚 1～100ms 不等）。到的时候小卡要是又开着了（关了马上又开：后退后马上前进、
+    // 关掉的同一刻改了片段、代码里关了又开），这是上一次关闭晚到的事件：小卡、网址、焦点都已经归新开的那次管，什么都不做
+    if (dialog.open) return;
+    // 清掉网址里这张小卡的 #item=。这期间网址要是已经换成了别的物品（新的那次还在等数据），就不动它
     if (readItemHash() === current) history.replaceState(null, '', location.pathname + location.search);
     if (opener?.isConnected) opener.focus();
     opener = null;
