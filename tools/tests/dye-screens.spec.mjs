@@ -14,7 +14,7 @@ const expand = (name) => async (page) => {
 
 const SHOTS = [
   ['首屏', 'dye.html', null],
-  ['粉色（待确认、按花色推）', 'dye.html?hair=粉色', null],
+  ['粉色（待确认、按花色推测）', 'dye.html?hair=粉色', null],
   ['黄色', 'dye.html?hair=黄色', null],
   ['橙色', 'dye.html?hair=橙色', null],
   ['黑色', 'dye.html?hair=黑色', null],
@@ -24,12 +24,13 @@ const SHOTS = [
   ['正查-粉紫罗兰', 'dye.html?flower=粉紫罗兰', null],
   ['正查-淡粉雏菊-展开', 'dye.html?flower=淡粉雏菊', expand('杂交路线')],
   ['正查-香槟美人蕉（金品）', 'dye.html?flower=香槟美人蕉', null],
-  ['正查-奶桃帝王花（按花色推）', 'dye.html?flower=奶桃帝王花', null],
+  ['正查-奶桃帝王花（按花色推测）', 'dye.html?flower=奶桃帝王花', null],
   ['正查-紫霞百合（游戏里确认）', 'dye.html?flower=紫霞百合', null],
   ['正查-奶桃大花马齿苋（暂无资料）', 'dye.html?flower=奶桃大花马齿苋', null],
   ['搜索-香槟-首屏', 'dye.html', async (page) => { await page.getByRole('searchbox', { name: '搜索花名' }).fill('香槟'); }],
   ['混染表', 'dye.html?hair=橙色', null],
   ['小卡-淡粉雏菊-首屏', 'dye.html#item=%E6%B7%A1%E7%B2%89%E9%9B%8F%E8%8F%8A', async (page) => { await page.locator('dialog.itemcard dt', { hasText: '染发' }).waitFor(); }],
+  ['小卡-奶桃帝王花（按花色推测）-首屏', 'dye.html#item=%E5%A5%B6%E6%A1%83%E5%B8%9D%E7%8E%8B%E8%8A%B1', async (page) => { await page.locator('dialog.itemcard dt', { hasText: '染发' }).waitFor(); }],
   ['小卡-粉紫罗兰-首屏', 'index.html#item=%E7%B2%89%E7%B4%AB%E7%BD%97%E5%85%B0', async (page) => { await page.locator('dialog.itemcard dt', { hasText: '染发' }).waitFor(); }],
   ['导航-菜谱页-首屏', 'recipes.html', null],
   ['导航-染发页-首屏', 'dye.html?hair=粉色', null],

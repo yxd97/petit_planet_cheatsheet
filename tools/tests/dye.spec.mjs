@@ -23,13 +23,13 @@ const PV = '粉紫罗兰';
 const PV_WHY = uncertainText(dye.by_flower.find((e) => e.item === PV).uncertain_note);
 const basisOf = new Map(dye.by_flower.map((e) => [e.item, e.single.basis]));
 // by_hair 的 alternatives 末尾补上的蓝品花（图上没点名）只有这两种依据；页面上也只写这两种
-const ADDED_BASIS = ['游戏里确认', '按花色推'];
+const ADDED_BASIS = ['游戏里确认', '按花色推测'];
 const shownBasis = (item) => (ADDED_BASIS.includes(basisOf.get(item)) ? basisOf.get(item) : null);
 const onImage = (x) => !ADDED_BASIS.includes(basisOf.get(x.item));
 // 单染图上点了名的 22 种花（含“+”搭配里的）；补上的蓝品花另列
 const NAMED = [...new Set(dye.by_hair.flatMap((h) => [...h.preferred, ...h.alternatives, ...h.more_combos.flat()].filter(onImage).map((x) => x.item)))];
 const ADDED = dye.by_hair.flatMap((h) => h.alternatives.filter((x) => !onImage(x)).map((x) => x.item));
-const INFERRED_RULE = '蓝品花单染按花本身的颜色算：3 朵，染出同名的发色。标“按花色推”的还没逐个在游戏里试过。';
+const INFERRED_RULE = '蓝品花单染按花本身的颜色算：3 朵，染出同名的发色。标“按花色推测”的还没逐个在游戏里试过。';
 const allColors = flowers.flatMap((s) => s.colors);
 const quality = new Map(allColors.map((c) => [c.name, c.quality]));
 const has = new Set(dye.by_flower.map((e) => e.item));
@@ -67,7 +67,7 @@ test.beforeEach(async ({ page }) => {
 
 // ---------- 首屏 ----------
 
-test('打开页面：标题、搜索框、10 种发色、混染表、规则（图上两条 + 按花色推）；没选时不显示结果', async ({ page }) => {
+test('打开页面：标题、搜索框、10 种发色、混染表、规则（图上两条 + 按花色推测）；没选时不显示结果', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('dye.html');
   await ready(page);
@@ -81,7 +81,7 @@ test('打开页面：标题、搜索框、10 种发色、混染表、规则（�
   await expect(page.locator('#dy-mix h2')).toHaveText('混染表');
   await expect(page.locator('#dy-mix > p')).toHaveText(dye.rules.find((r) => r.id === '混染').text);
   await expect(page.locator('#dy-rules li')).toHaveText([...['概率', '同色替换'].map((id) => dye.rules.find((r) => r.id === id).text), INFERRED_RULE]);
-  await expect(page.locator('#dy-rules li[data-rule="按花色推"]')).toHaveCount(1);
+  await expect(page.locator('#dy-rules li[data-rule="按花色推测"]')).toHaveCount(1);
   await expectNoHScroll(page);
   expect(errors).toEqual([]);
 });
@@ -121,7 +121,7 @@ test('倒查 10 种发色：单染、混染和纯函数算的一致', async ({ p
       preferred: g.items.filter((r) => r.preferred).map((r) => r.item),
     })));
     // 要杂交的花：默认只列花名和朵数，路线图收着
-    // 依据只写“按花色推”“游戏里确认”两种
+    // 依据只写“按花色推测”“游戏里确认”两种
     expect(got.named, `${hair}：要杂交的花`).toEqual(s.named.map((r) => ({ item: r.item, count: `${r.count} 朵`, basis: shownBasis(r.item), expanded: 'false', hidden: true })));
     await expect(out(page).locator('.dy-swap .dy-basis'), `${hair}：普通花不写依据`).toHaveCount(0);
     // 优先用的（by_hair 的 preferred 只有一项时）标“优先”
@@ -256,7 +256,7 @@ async function expectFlower(page, item) {
     await expect(dts).toHaveText(['单染', '混染', ...(breed ? ['杂交'] : []), '花卉']);
     await expect(field(page, '单染').locator('a[data-hair]')).toHaveText(f.single.hair);
     await expect(field(page, '单染').locator('.tag')).toHaveText(`${f.single.count} 朵`);
-    // 依据：按花色推、游戏里确认照字面写在朵数后面；图上写明、同色互换不写
+    // 依据：按花色推测、游戏里确认照字面写在朵数后面；图上写明、同色互换不写
     const basis = shownBasis(item);
     if (basis) await expect(field(page, '单染').locator('.dy-basis'), item).toHaveText(basis);
     else await expect(field(page, '单染').locator('.dy-basis'), item).toHaveCount(0);
@@ -308,7 +308,7 @@ test('正查：补上的蓝品花（图上没点名）都有单染结果，写�
   expect(errors).toEqual([]);
 });
 
-test('正查：普通花、蓝品（图上写明、游戏里确认、按花色推）、金品、暂无资料各一朵', async ({ page }) => {
+test('正查：普通花、蓝品（图上写明、游戏里确认、按花色推测）、金品、暂无资料各一朵', async ({ page }) => {
   const errors = watchErrors(page);
   for (const item of ['红向日葵', '淡粉雏菊', '紫霞百合', '奶桃帝王花', '香槟美人蕉', '奶桃大花马齿苋']) {
     await expectFlower(page, item);
@@ -630,6 +630,164 @@ test('小卡开着时按后退、前进：小卡跟着网址走（网址里没�
   await page.goBack();
   await expectLeft(page, '开关过小卡后取消再后退');
   expect(errors).toEqual([]);
+});
+
+// ---------- 本页上指向本页的链接：不整页跳转，后退次数照旧 ----------
+
+const openCard = (page) => page.locator('dialog.itemcard[open]');
+/** 小卡里“染发”一栏的链接。 */
+const cardDyeLink = (page) => openCard(page).locator('dt', { hasText: '染发' }).locator('xpath=following-sibling::dd[1]').getByRole('link');
+/** 点结果里的花名开小卡，再点小卡里的“染发”。 */
+async function viaCard(page, item, scope = out(page)) {
+  await scope.locator(`a[data-item="${item}"]`).first().click();
+  await expect(openCard(page).locator('h2')).toContainText(item);
+  await cardDyeLink(page).click();
+  await expectShows(page, { flower: item }, `小卡的“染发”：${item}`);
+  await expect(openCard(page)).toHaveCount(0);
+  await expectHash(page, '');
+}
+const siteSearch = (page) => page.getByRole('combobox', { name: '全站搜索' });
+/** 顶栏全站搜索，点某一组里标题正好是 title 的结果。 */
+async function viaSiteSearch(page, q, groupName, title) {
+  await siteSearch(page).fill(q);
+  const grp = page.locator('.site-search .results section', { has: page.locator('h2', { hasText: new RegExp(`^${groupName}$`) }) });
+  await grp.locator('.res', { has: page.locator('.t', { hasText: new RegExp(`^${title}$`) }) }).first().click();
+}
+const navDye = (page) => page.locator('.site-nav a[aria-current="page"]');
+/** 走完以后：后退 1 次回到空状态（小卡不弹出），再 1 次离开本页；历史只多一笔。 */
+async function expectTwoBacks(page, len, what) {
+  expect(await historyLength(page), `${what}：只多记一笔`).toBe(len + 1);
+  await page.waitForTimeout(300); // 关小卡的 close 事件早就派发完
+  await expect(openCard(page), what).toHaveCount(0);
+  await page.goBack();
+  await expectEmpty(page, `${what}：后退一次`);
+  await page.waitForTimeout(300);
+  await expect(openCard(page), `${what}：后退后小卡不弹出`).toHaveCount(0);
+  expect(new URL(page.url()).hash).toBe('');
+  await page.goBack();
+  await expectLeft(page, `${what}：后退两次离开本页`);
+}
+async function openEmpty(page) {
+  await page.goto('about:blank');
+  await page.goto('dye.html');
+  await ready(page);
+  return historyLength(page);
+}
+
+test('本页链接：倒查名单里开小卡、点小卡的“染发”去正查，来回几次：后退一次回空状态，再一次离开', async ({ page }) => {
+  const errors = watchErrors(page);
+  const len = await openEmpty(page);
+  await chip(page, '粉色').click();
+  await viaCard(page, '粉月季');
+  await field(page, '单染').locator('a[data-hair]').click();
+  await expectShows(page, { hair: '粉色' });
+  await viaCard(page, PV);
+  await expectTwoBacks(page, len, '倒查 → 小卡 → 正查 → 倒查 → 小卡 → 正查');
+  expect(errors).toEqual([]);
+});
+
+test('本页链接：正查里开这朵花自己的小卡，再点“染发”：查询不变，片段去掉，后退一次回空状态', async ({ page }) => {
+  const errors = watchErrors(page);
+  const len = await openEmpty(page);
+  const input = page.getByRole('searchbox', { name: '搜索花名' });
+  await input.fill('粉月季');
+  await input.press('Enter');
+  await expectShows(page, { flower: '粉月季' });
+  await viaCard(page, '粉月季', out(page).locator('h2'));
+  await expectTwoBacks(page, len, '正查 → 自己的小卡 → 染发');
+  expect(errors).toEqual([]);
+});
+
+test('本页链接：顶栏导航的“染发”回到空状态；已经是空状态时点了不多记历史', async ({ page }) => {
+  const errors = watchErrors(page);
+  const len = await openEmpty(page);
+  await navDye(page).click();
+  await expectEmpty(page, '空状态点导航');
+  expect(await historyLength(page)).toBe(len);
+  await chip(page, '粉色').click();
+  await navDye(page).click();
+  await expectEmpty(page, '粉色 → 导航');
+  await chip(page, '黄色').click();
+  await expectShows(page, { hair: '黄色' });
+  await navDye(page).click();
+  await expectEmpty(page, '黄色 → 导航');
+  // 导航回到的就是空状态那一笔：后退一次离开本页；前进回到最后一次查询
+  expect(await historyLength(page)).toBe(len + 1);
+  await page.goBack();
+  await expectLeft(page, '导航回到空状态后后退');
+  await page.goForward();
+  await ready(page);
+  await page.goForward();
+  await expectShows(page, { hair: '黄色' }, '前进两次');
+  await chip(page, '红色').click();
+  await expectTwoBacks(page, len, '粉色 → 导航 → 黄色 → 导航 → 前进 → 红色');
+  expect(errors).toEqual([]);
+});
+
+test('本页链接：顶栏全站搜索的发色结果、物品结果的小卡“染发”：后退一次回空状态，再一次离开', async ({ page }) => {
+  const errors = watchErrors(page);
+  const len = await openEmpty(page);
+  await chip(page, '红色').click();
+  await viaSiteSearch(page, '粉色', '染发', '粉色');
+  await expectShows(page, { hair: '粉色' });
+  await viaSiteSearch(page, '黄色', '染发', '黄色');
+  await expectShows(page, { hair: '黄色' });
+  await viaSiteSearch(page, '粉月季', '物品', '粉月季');
+  await expect(openCard(page).locator('h2')).toContainText('粉月季');
+  await cardDyeLink(page).click();
+  await expectShows(page, { flower: '粉月季' });
+  await expectTwoBacks(page, len, '全站搜索 ×3');
+  // 空状态时从全站搜索开小卡再点“染发”：空状态那一笔的片段也去掉，后退回去小卡不弹出
+  const len2 = await openEmpty(page);
+  await viaSiteSearch(page, '粉月季', '物品', '粉月季');
+  await expect(openCard(page).locator('h2')).toContainText('粉月季');
+  await cardDyeLink(page).click();
+  await expectShows(page, { flower: '粉月季' });
+  await expectTwoBacks(page, len2, '空状态 → 全站搜索的小卡 → 染发');
+  expect(errors).toEqual([]);
+});
+
+test('本页链接：带参数打开后走这些路，后退一次就离开本页', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('about:blank');
+  await page.goto(hairUrl('粉色'));
+  await ready(page);
+  const len = await historyLength(page);
+  await viaCard(page, '粉月季');
+  await viaSiteSearch(page, '黄色', '染发', '黄色');
+  await expectShows(page, { hair: '黄色' });
+  await navDye(page).click();
+  await expectEmpty(page, '带参数打开 → 导航');
+  expect(await historyLength(page)).toBe(len);
+  await page.goBack();
+  await expectLeft(page, '带参数打开后后退一次');
+  expect(errors).toEqual([]);
+});
+
+test('本页链接：带修饰键、非左键、带 # 片段、指向别的页面的点击不拦，照浏览器默认', async ({ page }) => {
+  await page.goto(flowerUrl('粉月季'));
+  await ready(page);
+  const got = await page.evaluate(() => {
+    // 记下页面自己的处理之后 defaultPrevented 是什么；记完自己拦下，免得真的跳走
+    let seen = null;
+    addEventListener('click', (e) => { seen = e.defaultPrevented; e.preventDefault(); });
+    const nav = document.querySelector('.site-nav a[aria-current="page"]');
+    const extra = (href) => { const a = document.createElement('a'); a.href = href; a.textContent = href; document.querySelector('main').append(a); return a; };
+    const click = (el, init = {}) => { seen = null; el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init })); return seen; };
+    return {
+      plain: click(nav),
+      ctrl: click(nav, { ctrlKey: true }),
+      shift: click(nav, { shiftKey: true }),
+      alt: click(nav, { altKey: true }),
+      meta: click(nav, { metaKey: true }),
+      middle: click(nav, { button: 1 }),
+      hash: click(extra('dye.html?hair=%E7%BA%A2%E8%89%B2#top')),
+      other: click(extra('flowers.html?flower=%E7%B2%89%E6%9C%88%E5%AD%A3')),
+      otherParam: click(extra('dye.html?hair=%E7%BA%A2%E8%89%B2&x=1')),
+      sameQuery: click(extra('dye.html?hair=%E7%BA%A2%E8%89%B2')),
+    };
+  });
+  expect(got).toEqual({ plain: true, ctrl: false, shift: false, alt: false, meta: false, middle: false, hash: false, other: false, otherParam: false, sameQuery: true });
 });
 
 test('本页搜索：超过 12 个时写“还有 N 个，再多打几个字”', async ({ page }) => {

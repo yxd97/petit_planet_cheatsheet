@@ -274,6 +274,7 @@ test('花的小卡有“染发”一栏：单染的发色和朵数，点了到�
     await expect(link).toHaveAttribute('href', `dye.html?flower=${encodeURIComponent(id)}`);
     await expectHitArea(link);
     await expect(field(page, '染发').locator('.tag.warn')).toHaveCount(0);
+    await expect(field(page, '染发').locator('.dye-basis'), `${id}：依据是${dyeOf.get(id).single.basis}，不写`).toHaveCount(0);
   }
   await field(page, '染发').getByRole('link').click();
   await expect(page).toHaveURL(/\/dye\.html\?/);
@@ -282,7 +283,7 @@ test('花的小卡有“染发”一栏：单染的发色和朵数，点了到�
   expect(errors).toEqual([]);
 });
 
-test('“染发”一栏：蓝品花都有（图上没点名、按花色推出来的也有），写单染的发色和朵数', async ({ page }, info) => {
+test('“染发”一栏：蓝品花都有（图上没点名、按花色推测出来的也有），写单染的发色和朵数；依据是按花色推测、游戏里确认的照字面写出来', async ({ page }, info) => {
   test.skip(info.project.name !== '电脑横屏', '逐个对照数据，和视口无关');
   const errors = watchErrors(page);
   // 独立口径：items.json 里品质为蓝的花，都要有这一栏
@@ -297,7 +298,13 @@ test('“染发”一栏：蓝品花都有（图上没点名、按花色推出�
     const link = field(page, '染发').getByRole('link');
     await expect(link, it.id).toHaveText(`${single.hair} · 3 朵`);
     await expect(link).toHaveAttribute('href', `dye.html?flower=${encodeURIComponent(it.id)}`);
+    // 依据：按花色推测、游戏里确认照字面写在后面；图上写明的不写
+    const basis = dyeOf.get(it.id).single.basis;
+    if (['按花色推测', '游戏里确认'].includes(basis)) await expect(field(page, '染发').locator('.dye-basis'), it.id).toHaveText(basis);
+    else await expect(field(page, '染发').locator('.dye-basis'), it.id).toHaveCount(0);
   }
+  // 三种依据在蓝品里都有（图上点名的、紫霞百合、其余推测的）
+  expect(new Set(blue.map((it) => dyeOf.get(it.id).single.basis))).toEqual(new Set(['图上写明', '游戏里确认', '按花色推测']));
   expect(errors).toEqual([]);
 });
 

@@ -23,7 +23,7 @@ const entry = new Map(dye.by_flower.map((e) => [e.item, e]));
 const pairHair = (a, b) => dye.mixing.pairs.find((p) => (p.colors[0] === a && p.colors[1] === b) || (p.colors[0] === b && p.colors[1] === a))?.hair ?? null;
 const COLORS = dye.mixing.base.map((b) => b.color);
 /** by_hair 的 alternatives 末尾补上的、图上没点名的蓝品花，依据只有这两种（data/README.md）。 */
-const ADDED_BASIS = ['游戏里确认', '按花色推'];
+const ADDED_BASIS = ['游戏里确认', '按花色推测'];
 const onImage = (x) => !ADDED_BASIS.includes(entry.get(x.item)?.single?.basis);
 /** 图上点了名、单用的花：by_hair 的 preferred（只有一项时）和 alternatives，去掉补上的蓝品花。 */
 const NAMED = dye.by_hair.flatMap((h) => [...(h.preferred.length === 1 ? h.preferred : []), ...h.alternatives].filter(onImage).map((x) => ({ hair: h.hair, ...x })));
@@ -64,7 +64,7 @@ test('补上的蓝品花：图上没点名的蓝品花都补进了 by_hair，3 �
     const e = entry.get(x.item);
     expect([x.count, e.single.count, e.single.hair, e.mix, e.flower_color], x.item).toEqual([3, 3, x.hair, null, null]);
   }
-  // 每种发色的 alternatives：图上的在前；补上的在后，游戏里确认的在前、按花色推的在后，同一种依据按花名的字符顺序
+  // 每种发色的 alternatives：图上的在前；补上的在后，游戏里确认的在前、按花色推测的在后，同一种依据按花名的字符顺序
   for (const h of dye.by_hair) {
     const first = h.alternatives.findIndex((x) => !onImage(x));
     const tail = first < 0 ? [] : h.alternatives.slice(first);
@@ -78,8 +78,8 @@ test('补上的蓝品花：图上没点名的蓝品花都补进了 by_hair，3 �
   expect(dye.by_flower.filter((e) => e.single.basis === '游戏里确认').map((e) => [e.item, e.single.hair, e.single.count])).toEqual([['紫霞百合', '紫色', 3]]);
   // 四种依据的条数加起来是全部条目
   const n = (b) => dye.by_flower.filter((e) => e.single.basis === b).length;
-  expect(n('按花色推') + n('游戏里确认')).toBe(ADDED.length);
-  expect(n('图上写明') + n('同色互换') + n('按花色推') + n('游戏里确认')).toBe(dye.by_flower.length);
+  expect(n('按花色推测') + n('游戏里确认')).toBe(ADDED.length);
+  expect(n('图上写明') + n('同色互换') + n('按花色推测') + n('游戏里确认')).toBe(dye.by_flower.length);
 });
 
 test('倒查单染：名单来自 by_flower（不只是 by_hair），普通花按颜色合成一组，要杂交的花各一行', () => {
@@ -102,8 +102,8 @@ test('倒查单染：名单来自 by_flower（不只是 by_hair），普通花�
     }
     // 每行带着单染的依据
     for (const r of flat(s)) expect(r.basis, r.item).toBe(entry.get(r.item).single.basis);
-    // 要杂交的花：品质从低到高；同一品质里按花色推的在后面
-    const rank = (r) => [Number(r.preferred) ? 0 : 1, ['蓝', '紫'].indexOf(r.quality), r.basis === '按花色推' ? 1 : 0];
+    // 要杂交的花：品质从低到高；同一品质里按花色推测的在后面
+    const rank = (r) => [Number(r.preferred) ? 0 : 1, ['蓝', '紫'].indexOf(r.quality), r.basis === '按花色推测' ? 1 : 0];
     for (let i = 1; i < s.named.length; i++) {
       const [a, b] = [rank(s.named[i - 1]), rank(s.named[i])];
       expect(a[0] < b[0] || (a[0] === b[0] && (a[1] < b[1] || (a[1] === b[1] && a[2] <= b[2]))), `${hair}：${s.named[i - 1].item} 在 ${s.named[i].item} 前面`).toBe(true);
@@ -118,21 +118,21 @@ test('倒查单染：名单来自 by_flower（不只是 by_hair），普通花�
 
 test('倒查单染：几个发色按图手查', () => {
   const names = (s) => ({ swaps: s.swaps.map((g) => [g.color, g.count, g.items.map((r) => r.item)]), named: s.named.map((r) => [r.item, r.count]) });
-  // 粉色：普通花是粉月季和粉紫罗兰（按花名算粉色）；图上点名的淡粉雏菊在前，后面是按花色推的 8 种蓝品花
+  // 粉色：普通花是粉月季和粉紫罗兰（按花名算粉色）；图上点名的淡粉雏菊在前，后面是按花色推测的 8 种蓝品花
   const pink = singleFor(idx, '粉色');
   expect(names(pink).swaps).toEqual([['粉色', 30, ['粉月季', '粉紫罗兰']]]);
   expect(names(pink).named[0]).toEqual(['淡粉雏菊', 3]);
   expect(pink.named.slice(1).map((r) => r.item).sort()).toEqual(['奶桃百子莲', '奶桃冰凌花', '浅粉风铃草', '奶桃美人蕉', '淡粉小丽花', '朝颜矮牵牛', '奶桃帝王花', '奶桃朱顶红'].sort());
-  expect(pink.named.slice(1).map((r) => [r.count, r.basis])).toEqual(Array(8).fill([3, '按花色推']));
+  expect(pink.named.slice(1).map((r) => [r.count, r.basis])).toEqual(Array(8).fill([3, '按花色推测']));
   expect(names(singleFor(idx, '黑色'))).toEqual({ swaps: [], named: [['嫣紫小丽花', 2]] });
   expect(names(singleFor(idx, '橙色')).named).toEqual([['炽橙大花马齿苋', 3], ['炽橙向日葵', 3], ['炽霞帝王花', 2]]);
   expect(names(singleFor(idx, '橙色')).swaps[0][2].sort()).toEqual(['橘朱顶红', '橙冰凌花', '橙小丽花', '橙美人蕉'].sort());
   // 橙色的“优先”是白雏菊 + 黄雏菊一起用，不是单染：两朵都不在橙色的单染名单里
   expect(flat(singleFor(idx, '橙色')).map((r) => r.item)).not.toContain('白雏菊');
-  // 紫色：蓝品在前（游戏里确认的紫霞百合排第一，再是按花色推的两种），图上点名的两朵紫品 2 朵在后；粉紫罗兰不在紫色里
+  // 紫色：蓝品在前（游戏里确认的紫霞百合排第一，再是按花色推测的两种），图上点名的两朵紫品 2 朵在后；粉紫罗兰不在紫色里
   const purple = singleFor(idx, '紫色');
   expect(purple.named.map((r) => [r.item, r.count, r.basis])).toEqual([
-    ['紫霞百合', 3, '游戏里确认'], ['浅紫矮牵牛', 3, '按花色推'], ['紫霞月季', 3, '按花色推'], ['黑绒百合', 2, '图上写明'], ['黑绒月季', 2, '图上写明']]);
+    ['紫霞百合', 3, '游戏里确认'], ['浅紫矮牵牛', 3, '按花色推测'], ['紫霞月季', 3, '按花色推测'], ['黑绒百合', 2, '图上写明'], ['黑绒月季', 2, '图上写明']]);
   expect(flat(purple).map((r) => r.item)).not.toContain('粉紫罗兰');
   // 粉紫罗兰在粉色的普通花那组里，带待确认
   expect(pink.swaps[0].items.find((r) => r.item === '粉紫罗兰')).toEqual(expect.objectContaining({ uncertain: true, note: entry.get('粉紫罗兰').uncertain_note }));
@@ -225,7 +225,7 @@ test('正查：几朵花按图手查', () => {
   expect(pick(flowerInfo(idx, '嫣夜紫罗兰'))).toEqual({ status: 'none', single: null, mix: null });
   // 补上的蓝品花：单染 3 朵，没有混染资料；依据照数据
   expect(pick(flowerInfo(idx, '奶桃帝王花'))).toEqual({ status: 'entry', single: ['粉色', 3], mix: null });
-  expect(flowerInfo(idx, '奶桃帝王花').single.basis).toBe('按花色推');
+  expect(flowerInfo(idx, '奶桃帝王花').single.basis).toBe('按花色推测');
   expect(pick(flowerInfo(idx, '紫霞百合'))).toEqual({ status: 'entry', single: ['紫色', 3], mix: null });
   expect(flowerInfo(idx, '紫霞百合').single.basis).toBe('游戏里确认');
   // 粉紫罗兰：按粉色算（单染、混染都是），带待确认

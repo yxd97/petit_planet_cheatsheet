@@ -137,6 +137,9 @@ export function priceLines(price) {
   return lines;
 }
 
+/** 染发的依据里要写出来的两种（js/dye.js 的染发页也只写这两种）。 */
+const DYE_BASIS_SHOWN = new Set(['按花色推测', '游戏里确认']);
+
 /** 花能染什么：dye.json 里这朵花的条目，没有时 null。只在打开花的小卡时才加载 dye.json；读不到时当作没有这一栏，不在页面上写“数据没有加载出来”（小卡别的栏照常）。 */
 function dyeOf(item) {
   if (item.category !== '花') return Promise.resolve(null);
@@ -158,11 +161,13 @@ function render(item, idx, dye) {
   if (FLOWER_CATEGORIES.has(item.category)) {
     rows.push(['花卉', `<a class="go" href="${esc(pageHref('flowers', { flower: id }))}">${icon('flower')}<span class="lnk">配方与育种</span></a>`]);
   }
-  // 染发：单染的发色和朵数，去染发页看这朵花能染什么。没有资料的花（含金品）不显示这一栏
+  // 染发：单染的发色和朵数，去染发页看这朵花能染什么。没有资料的花（含金品）不显示这一栏。
+  // 依据是“按花色推测”“游戏里确认”的照字面用次要文字写在后面（和染发页一样）；“图上写明”“同色互换”不写
   if (dye?.single) {
+    const basis = DYE_BASIS_SHOWN.has(dye.single.basis) ? ` <span class="lab dye-basis">${esc(dye.single.basis)}</span>` : '';
     const doubt = dye.uncertain ? ` <span class="tag warn">待确认</span> <span class="lab">${esc(uncertainText(dye.uncertain_note))}</span>` : '';
     rows.push(['染发', `<ul class="rows"><li><a class="go" href="${esc(pageHref('dye', { flower: id }))}">${icon('palette')}<span class="lnk">${
-      esc(`${dye.single.hair} · ${dye.single.count} 朵`)}</span></a>${doubt}</li></ul>`]);
+      esc(`${dye.single.hair} · ${dye.single.count} 朵`)}</span></a>${basis}${doubt}</li></ul>`]);
   }
   if (item.kind !== '大类') rows.push(['从哪获得', list(item.obtain.map((o) => obtainRow(o, idx)))]);
   const price = priceLines(item.price);

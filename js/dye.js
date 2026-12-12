@@ -1,4 +1,4 @@
-// 染发页（数据库页）：倒查（选一种发色，看单染、混染各用哪些花）、正查（搜一朵花，看它能染什么）、完整的混染表、规则（图上两条，另加一句“按花色推”是什么意思）。
+// 染发页（数据库页）：倒查（选一种发色，看单染、混染各用哪些花）、正查（搜一朵花，看它能染什么）、完整的混染表、规则（图上两条，另加一句“按花色推测”是什么意思）。
 // 查询逻辑在 js/dye-lookup.js（纯函数），这里只管控件和显示；系谱图的画法和花卉图鉴页共用 js/pedigree-view.js。
 // 网址参数（见 site/README.md）：?hair=粉色 倒查；?flower=淡粉雏菊 正查（也认别名）。不认识的值当作没有。
 // 浏览器历史：不管查了多少次，后退一次回到没有查询的染发页，再后退一次离开本页。
@@ -9,8 +9,10 @@
 // - 直接带着参数打开时没有空状态可回：查询只替换，后退一次就离开本页。
 // 标记放在 history.state 里，刷新后还在；物品小卡改 #item= 片段时也把 state 照留（js/itemcard.js）。
 // 打开页面时把网址理成规范的写法（replaceState，state 照留）。
+// 本页上指向本页的链接（物品小卡的“染发”、顶栏导航的“染发”、全站搜索的发色结果等）不整页跳转：点了拦下来走 go()，
+// 不然每点一次浏览器就多记一笔不带标记的历史。带修饰键的点击、带 # 片段的、指向别的页面的照浏览器默认。
 
-import { loadData, itemLink, icon, esc, getParam, pageHref, onInput, clearable, uncertainText, headBottom, scrollToEl } from './site.js';
+import { loadData, itemLink, closeItem, icon, esc, getParam, pageHref, onInput, clearable, uncertainText, headBottom, scrollToEl } from './site.js';
 import { alternatives, pedigree } from './breeding.js';
 import { qText, WARN, why, flowerImg, treeHtml, stepsText } from './pedigree-view.js';
 import { dyeIndex, singleFor, mixFor, flowerInfo, mixTable, searchFlowers, readQuery, queryParams, needsBreeding } from './dye-lookup.js';
@@ -42,12 +44,12 @@ const PREFERRED = '<span class="tag key">优先</span>';
 /** 待确认的花：标签 + 原因。 */
 const doubt = (r) => (r.uncertain ? `${WARN}${why(r.note)}` : '');
 /**
- * 单染的依据（single.basis），只写两种：按花色推（推出来的，没逐个在游戏里试过；意思写在规则里）、游戏里确认。
+ * 单染的依据（single.basis），只写两种：按花色推测（推出来的，没逐个在游戏里试过；意思写在规则里）、游戏里确认。
  * 图上写明、同色互换不写：前者就是染发图，后者是规则里的“同色替换”。
  */
-const SHOWN_BASIS = new Set(['按花色推', '游戏里确认']);
+const SHOWN_BASIS = new Set(['按花色推测', '游戏里确认']);
 const basisLab = (basis) => (SHOWN_BASIS.has(basis) ? `<span class="lab dy-basis">${esc(basis)}</span>` : '');
-const INFERRED_RULE = '蓝品花单染按花本身的颜色算：3 朵，染出同名的发色。标“按花色推”的还没逐个在游戏里试过。';
+const INFERRED_RULE = '蓝品花单染按花本身的颜色算：3 朵，染出同名的发色。标“按花色推测”的还没逐个在游戏里试过。';
 const flowersLink = (item) => `<a class="go" href="${esc(pageHref('flowers', { flower: item }))}">${icon('flower')}<span class="lnk">配方与育种</span></a>`;
 
 let uid = 0;
@@ -156,9 +158,9 @@ function tableHtml() {
 chipsBox.innerHTML = idx.hairs.map((h) =>
   `<li><button class="chip" type="button" data-hair="${esc(h)}" aria-pressed="false">${hd(h)}<span class="t">${esc(h)}</span></button></li>`).join('');
 mixBox.innerHTML = `<h2 id="h-mix"><span class="hl">混染表</span></h2><p class="lab">${esc(rule('混染'))}</p>${tableHtml()}`;
-// 规则：图上的两条原文照写；有“按花色推”的花时，再加一句本站写的：这种依据是什么意思
+// 规则：图上的两条原文照写；有“按花色推测”的花时，再加一句本站写的：这种依据是什么意思
 const rules = ['概率', '同色替换'].map((id) => [id, rule(id)]);
-if (dye.by_flower.some((e) => e.single?.basis === '按花色推')) rules.push(['按花色推', INFERRED_RULE]);
+if (dye.by_flower.some((e) => e.single?.basis === '按花色推测')) rules.push(['按花色推测', INFERRED_RULE]);
 rulesBox.innerHTML = `<h2 id="h-rules"><span class="hl">规则</span></h2><ul class="check">${rules.map(([id, text]) =>
   `<li data-rule="${id}">${icon('check')}<span>${esc(text)}</span></li>`).join('')}</ul>`;
 mixBox.hidden = false;
@@ -263,6 +265,38 @@ main.addEventListener('click', (e) => {
     if (open && !region.childElementCount) region.innerHTML = routeHtml(tog.dataset.route, !!tog.dataset.link);
     region.hidden = !open;
     tog.setAttribute('aria-expanded', String(open));
+  }
+});
+
+/**
+ * 链接指向本页的某个查询（同一路径，只带 ?hair、?flower，没有 # 片段，不开新窗口）时，返回整页跳过去后会显示的查询；否则 null。
+ * 参数照打开页面时的读法（readQuery），不认识的值当作没有，所以指向空状态的也算。
+ */
+function hereQuery(a) {
+  const url = new URL(a.href, location.href);
+  if (a.target || url.origin !== location.origin || url.pathname !== location.pathname || url.hash) return null;
+  if ([...url.searchParams.keys()].some((k) => k !== 'hair' && k !== 'flower')) return null;
+  return readQuery((k) => url.searchParams.get(k), idx);
+}
+
+// 拦下指向本页的整页跳转（见文件开头）。main 里的发色链接上面已经处理过（defaultPrevented）。
+// 小卡开着时先关掉，并且马上把当前这一笔网址里的 #item= 去掉（小卡自己是等 close 事件派发后才去，那时可能已经换了一笔历史：
+// 从空状态查询要记新的一笔，旧的那笔留着片段，后退回去小卡又会弹出来）。去掉以后，晚到的 close 事件看片段不是这张小卡，什么都不做；
+// opener 随旧结果一起被换掉了，也不会抢焦点。
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href]');
+  const next = a && hereQuery(a);
+  if (!next) return;
+  e.preventDefault();
+  closeItem();
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+  if (next.flower) pickFlower(next.flower);
+  else if (next.hair) pickHair(next.hair, false);
+  else {
+    input.value = '';
+    search();
+    go(next);
   }
 });
 

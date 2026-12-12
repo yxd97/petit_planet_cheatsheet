@@ -63,8 +63,8 @@ export function mixHair(idx, a, b) {
 
 const qualityOf = (idx, item) => idx.flowerOf.get(item)?.c.quality ?? null;
 const qi = (q) => QUALITIES.indexOf(q);
-/** 依据是不是推出来的（按花色推）：1 是，0 不是。倒查时这种排在同一品质的后面。 */
-const inferred = (r) => Number(r.basis === '按花色推');
+/** 依据是不是推出来的（按花色推测）：1 是，0 不是。倒查时这种排在同一品质的后面。 */
+const inferred = (r) => Number(r.basis === '按花色推测');
 
 /** 一朵花在名单里的写法。 */
 function row(idx, e, preferred) {
@@ -82,7 +82,7 @@ function row(idx, e, preferred) {
 /**
  * 倒查单染：能单独染出 hair 的花。返回 { swaps, named }：
  * - swaps：能互换的普通花，按（花的颜色，朵数）分组：[{ color, count, items: [行] }]。优先用的排在组里最前，其余按数据的顺序。
- * - named：要杂交才有的花（蓝品、紫品），一朵一行：[行]。优先用的在前，再按品质从低到高；同一品质里依据是“按花色推”的排在后面
+ * - named：要杂交才有的花（蓝品、紫品），一朵一行：[行]。优先用的在前，再按品质从低到高；同一品质里依据是“按花色推测”的排在后面
  *   （图上写明、游戏里确认的在前），其余按数据的顺序。
  * 行：{ item, count, quality, preferred, basis, uncertain, note }（basis 是单染的依据，见 data/README.md）。
  * 不认识的发色返回 null。
