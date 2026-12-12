@@ -324,6 +324,49 @@ test('dye.json 读不到时：花的小卡照常打开、不显示“染发”�
   await expect(page.locator('main').getByRole('alert')).toHaveText('数据没有加载出来，请刷新重试');
 });
 
+test('等数据的时候换了物品、或者小卡被关掉：先前那次等完数据后不再弹出', async ({ page }, info) => {
+  test.skip(info.project.name !== '电脑横屏', '和视口无关，跑一次就够');
+  const open = page.locator('dialog.itemcard[open]');
+  /** 拦住 dye.json，返回放行的函数。最多拦 10 秒，免得测试卡住。 */
+  const hold = async () => {
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    await page.route('**/data/dye.json', async (route) => {
+      await Promise.race([gate, new Promise((r) => setTimeout(r, 10_000))]);
+      await route.continue();
+    });
+    return release;
+  };
+  /** 等 dye.json 到了、排在它后面的打开小卡也跑完（再过一个宏任务）。 */
+  const settle = () => withSite(page, async (m) => { await m.loadData('dye', { quiet: true }); await new Promise((r) => setTimeout(r, 0)); });
+
+  // 换物品：先开花（要等 dye.json），没等到就换成番茄（不是花，不用等）；dye.json 到了以后，小卡仍是番茄
+  let release = await hold();
+  await page.goto(`${HOST}${hash('苹果')}`); // 先把 items 等三个文件加载好，只剩 dye.json 要等
+  await expect(open.locator('h2')).toHaveText('苹果');
+  await page.evaluate((h) => { location.hash = h; }, hash('淡粉雏菊'));
+  await page.evaluate((h) => { location.hash = h; }, hash('番茄'));
+  await expect(open.locator('h2')).toHaveText('番茄');
+  release();
+  await settle();
+  await expect(open.locator('h2')).toHaveText('番茄');
+  await expectHash(page, hash('番茄'));
+  await page.unroute('**/data/dye.json');
+
+  // 关掉：开花的小卡还在等 dye.json 时关掉（如按了后退）；dye.json 到了以后也不弹出
+  release = await hold();
+  await page.goto('about:blank');
+  await page.goto(HOST);
+  await page.waitForLoadState('networkidle');
+  await page.evaluate((h) => { location.hash = h; }, hash('淡粉雏菊'));
+  await page.waitForRequest('**/data/dye.json');
+  await withSite(page, (m) => m.closeItem());
+  release();
+  await settle();
+  await expect(open).toHaveCount(0);
+  await page.unroute('**/data/dye.json');
+});
+
 test('dye.json 第一次打开花的小卡时才加载，只加载一次；别的物品的小卡不加载它', async ({ page }) => {
   const data = [];
   page.on('request', (r) => { if (r.url().includes('/data/')) data.push(decodeURIComponent(r.url()).split('/').pop()); });

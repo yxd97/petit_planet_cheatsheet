@@ -239,9 +239,13 @@ export function initItemCard() {
     if (id) openItem(id);
   });
   // 浏览器的后退、前进（染发页的查询会记进历史）：小卡跟着网址走。网址里没有 #item= 就关掉；
-  // 有的话片段变了会另外触发 hashchange，由上面打开，这里不重复打开
+  // 有 #item= 而小卡没开着这个物品，就打开它。浏览器只在前后两个网址只差 # 片段时才另派发 hashchange，
+  // 查询参数也变了（如 ?hair=粉色 → ?hair=红色#item=…）时只有 popstate，所以这里要自己打开。
+  // 两个事件都来时会各调一次 openItem：后一次换了号，前一次等完数据就不再弹出（见 seq），不会弹两次
   window.addEventListener('popstate', () => {
-    if (!readItemHash()) closeItem();
+    const id = readItemHash();
+    if (!id) closeItem();
+    else if (!dialog.open || id !== current) openItem(id, null);
   });
 
   const id = readItemHash();

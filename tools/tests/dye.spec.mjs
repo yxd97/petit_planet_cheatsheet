@@ -3,7 +3,7 @@
 // 这里看页面画出来的和它一致。逐个发色、逐朵花对照的几条和视口无关，只在电脑横屏跑。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { watchErrors, expectNoHScroll, expectHitArea, params, startComposing, endComposing } from './helpers.mjs';
+import { watchErrors, expectNoHScroll, expectHitArea, expectHash, params, startComposing, endComposing } from './helpers.mjs';
 import { dyeIndex, singleFor, mixFor, flowerInfo, mixTable, searchFlowers } from '../../js/dye-lookup.js';
 import { pedigree } from '../../js/breeding.js';
 import { uncertainText } from '../../js/util.js';
@@ -427,13 +427,16 @@ test('网址：别名换成全名；乱写的参数当作没有，不报错', as
   expect(errors).toEqual([]);
 });
 
-test('小卡开着时按后退、前进：小卡跟着网址走（网址里没有 #item= 就关掉，有就开着）', async ({ page }) => {
+test('小卡开着时按后退、前进：小卡跟着网址走（网址里没有 #item= 就关掉，有就开着）', async ({ page }, info) => {
+  test.skip(info.project.name !== '电脑横屏', '和视口无关，跑一次就够');
   const errors = watchErrors(page);
   await page.goto(hairUrl('粉色'));
   await page.locator('#dy-hairs .chip[data-hair="红色"]').click();
   expect(params(page)).toEqual({ hair: '红色' });
   await out(page).locator('a[data-item="红朱顶红"]').first().click();
-  const card = page.locator('dialog.itemcard');
+  // 看小卡是不是真的开着：关着的小卡里旧内容还在，只看标题文字测不出
+  const card = page.locator('dialog.itemcard[open]');
+  await expect(card).toBeVisible();
   await expect(card.locator('h2')).toHaveText('红朱顶红');
   expect(decodeURIComponent(new URL(page.url()).hash)).toBe('#item=红朱顶红');
   // 后退：回到粉色；网址里没有 #item=，小卡关掉
@@ -442,15 +445,17 @@ test('小卡开着时按后退、前进：小卡跟着网址走（网址里没�
   await expect(page.locator('#dy-hairs .chip[aria-pressed="true"]')).toHaveText('粉色');
   await expect(card).toBeHidden();
   expect(new URL(page.url()).hash).toBe('');
-  // 前进：回到红色，那一步的网址带着 #item=，小卡跟着打开
+  // 前进：回到红色，那一步的网址带着 #item=，小卡跟着打开（查询参数也变了，浏览器不派发 hashchange，只有 popstate）
   await page.goForward();
   expect(params(page)).toEqual({ hair: '红色' });
   await expect(page.locator('#dy-hairs .chip[aria-pressed="true"]')).toHaveText('红色');
   expect(decodeURIComponent(new URL(page.url()).hash)).toBe('#item=红朱顶红');
+  await expect(card).toBeVisible();
   await expect(card.locator('h2')).toHaveText('红朱顶红');
   // 关掉小卡后再后退、前进，都不再弹出
   await page.keyboard.press('Escape');
   await expect(card).toBeHidden();
+  await expectHash(page, ''); // 关闭后片段清掉（close 事件是异步的，等它清完再后退）
   await page.goBack();
   await expect(card).toBeHidden();
   await page.goForward();
