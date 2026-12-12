@@ -3,12 +3,12 @@
 // 网址参数（见 site/README.md）：?hair=粉色 倒查；?flower=淡粉雏菊 正查（也认别名）。不认识的值当作没有。
 // 每次换查询都在浏览器历史里记一笔（pushState），前进、后退能回到上一个查询；打开页面时把网址理成规范的写法（replaceState）。
 
-import { loadData, itemLink, icon, esc, getParam, pageHref, onInput, clearable, headBottom, scrollToEl } from './site.js';
+import { loadData, itemLink, icon, esc, getParam, pageHref, onInput, clearable, uncertainText, headBottom, scrollToEl } from './site.js';
 import { alternatives, pedigree } from './breeding.js';
 import { qText, WARN, why, flowerImg, treeHtml, stepsText } from './pedigree-view.js';
 import { dyeIndex, singleFor, mixFor, flowerInfo, mixTable, searchFlowers, readQuery, queryParams, needsBreeding } from './dye-lookup.js';
 
-const MAX_HITS = 12;
+const MAX_HITS = 12; // 本页搜索最多列这么多个；多出来的只写“还有 N 个”
 const GOLD_TEXT = '金品花用来挑染，这里还没有收录';
 
 const [dye, flowers] = await Promise.all([loadData('dye'), loadData('flowers')]);
@@ -94,6 +94,14 @@ function hairView(hair) {
 
 // ---------- 正查：一朵花 ----------
 
+/**
+ * 标题下面“待确认”的原因，一条一行。有两种，分开写：
+ * - flower：花色本身拿不准（flowers.json 的 uncertain，如名字），和花卉图鉴页标题处的一样；
+ * - dye：染发资料拿不准（dye.json 的 uncertain，如花的颜色）。
+ * 两种都有时标题旁只放一个“待确认”标签，原因各写一行。
+ */
+const reason = (note, of) => (note ? `<span class="lab why" data-of="${of}">${esc(uncertainText(note))}</span>` : '');
+
 function flowerView(item) {
   const f = flowerInfo(idx, item);
   const { sp, c } = f;
@@ -113,8 +121,8 @@ function flowerView(item) {
   rows.push(['花卉', flowersLink(item)]);
   return `<div class="dy-res dy-flower" data-flower="${esc(item)}">
     <div class="head"><span class="dish">${flowerImg(c, 56)}</span>
-      <div class="ttl"><h2 tabindex="-1"><span class="hl">${itemLink(c.name)}</span>${f.uncertain ? ` ${WARN}` : ''}</h2>
-      <span class="lab">${esc(sub)}</span>${f.uncertain ? why(f.note) : ''}</div></div>
+      <div class="ttl"><h2 tabindex="-1"><span class="hl">${itemLink(c.name)}</span>${c.uncertain || f.uncertain ? ` ${WARN}` : ''}</h2>
+      <span class="lab">${esc(sub)}</span>${reason(c.uncertain && c.uncertain_note, 'flower')}${reason(f.uncertain && f.note, 'dye')}</div></div>
     <dl class="dy-dl">${rows.map(([dt, dd]) => `<dt>${dt}</dt><dd>${dd}</dd>`).join('')}</dl>
   </div>`;
 }
@@ -199,7 +207,8 @@ function search() {
   const hits = searchFlowers(idx, input.value);
   if (!input.value.trim()) { hitsBox.hidden = true; hitsBox.innerHTML = ''; return []; }
   hitsBox.innerHTML = hits.length
-    ? `<ul class="chips">${hits.slice(0, MAX_HITS).map(({ item, c }) => `<li><button class="chip" type="button" data-flower="${esc(item)}">${flowerImg(c)}<span class="t">${esc(item)}</span><span class="lab">${esc(qText(c.quality))}</span></button></li>`).join('')}</ul>`
+    ? `<ul class="chips">${hits.slice(0, MAX_HITS).map(({ item, c }) => `<li><button class="chip" type="button" data-flower="${esc(item)}">${flowerImg(c)}<span class="t">${esc(item)}</span><span class="lab">${esc(qText(c.quality))}</span></button></li>`).join('')}</ul>${
+      hits.length > MAX_HITS ? `<p class="lab dy-more">还有 ${hits.length - MAX_HITS} 个，再多打几个字</p>` : ''}`
     : '<p class="none">没有找到</p>';
   hitsBox.hidden = false;
   return hits;

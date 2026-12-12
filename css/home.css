@@ -13,9 +13,12 @@
 .home-go a:hover > span:last-child{background:var(--hl)}
 @media (max-width:599px){
   .home .page{padding-top:48px}
-  .home-go{gap:8px}
-  /* 6 个入口排一行：每格约 50px 宽，图标框收到 48px */
-  .home-go .dish{width:48px;height:48px}
+  /* 6 个入口排一行：格子之间不留空，每格宽 = 一行宽 / 6（宽 320px 时约 45px，可点区域仍有 44px）；图标框收到 44px，比格子窄 */
+  .home-go{gap:0}
+  .home-go .dish{width:44px;height:44px}
+}
+@media (max-width:359px){
+  .home-go .dish{width:40px;height:40px}
 }
 /* 手机横屏：屏幕矮，搜索框往上提，给结果框留地方 */
 @media (max-height:500px){

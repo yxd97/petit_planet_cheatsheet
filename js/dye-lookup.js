@@ -121,7 +121,8 @@ export function poolOf(idx, color) {
  * 倒查混染：染出 hair 的颜色搭配。返回 { count, pairs, pools, unmatched }：
  * - count：每种花放几朵（mixing.count_each）。
  * - pairs：[{ colors: [颜色, 颜色], examples: [{ items: [{ item, count }], preferred }] }]，按混染表的顺序。
- *   examples 是 by_hair 点名的搭配（preferred 两项的那一组 preferred 为 true；more_combos 为 false），按两朵花的颜色挂到对应的一对上。
+ *   examples 是 by_hair 点名的搭配（preferred 两项的那一组 preferred 为 true；more_combos 为 false），按两朵花的颜色挂到对应的一对上，
+ *   两朵花按这一对颜色的顺序排。
  * - pools：这些对里出现的每种颜色能用的花：[{ color, items: [行] }]，按混染表颜色的顺序。
  * - unmatched：点名的搭配里对不上任何一对的（数据正常时为空）。
  * 不认识的发色返回 null。
@@ -138,7 +139,8 @@ export function mixFor(idx, hair) {
   for (const combo of combos) {
     const cs = combo.items.map((x) => idx.byItem.get(x.item)?.flower_color ?? null);
     const p = pairs.find((q) => cs[0] && cs[1] && ((q.colors[0] === cs[0] && q.colors[1] === cs[1]) || (q.colors[0] === cs[1] && q.colors[1] === cs[0])));
-    if (p) p.examples.push(combo);
+    // 例子里两朵花的顺序跟着这一对颜色的顺序（如“红色 + 紫色”下面写“红帝王花 + 紫帝王花”）
+    if (p) p.examples.push({ ...combo, items: [...combo.items].sort((x, y) => p.colors.indexOf(idx.byItem.get(x.item).flower_color) - p.colors.indexOf(idx.byItem.get(y.item).flower_color)) });
     else unmatched.push(combo);
   }
   const used = new Set(pairs.flatMap((p) => p.colors));

@@ -302,6 +302,28 @@ test('“染发”一栏：待确认的带标签和原因；没有资料的花�
   expect(errors).toEqual([]);
 });
 
+test('dye.json 读不到时：花的小卡照常打开、不显示“染发”一栏，页面上不写“数据没有加载出来”', async ({ page }) => {
+  await page.route('**/data/dye.json', (route) => route.fulfill({ status: 500, body: '' }));
+  for (const name of [HOST, 'recipes.html', 'flowers.html']) {
+    await page.goto('about:blank');
+    await page.goto(`${name}${hash('淡粉雏菊')}`);
+    await expect(card(page).locator('h2')).toHaveText('淡粉雏菊');
+    await expect(card(page).locator('dt').first()).toHaveText('花卉');
+    await expect(card(page).locator('dt', { hasText: '染发' })).toHaveCount(0);
+    await expect(card(page).locator('dt', { hasText: '从哪获得' })).toHaveCount(1);
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('main .load-fail'), name).toHaveCount(0);
+    // 换一个花的小卡也一样
+    await page.evaluate((h) => { location.hash = h; }, hash('粉月季'));
+    await expect(card(page).locator('h2')).toHaveText('粉月季');
+    await expect(card(page).locator('dt', { hasText: '染发' })).toHaveCount(0);
+    await expect(page.locator('main .load-fail'), name).toHaveCount(0);
+  }
+  // 染发页自己要用 dye.json：读不到时照常写提示
+  await page.goto('dye.html');
+  await expect(page.locator('main').getByRole('alert')).toHaveText('数据没有加载出来，请刷新重试');
+});
+
 test('dye.json 第一次打开花的小卡时才加载，只加载一次；别的物品的小卡不加载它', async ({ page }) => {
   const data = [];
   page.on('request', (r) => { if (r.url().includes('/data/')) data.push(decodeURIComponent(r.url()).split('/').pop()); });

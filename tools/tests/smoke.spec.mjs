@@ -138,7 +138,88 @@ test('顶栏：横屏时站名、导航、搜索框排在一行；只有平板�
   }
 });
 
+// ---------- 四种视口之外的宽度：顶栏不多占行，导航不折行、不溢出 ----------
+
+/** 当前视口下顶栏和导航的排法。 */
+const headLayout = (page) => page.evaluate(() => {
+  const head = document.querySelector('.site-head').getBoundingClientRect();
+  const brand = document.querySelector('.brand').getBoundingClientRect();
+  const nav = document.querySelector('.site-nav');
+  const as = [...nav.querySelectorAll('a')].map((a) => {
+    const b = a.getBoundingClientRect();
+    const t = a.querySelector('span:last-child');
+    return { x: b.left, r: b.right, y: Math.round(b.top), w: b.width, h: b.height, clipped: t.scrollWidth > t.clientWidth + 1 };
+  });
+  return {
+    headH: head.height, fixed: getComputedStyle(nav).position === 'fixed', brandMid: brand.top + brand.height / 2,
+    navMid: as[0].y + as[0].h / 2, rows: new Set(as.map((a) => a.y)).size, as,
+    overlap: as.some((a, i) => i && a.x < as[i - 1].r - 0.5), sw: document.documentElement.scrollWidth, iw: innerWidth,
+  };
+});
+
+/** 顶栏的高度上限（改成 7 项导航以前各宽度段的高度）：手机竖屏一行 64；600～839 两行（站名和导航一行，搜索框一行）124；更宽一行 72。 */
+const headLimit = (w) => (w < 600 ? 64 : w < 840 ? 124 : 72);
+
+function expectHead(d, w, what) {
+  expect(d.rows, `${what}：导航只有一行`).toBe(1);
+  expect(d.overlap, `${what}：导航项不重叠`).toBe(false);
+  expect(d.as.some((a) => a.clipped), `${what}：导航文字没有被裁`).toBe(false);
+  for (const a of d.as) {
+    expect(a.x, `${what}：导航不伸出屏幕左边`).toBeGreaterThanOrEqual(-0.5);
+    expect(a.r, `${what}：导航不伸出屏幕右边`).toBeLessThanOrEqual(w + 0.5);
+    expect(Math.min(a.w, a.h), `${what}：导航每项至少 44×44（${a.w.toFixed(1)}×${a.h.toFixed(1)}）`).toBeGreaterThanOrEqual(44);
+  }
+  expect(d.headH, `${what}：顶栏高 ${d.headH}`).toBeLessThanOrEqual(headLimit(w) + 0.5);
+  if (!d.fixed) expect(Math.abs(d.navMid - d.brandMid), `${what}：导航和站名在同一行`).toBeLessThan(2);
+  expect(d.sw, `${what}：页面不横向滚动`).toBeLessThanOrEqual(d.iw);
+}
+
+test('窄的横屏手机 640×360、窄平板 600×800：顶栏不多占一行，导航一行、每项 44×44', async ({ page }, info) => {
+  test.skip(info.project.name !== '手机横屏', '用手机的模拟（isMobile）看，一种视口跑一次就够');
+  for (const [w, h] of [[640, 360], [600, 800]]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const name of ['recipes.html', 'dye.html']) {
+      await page.goto(name);
+      const d = await headLayout(page);
+      expectHead(d, w, `${w}×${h} ${name}`);
+      expect(d.headH, `${w}×${h} ${name}：顶栏最多两行（站名和导航、搜索框）`).toBeLessThanOrEqual(124.5);
+      for (const a of await page.locator('.site-nav a').all()) await expectHitArea(a);
+    }
+  }
+});
+
+test('从 320 到 1280 每 20px 一档（加常见手机宽度）：导航不折行、不溢出，顶栏不比 6 项导航时高', async ({ page }, info) => {
+  test.skip(info.project.name !== '电脑横屏', '只换宽度，一种视口跑一次就够');
+  const widths = [...new Set([...Array.from({ length: 49 }, (_, i) => 320 + i * 20), 360, 375, 390, 412, 640, 768, 844, 1024])].sort((a, b) => a - b);
+  await page.goto('recipes.html');
+  for (const w of widths) {
+    await page.setViewportSize({ width: w, height: 800 });
+    expectHead(await headLayout(page), w, `宽 ${w}`);
+  }
+});
+
 // ---------- 首页的板块入口 ----------
+
+test('首页入口在很窄的手机上（宽 320、360）：一行 6 个，图标框不比格子宽、不重叠，每个可点区域至少 44px 宽', async ({ page }, info) => {
+  test.skip(info.project.name !== '手机竖屏', '用手机的模拟看，一种视口跑一次就够');
+  for (const w of [320, 360, 375, 390]) {
+    await page.setViewportSize({ width: w, height: 740 });
+    await page.goto('index.html');
+    const as = await page.locator('nav.home-go a').evaluateAll((els) => els.map((a) => {
+      const r = a.getBoundingClientRect();
+      const d = a.querySelector('.dish').getBoundingClientRect();
+      return { l: r.left, r: r.right, y: Math.round(r.top), w: r.width, dl: d.left, dr: d.right };
+    }));
+    expect(new Set(as.map((a) => a.y)).size, `宽 ${w}：排一行`).toBe(1);
+    for (const [i, a] of as.entries()) {
+      expect(a.w, `宽 ${w}：第 ${i + 1} 个入口的宽`).toBeGreaterThanOrEqual(44);
+      expect(a.dl, `宽 ${w}：第 ${i + 1} 个图标框不伸出格子`).toBeGreaterThanOrEqual(a.l - 0.5);
+      expect(a.dr).toBeLessThanOrEqual(a.r + 0.5);
+      if (i) expect(a.dl, `宽 ${w}：图标框不重叠`).toBeGreaterThanOrEqual(as[i - 1].dr - 0.5);
+    }
+    await expectNoHScroll(page);
+  }
+});
 
 test('首页有 6 个板块入口：菜谱、花卉、星海、染发、杂交、果王，都能点进去', async ({ page }) => {
   const errors = watchErrors(page);

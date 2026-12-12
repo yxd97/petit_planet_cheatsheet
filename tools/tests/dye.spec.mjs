@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { watchErrors, expectNoHScroll, expectHitArea, params, startComposing, endComposing } from './helpers.mjs';
-import { dyeIndex, singleFor, mixFor, flowerInfo, mixTable } from '../../js/dye-lookup.js';
+import { dyeIndex, singleFor, mixFor, flowerInfo, mixTable, searchFlowers } from '../../js/dye-lookup.js';
 import { pedigree } from '../../js/breeding.js';
 import { uncertainText } from '../../js/util.js';
 
@@ -427,7 +427,100 @@ test('网址：别名换成全名；乱写的参数当作没有，不报错', as
   expect(errors).toEqual([]);
 });
 
+test('小卡开着时按后退、前进：小卡跟着网址走（网址里没有 #item= 就关掉，有就开着）', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(hairUrl('粉色'));
+  await page.locator('#dy-hairs .chip[data-hair="红色"]').click();
+  expect(params(page)).toEqual({ hair: '红色' });
+  await out(page).locator('a[data-item="红朱顶红"]').first().click();
+  const card = page.locator('dialog.itemcard');
+  await expect(card.locator('h2')).toHaveText('红朱顶红');
+  expect(decodeURIComponent(new URL(page.url()).hash)).toBe('#item=红朱顶红');
+  // 后退：回到粉色；网址里没有 #item=，小卡关掉
+  await page.goBack();
+  expect(params(page)).toEqual({ hair: '粉色' });
+  await expect(page.locator('#dy-hairs .chip[aria-pressed="true"]')).toHaveText('粉色');
+  await expect(card).toBeHidden();
+  expect(new URL(page.url()).hash).toBe('');
+  // 前进：回到红色，那一步的网址带着 #item=，小卡跟着打开
+  await page.goForward();
+  expect(params(page)).toEqual({ hair: '红色' });
+  await expect(page.locator('#dy-hairs .chip[aria-pressed="true"]')).toHaveText('红色');
+  expect(decodeURIComponent(new URL(page.url()).hash)).toBe('#item=红朱顶红');
+  await expect(card.locator('h2')).toHaveText('红朱顶红');
+  // 关掉小卡后再后退、前进，都不再弹出
+  await page.keyboard.press('Escape');
+  await expect(card).toBeHidden();
+  await page.goBack();
+  await expect(card).toBeHidden();
+  await page.goForward();
+  await expect(page.locator('#dy-hairs .chip[aria-pressed="true"]')).toHaveText('红色');
+  await expect(card).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('本页搜索：超过 12 个时写“还有 N 个，再多打几个字”', async ({ page }) => {
+  await page.goto('dye.html');
+  await ready(page);
+  const input = page.getByRole('searchbox', { name: '搜索花名' });
+  const all = searchFlowers(idx, '紫').length;
+  expect(all).toBeGreaterThan(12);
+  await input.fill('紫');
+  await expect(page.locator('#dy-hits .chip')).toHaveCount(12);
+  await expect(page.locator('#dy-hits .dy-more')).toHaveText(`还有 ${all - 12} 个，再多打几个字`);
+  await input.fill('紫罗兰');
+  expect(searchFlowers(idx, '紫罗兰').length).toBeLessThanOrEqual(12);
+  await expect(page.locator('#dy-hits .dy-more')).toHaveCount(0);
+});
+
+test('混染表在宽 360 的手机上整张放得下；600～719 宽也放得下；320 宽只在表格里横向滚动', async ({ page }, info) => {
+  test.skip(info.project.name !== '手机竖屏', '用手机的模拟、换宽度看，一种视口跑一次就够');
+  const measure = () => page.locator('#dy-mix .table-wrap').evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth }));
+  for (const [w, h] of [[360, 740], [375, 667], [600, 800], [640, 360], [700, 800], [719, 800]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(hairUrl('紫色'));
+    const m = await measure();
+    expect(m.sw, `宽 ${w}：表格放得下（表 ${m.sw}，框 ${m.cw}）`).toBeLessThanOrEqual(m.cw);
+    await expectNoHScroll(page);
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(hairUrl('紫色'));
+  await expectNoHScroll(page);
+  const box = await page.locator('#dy-mix .table-wrap').boundingBox();
+  expect(box.x + box.width, '宽 320：表格的框不伸出屏幕').toBeLessThanOrEqual(320);
+});
+
 // ---------- 待确认 ----------
+
+test('待确认：花色本身拿不准（香槟美人蕉的名字）在正查标题旁也标出来，原因和染发资料的待确认分开写', async ({ page }) => {
+  const errors = watchErrors(page);
+  const champ = allColors.find((c) => c.name === '香槟美人蕉');
+  expect(champ.uncertain).toBe(true);
+  await page.goto(flowerUrl('香槟美人蕉'));
+  await expect(out(page).locator('h2 .tag.warn')).toHaveText('待确认');
+  await expect(out(page).locator('.ttl > .why')).toHaveCount(1);
+  await expect(out(page).locator('.ttl > .why[data-of="flower"]')).toHaveText(uncertainText(champ.uncertain_note));
+  await expect(out(page).locator('.ttl > .why[data-of="flower"]')).toHaveText(/^名称：/);
+  // 粉紫罗兰：拿不准的是染发资料（花的颜色）
+  await page.goto(flowerUrl(PV));
+  await expect(out(page).locator('.ttl > .why')).toHaveCount(1);
+  await expect(out(page).locator('.ttl > .why[data-of="dye"]')).toHaveText(PV_WHY);
+  // 两种都有时（改数据模拟：粉紫罗兰的花色本身也标待确认）：标题旁一个标签，原因各一行
+  await page.route('**/data/flowers.json', async (route) => {
+    const data = await (await route.fetch()).json();
+    const c = data.flatMap((s) => s.colors).find((x) => x.name === PV);
+    Object.assign(c, { uncertain: true, uncertain_note: 'name：测试用的原因' });
+    await route.fulfill({ json: data });
+  });
+  await page.goto(flowerUrl(PV));
+  await expect(out(page).locator('h2 .tag.warn')).toHaveCount(1);
+  await expect(out(page).locator('.ttl > .why')).toHaveText(['名称：测试用的原因', PV_WHY]);
+  await page.unroute('**/data/flowers.json');
+  // 都没有的不标
+  await page.goto(flowerUrl('白雏菊'));
+  await expect(out(page).locator('.tag.warn, .why')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
 
 test('待确认：粉紫罗兰在倒查、混染、正查、小卡里都带标签和原因', async ({ page }) => {
   const errors = watchErrors(page);

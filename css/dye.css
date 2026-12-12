@@ -26,6 +26,7 @@
 .dy-hairs .hd{width:16px;height:16px}
 .db-hits .chip{justify-content:flex-start;padding:4px 12px 4px 4px}
 .db-hits .chip img{width:32px;height:32px;flex:none}
+.db-hits .dy-more{padding-top:8px}
 #dy-out:empty{display:none}
 
 /* ---------- 结果：倒查是“单染”“混染”两块，横屏并排、竖屏上下排；正查是一朵花 ---------- */
@@ -77,8 +78,10 @@
 .dy-cell{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px}
 .dy-table td.on .dy-cn{background:var(--hl);font-weight:700}
 .dy-table tr.on > th{color:var(--ink);font-weight:700}
-/* 手机竖屏：色块和名字并排时 10 列放不下。格子里色块在上、名字在下，列宽收到 32px，整张表放得下，不用横向滚动 */
-@media (max-width:599px){
-  .dy-table th,.dy-table td{padding:4px 0;min-width:32px}
+/* 宽不到 720px（手机竖屏、窄的横屏手机）：色块和名字并排时 10 列放不下（要约 664px）。
+   格子里色块在上、名字在下，表格撑满一行宽，列宽按内容平分：宽 360px 时也放得下；更窄时只在表格里横向滚动 */
+@media (max-width:719px){
+  .dy-table{width:100%}
+  .dy-table th,.dy-table td{padding:4px 0}
   .dy-cell{flex-direction:column;gap:4px}
 }

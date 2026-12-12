@@ -97,9 +97,9 @@ test('倒查混染：对数、点名的搭配挂到对应的一对上、每种�
     expect(m.pairs.map((p) => p.colors)).toEqual(want.map((p) => p.colors));
     total += m.pairs.length;
     expect(m.unmatched, `${hair}：点名的搭配都对得上一对`).toEqual([]);
-    // 每个例子的两朵花，颜色正好是这一对
+    // 每个例子的两朵花，颜色正好是这一对，而且和这一对颜色的顺序相同
     for (const p of m.pairs) {
-      for (const eg of p.examples) expect(eg.items.map((x) => entry.get(x.item).flower_color).sort()).toEqual([...p.colors].sort());
+      for (const eg of p.examples) expect(eg.items.map((x) => entry.get(x.item).flower_color)).toEqual(p.colors);
     }
     // 能用的花：这些对里出现的颜色，每种颜色 flower_color 相同、mix 不为 null 的条目；基础花排第一
     const used = COLORS.filter((c) => want.some((p) => p.colors.includes(c)));
@@ -113,7 +113,9 @@ test('倒查混染：对数、点名的搭配挂到对应的一对上、每种�
   // 按图手查：橙色的“优先”是白 + 黄；黑色优先紫帝王花 + 黄向日葵，也能紫帝王花 + 红帝王花
   const eg = (hair) => mixFor(idx, hair).pairs.filter((p) => p.examples.length).map((p) => [p.colors, p.examples.map((e) => [e.items.map((x) => x.item), e.preferred])]);
   expect(eg('橙色')).toEqual([[['白色', '黄色'], [[['白雏菊', '黄雏菊'], true]]]]);
-  expect(eg('黑色')).toEqual([[['红色', '紫色'], [[['紫帝王花', '红帝王花'], false]]], [['紫色', '黄色'], [[['紫帝王花', '黄向日葵'], true]]]]);
+  expect(eg('黑色')).toEqual([[['红色', '紫色'], [[['红帝王花', '紫帝王花'], false]]], [['紫色', '黄色'], [[['紫帝王花', '黄向日葵'], true]]]]);
+  // 不改数据：by_hair 里图上的写法还是“紫帝王花 + 红帝王花”
+  expect(dye.by_hair.find((h) => h.hair === '黑色').more_combos[0].map((x) => x.item)).toEqual(['紫帝王花', '红帝王花']);
   expect(mixFor(idx, '金色')).toBeNull();
 });
 

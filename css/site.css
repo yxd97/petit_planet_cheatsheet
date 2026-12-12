@@ -77,12 +77,13 @@ img{display:block;max-width:100%}
 }
 @media (min-width:840px) and (max-width:1023px){
   .site-search{flex-basis:160px}
-  /* 横屏手机：站名、7 项导航、搜索框排一行放不下。导航的图标放到文字上面（和手机竖屏的底部导航一样），每项窄下来，顶栏仍是一行 */
-  .site-nav a{flex-direction:column;justify-content:center;gap:0;min-width:44px;font-size:14px;line-height:20px}
 }
-@media (min-width:600px) and (max-width:699px){
-  .site-nav{gap:0}
-  .site-nav a.g{margin-left:0}
+/* 图标在左、文字在右时 7 项导航太宽的两段：
+   - 840～1023（横屏手机）：站名、导航、搜索框要排一行；
+   - 600～699（窄的横屏手机，如 640×360；窄平板）：站名和导航要排一行，搜索框在第二行。
+   导航的图标放到文字上面（和手机竖屏的底部导航一样），每项窄下来，顶栏不多占一行 */
+@media (min-width:600px) and (max-width:699px),(min-width:840px) and (max-width:1023px){
+  .site-nav a{flex-direction:column;justify-content:center;gap:0;min-width:44px;font-size:14px;line-height:20px}
 }
 
 /* 手机竖屏：导航挪到屏幕底部，顶栏只留站名和搜索框 */
@@ -95,6 +96,10 @@ img{display:block;max-width:100%}
   .site-nav a.g{margin-left:0}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .page{padding-top:32px;gap:48px}
+}
+/* 很窄的手机（宽不到 360px）：底部导航去掉左右内边距，7 项每项仍有 44px 宽 */
+@media (max-width:359px){
+  .site-nav{padding-left:0;padding-right:0}
 }
 
 /* ---------- 搜索框 ---------- */

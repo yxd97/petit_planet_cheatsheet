@@ -8,7 +8,11 @@ import { esc, pageHref, itemHash, readItemHash, uncertainText } from './util.js'
 
 let dialog = null;
 let opener = null;
+let current = null; // 小卡上现在是哪个物品（id）
 let indexPromise = null;
+// 打开小卡要先等数据。等的时候又打开了别的物品、或者用 closeItem 关掉了（如按了后退），先前那次就不再弹出：每次 openItem、closeItem 都换一个号。
+// 不在 dialog 的 close 事件里换号：close 事件是排队后才派发的，会误伤紧接着打开的下一张。
+let seq = 0;
 
 /** 物品链接的 HTML。text 不给时显示 id（id 就是 wiki 正名）。 */
 export function itemLink(id, text = id) {
@@ -133,10 +137,10 @@ export function priceLines(price) {
   return lines;
 }
 
-/** 花能染什么：dye.json 里这朵花的条目，没有时 null。只在打开花的小卡时才加载 dye.json；读不到时当作没有这一栏。 */
+/** 花能染什么：dye.json 里这朵花的条目，没有时 null。只在打开花的小卡时才加载 dye.json；读不到时当作没有这一栏，不在页面上写“数据没有加载出来”（小卡别的栏照常）。 */
 function dyeOf(item) {
   if (item.category !== '花') return Promise.resolve(null);
-  return loadData('dye').then((d) => d.by_flower.find((e) => e.item === item.id) ?? null, () => null);
+  return loadData('dye', { quiet: true }).then((d) => d.by_flower.find((e) => e.item === item.id) ?? null, () => null);
 }
 
 function render(item, idx, dye) {
@@ -189,11 +193,14 @@ function render(item, idx, dye) {
 
 /** 打开某个物品的小卡。from 是触发它的元素，关闭后焦点回到它。小卡已经开着时直接换内容。 */
 export async function openItem(id, from = document.activeElement) {
+  const my = ++seq;
   const idx = await buildIndex();
   const item = idx.byId.get(id) ?? idx.byAlias.get(id);
   if (!item) return; // 数据里没有这个物品（如过期的分享链接）：不弹小卡
   const dye = await dyeOf(item);
+  if (my !== seq) return; // 等数据的时候又开了别的、或关掉了
   if (!dialog.open) opener = from;
+  current = item.id;
   dialog.innerHTML = render(item, idx, dye);
   history.replaceState(null, '', location.pathname + location.search + itemHash(item.id));
   if (!dialog.open) dialog.showModal();
@@ -201,6 +208,7 @@ export async function openItem(id, from = document.activeElement) {
 }
 
 export function closeItem() {
+  seq++; // 还在等数据的那次打开不再弹出
   if (dialog.open) dialog.close();
 }
 
@@ -215,7 +223,8 @@ export function initItemCard() {
     if (e.target === dialog || e.target.closest('[data-close]')) dialog.close();
   });
   dialog.addEventListener('close', () => {
-    history.replaceState(null, '', location.pathname + location.search);
+    // 清掉网址里这张小卡的 #item=。close 事件是排队后才派发的：这期间网址要是已经换成了别的物品（如紧接着改了片段），就不动它
+    if (readItemHash() === current) history.replaceState(null, '', location.pathname + location.search);
     if (opener?.isConnected) opener.focus();
     opener = null;
   });
@@ -228,6 +237,11 @@ export function initItemCard() {
   window.addEventListener('hashchange', () => {
     const id = readItemHash();
     if (id) openItem(id);
+  });
+  // 浏览器的后退、前进（染发页的查询会记进历史）：小卡跟着网址走。网址里没有 #item= 就关掉；
+  // 有的话片段变了会另外触发 hashchange，由上面打开，这里不重复打开
+  window.addEventListener('popstate', () => {
+    if (!readItemHash()) closeItem();
   });
 
   const id = readItemHash();
