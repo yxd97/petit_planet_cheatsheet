@@ -256,6 +256,68 @@ test('花色和花卉品种的小卡能跳到花卉页', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// ---------- 染发 ----------
+
+const dye = read('dye');
+const dyeOf = new Map(dye.by_flower.map((e) => [e.item, e]));
+
+test('花的小卡有“染发”一栏：单染的发色和朵数，点了到染发页正查这朵花', async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const id of ['淡粉雏菊', '红向日葵', '嫣紫小丽花']) {
+    const { single } = dyeOf.get(id);
+    await page.goto('about:blank');
+    await page.goto(`${HOST}${hash(id)}`);
+    // 紧跟在“花卉”后面
+    await expect(card(page).locator('dt').nth(1), id).toHaveText('染发');
+    const link = field(page, '染发').getByRole('link');
+    await expect(link).toHaveText(`${single.hair} · ${single.count} 朵`);
+    await expect(link).toHaveAttribute('href', `dye.html?flower=${encodeURIComponent(id)}`);
+    await expectHitArea(link);
+    await expect(field(page, '染发').locator('.tag.warn')).toHaveCount(0);
+  }
+  await field(page, '染发').getByRole('link').click();
+  await expect(page).toHaveURL(/\/dye\.html\?/);
+  expect(params(page)).toEqual({ flower: '嫣紫小丽花' });
+  await expect(page.locator('#dy-out h2 a[data-item]')).toHaveText('嫣紫小丽花');
+  expect(errors).toEqual([]);
+});
+
+test('“染发”一栏：待确认的带标签和原因；没有资料的花（含金品）、不是花的物品不显示这一栏', async ({ page }) => {
+  const errors = watchErrors(page);
+  const pv = dyeOf.get('粉紫罗兰');
+  expect(pv.uncertain).toBe(true);
+  await page.goto(`${HOST}${hash('粉紫罗兰')}`);
+  await expect(field(page, '染发').locator('.tag.warn')).toHaveText('待确认');
+  await expect(field(page, '染发').locator('.lab')).toHaveText(uncertainText(pv.uncertain_note));
+  await expect(field(page, '染发')).not.toContainText('flower_color');
+  const flowers = items.filter((it) => it.category === '花');
+  const gold = flowers.find((it) => it.quality === '金' && !dyeOf.has(it.id));
+  const none = flowers.find((it) => it.quality === '蓝' && !dyeOf.has(it.id));
+  for (const id of [gold.id, none.id, '紫罗兰（品种）', '番茄']) {
+    await page.goto('about:blank');
+    await page.goto(`${HOST}${hash(id)}`);
+    await expect(card(page).locator('h2')).toContainText(byId.get(id).name);
+    await expect(card(page).locator('dt', { hasText: '染发' }), id).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('dye.json 第一次打开花的小卡时才加载，只加载一次；别的物品的小卡不加载它', async ({ page }) => {
+  const data = [];
+  page.on('request', (r) => { if (r.url().includes('/data/')) data.push(decodeURIComponent(r.url()).split('/').pop()); });
+  await page.goto(HOST);
+  await page.waitForLoadState('networkidle');
+  for (const id of ['番茄', '淡粉雏菊', '粉月季', '苹果']) {
+    await page.evaluate((h) => { location.hash = h; }, hash(id));
+    await expect(card(page).locator('h2')).toHaveText(id);
+    if (id === '番茄') expect(data).not.toContain('dye.json');
+    await page.keyboard.press('Escape');
+    await expect(card(page)).toBeHidden();
+  }
+  await page.waitForLoadState('networkidle');
+  expect(data.sort()).toEqual(['dye.json', 'items.json', 'recipes.json', 'starsea.json']);
+});
+
 test('改过名的物品：#item=<旧 id> 打开改名后的物品，网址片段换成新 id', async ({ page }) => {
   const errors = watchErrors(page);
   const [OLD, NEW] = ['香槟雏菊', '淡粉雏菊'];

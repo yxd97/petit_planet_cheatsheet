@@ -5,17 +5,13 @@
 //   ?flower=<物品 id>                  物品小卡用：花色全名定位到花色；品种物品 id 定位到品种
 //   ?section=<旧的攻略节 id>            攻略搬走以前的链接：转到花卉杂交攻略页
 
-import { loadData, itemLink, icon, esc, getParam, pageHref, uncertainText, norm, matchScore, onInput, clearable, headBottom, scrollToEl } from './site.js';
+import { loadData, itemLink, icon, esc, getParam, pageHref, norm, matchScore, onInput, clearable, headBottom, scrollToEl } from './site.js';
 import { routeFor, alternatives, pedigree } from './breeding.js';
+import { QUALITIES, qText, WARN, why, flowerImg, pickAttrs, treeHtml, stepsText } from './pedigree-view.js';
 
 if (getParam('section')) location.replace(pageHref('breeding'));
 
-const QUALITIES = ['普通', '蓝', '紫', '金'];
-const qText = (q) => (q === '普通' ? '普通' : q ? `${q}品` : '品质待确认');
 const qi = (c) => QUALITIES.indexOf(c.quality);
-const WARN = '<span class="tag warn">待确认</span>';
-/** “待确认”的原因：次要文字。 */
-const why = (note) => `<span class="lab why">${esc(uncertainText(note))}</span>`;
 const MAX_HITS = 12;
 // “用途”表取自花卉原始攻略稿的这一节
 const USES_SECTION = '攻略图-杂交花先留株，再摘花';
@@ -32,12 +28,8 @@ const state = { sp: null, color: null };
 
 // ---------- 小部件 ----------
 
-const flowerImg = (c, size = 32) =>
-  `<img src="assets/items/${encodeURIComponent(c.name)}.webp" alt="" width="${size}" height="${size}" loading="lazy">`;
 const speciesImg = (s, size = 32) =>
   `<img src="assets/flowers/${encodeURIComponent(s.id)}.webp" alt="" width="${size}" height="${size}">`;
-const pickAttrs = (sp, c) => `type="button" data-species="${esc(sp.id)}"${c ? ` data-color="${esc(c.id)}"` : ''}`;
-
 /** 配方里的一个花色：图标 + 短名，点了看它的系谱。id 为 null 时是“待确认”。 */
 function fl(sp, id) {
   if (id == null) return '<span class="fl none">待确认</span>';
@@ -50,36 +42,7 @@ function equation(sp, r) {
   return `<span class="eq">${fl(sp, r.parents[0])}+${fl(sp, r.parents[1])}${icon('arrow')}${fl(sp, r.child)}<span class="lab">${qText(colorOf(sp, r.child).quality)}</span>${r.uncertain ? WARN : ''}</span>`;
 }
 
-// ---------- 系谱图 ----------
-
-/** 画一个节点和它的亲本。on 是选中的花色 id。 */
-function ped(sp, n, on) {
-  if (n == null) return '<div class="ped"><span class="pn"><span class="pc">?</span><span class="nm none">待确认</span></span></div>';
-  const c = colorOf(sp, n.id);
-  const me = `<button class="pn${n.ref ? ' ref' : ''}${c.id === on ? ' on' : ''}" ${pickAttrs(sp, c)} aria-label="${esc(`${c.name}，${qText(c.quality)}`)}"${c.id === on ? ' aria-current="true"' : ''}><span class="pc" data-q="${esc(c.quality ?? '')}">${flowerImg(c, 36)}</span><span class="nm">${esc(c.id)}</span></button>`;
-  return n.kids ? `<div class="ped"><div class="kids">${n.kids.map((k) => ped(sp, k, on)).join('')}</div>${me}</div>` : `<div class="ped">${me}</div>`;
-}
-
-/** 树里要标“待确认”的原因：哪一步的配方待确认（亲本本身待确认的不算，节点上已经写了）；colors 为 true 时，花色本身待确认的也算。 */
-function doubts(sp, root, colors) {
-  const notes = [];
-  (function walk(n) {
-    if (!n) return;
-    n.kids?.forEach(walk);
-    if (n.recipe?.uncertain && !n.recipe.parents.includes(null)) notes.push(n.recipe.uncertain_note);
-    if (colors && colorOf(sp, n.id).uncertain) notes.push(colorOf(sp, n.id).uncertain_note);
-  })(root);
-  return [...new Set(notes)];
-}
-
-/**
- * 一棵树。树里有待确认的东西时在树下面标出来。
- * withWhy：单花色视图，把原因也写出来；花色本身待确认的写在标题下面，这里不重复。
- */
-function treeHtml(sp, root, { on = null, withWhy = false } = {}) {
-  const notes = doubts(sp, root, !withWhy);
-  return `<div class="tree">${ped(sp, root, on)}${notes.length ? `<p class="tw">${WARN}${withWhy ? notes.map(why).join('') : ''}</p>` : ''}</div>`;
-}
+// ---------- 系谱图（画法在 js/pedigree-view.js） ----------
 
 /**
  * 一个品种的全部系谱：从“没再往下配”的花色画起，品质高的在前；前面的树展开过的花色，后面只画一个虚线圈。
@@ -110,10 +73,6 @@ function chart(sp) {
     <div class="trees">${speciesTrees(sp)}</div>
   </article>`;
 }
-
-/** 给读屏软件念的步骤（系谱图是画出来的）。 */
-const stepsText = (sp, route) => `<ol class="vh">${route.steps.map((s) =>
-  `<li>${s.parents.map((p) => p ?? '待确认').join(' + ')} → ${esc(s.child)}（${qText(colorOf(sp, s.child).quality)}）</li>`).join('')}</ol>`;
 
 /** 一个花色：标题、它的系谱（全部展开）、其他配法、它能配出什么。 */
 function colorView(sp, c) {

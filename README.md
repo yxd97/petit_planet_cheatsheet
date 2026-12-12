@@ -1,6 +1,6 @@
 # 星布谷地攻略站
 
-《星布谷地》玩家整理的非官方攻略站。首页就是搜索框：搜菜名、食材、花色、星屿，点一下看到答案。不要账号，没有广告和统计脚本。
+《星布谷地》玩家整理的非官方攻略站。首页就是搜索框：搜菜名、食材、花色、星屿、发色，点一下看到答案。不要账号，没有广告和统计脚本。
 
 线上地址：`https://yxd97.github.io/petit_planet_cheatsheet/`。仓库：`https://github.com/yxd97/petit_planet_cheatsheet`。
 
@@ -21,7 +21,7 @@
 
 ## 数据
 
-- 数据文件在 `data/`：`recipes.json` `items.json` `flowers.json` `flower-guides.json` `crops.json` `guides.json` `starsea.json` `names.json` `sources.json`，字段说明和 schema 见 `data/README.md`。每条记录的出处记在它的 `source` 字段里，每张攻略图的作者记在 `sources.json` 的 `refs` 里，只给维护的人看，页面不显示。
+- 数据文件在 `data/`：`recipes.json` `items.json` `flowers.json` `flower-guides.json` `crops.json` `guides.json` `starsea.json` `dye.json` `names.json` `sources.json`，字段说明和 schema 见 `data/README.md`。每条记录的出处记在它的 `source` 字段里，每张攻略图的作者记在 `sources.json` 的 `refs` 里，只给维护的人看，页面不显示。
 - 数据里讲出处的文字，页面上也不显示：
   - 菜谱备注：“体力值 / 难度取自玩家攻略图……”整条不显示；括号里讲出处的（如“（玩家攻略图卡片右上角标；……）”）去掉。规则在 `js/recipes.js` 的 `notesShown`。
   - 物品小卡的途径说明照数据原样显示，数据里的途径说明不写出处（如星屿产出的限定词写成“限定：三色”）。
@@ -67,16 +67,18 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
   - `itemcard`：物品小卡。`search`：全站搜索（各组、别名、改名前的旧名（花色、星屿）、同名区分、排序、展开、键盘、输入法组字、读屏语义、数据何时加载）。
   - `flows`：全流程，对应“从输入关键词到看到答案最多点 2 下”等原则（首页搜菜名、花色、食材，示例问题，菜谱 → 小卡 → 星海）。
   - `about`：声明页。每个要点一条断言（数据来源、许可和协议链接、素材版权、“待确认”的意思）；不谈游戏数据是怎么采集的，不链接数据文件；README 的“数据来源和许可”一节也核对同样的要点；行内链接的可点区域不小于 44×44。
-  - `recipes` `flowers` `breeding` `crops` `starsea`：各页面（`breeding` 是育种路线和系谱树的单测；两个攻略页的测试在 `crops` 里）。
+  - `recipes` `flowers` `breeding` `crops` `starsea` `dye`：各页面（`breeding` 是育种路线和系谱树的单测；两个攻略页的测试在 `crops` 里）。
     - `starsea`：地图（坐标换算、整备点、星门、推荐顺序、标签不重叠、相邻星屿至少隔 44px、可点区域）、走星门切区（不整页刷新、键盘、焦点）、限时的区、星屿详情（特产和限定词、生物、标签、阶段、旅行漂流星、推荐顺序）、区域概览的“待确认”、特产搜索、网址参数（含改名前的旧网址）、页面上不出现旧岛名和讲出处的字样、选中星屿后详情和高亮都露在屏幕上。没有地图的区（正式数据里没有）用改过的数据模拟。
   - 只要一个“空页面”来放小卡、搜索框时，用 `tools/host.html`：它只引入 `site.js`，自己不加载数据，`<base href="../">` 让相对路径和正式页面一样。不要借正式页面。
+  - `dye`：染发页（四种视口）：首屏、倒查 10 种发色（单染、混染、点名的搭配、各颜色能用的花，和 `js/dye-lookup.js` 算的逐个对照）、同色普通花合成一行、路线图（默认收起、点开、键盘、和花卉图鉴同一个花色的树和步骤一致、全部要杂交的花和 `breeding.js` 一致）、正查（单染图点名的 22 种花、没有条目的、全部金品、粉紫罗兰）、发色链接跳到倒查、本页搜索（别名、回车、清除、输入法组字）、混染表（9 × 9、两侧一致、和数据相同、整张放得下）、网址参数和前进后退、乱写的参数、“待确认”、不横向滚动和可点区域、两块的排列。逐个对照数据的几条只在电脑横屏跑。
+  - `dye-lookup`：单测染发页的查询（`js/dye-lookup.js`，纯函数）：期望值按 `data/README.md` 的规则另写一份算，再加几条照染发图手查的结果；网址参数的读写往返、别名和不合法的值。只在电脑横屏跑。
   - `recipes-using`：单测“能做的菜”的判断（`js/itemcard.js` 的 `fitsSlot`、`recipesUsing`、`qualityNeed`，纯函数，不开页面）。只在电脑横屏跑。
   - `recipe-filter`：单测菜谱筛选（`js/recipe-filter.js`，纯函数）：全部“素材 × 稀有度 × 口径”组合对照测试里另写的一份算法；“及以上”规则、没有品质资料的大类、被点名的具体物品、多选的“或”和跨项的“且”、网址参数的读写往返和不合法的值。只在电脑横屏跑。
   - `recipes-panel`：菜谱页的筛选面板（四种视口）：默认折叠 / 展开、菜谱在第一屏、用控件选条件、两种范围（口径）、网址重开、和菜名搜索叠加、清空、“资料里没有……”、不合法的参数、只用键盘操作、可点区域。设了 `SHOTS_DIR` 时另截手机竖屏和电脑横屏的图：`<视口>-筛选-<名字>.png`。
-  - `size`：体积检查，每页首次加载除图片外不超过 500KB，另测 `#item=` 打开小卡的情况。只在电脑横屏跑。
+  - `size`：体积检查，每页首次加载除图片外不超过 500KB，另测 `#item=` 打开小卡的情况（苹果；花的小卡淡粉雏菊另加载 `dye.json`）。只在电脑横屏跑。
     - **按传输大小算**：GitHub Pages 会对 HTML、CSS、JS、JSON 做 gzip 压缩，玩家下载的是压缩后的字节。所以把每个非图片响应的内容用 gzip（默认压缩级别）压一遍，累加压缩后的字节数，和 500KB 比。本地服务器本身不压缩。
     - 输出里每页打印未压缩和 gzip 后的总数，以及每个文件的“未压缩/gzip 后”KB 数。
-  - `screens`、`flowers-screens`、`starsea-screens`：截图（全站和小卡、花卉图鉴页和花卉杂交攻略页、星海页），只在设了 `SHOTS_DIR` 时运行。
+  - `screens`、`flowers-screens`、`starsea-screens`、`dye-screens`：截图（全站和小卡、花卉图鉴页和花卉杂交攻略页、星海页、染发页和导航），只在设了 `SHOTS_DIR` 时运行。
 - 写新页面的测试时，可以用 `tests/helpers.mjs` 里的：
   - `watchErrors(page, allow)`：记下控制台报错、脚本异常、HTTP 4xx/5xx、请求失败。
   - `expectNoHScroll(page)`：没有横向滚动。
@@ -84,19 +86,21 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
   - `expectFullyShown(page, locator, 名称)`：元素上下沿都露在顶栏和屏幕底边（手机竖屏时是底部导航）之间。
   - `startComposing(input, 拼音)`、`endComposing(input, 上屏文字)`：模拟输入法组字。
   - `expectOnScreen(page, locator)`：元素露在屏幕里。`brokenImages(page, scope)`：列出没加载成功的图片。
-  - `PAGES`（全部页面，按导航顺序）、`NAV_TEXT`（导航 6 项的文字）。
+  - `PAGES`（全部页面，按导航顺序）、`NAV_TEXT`（导航 7 项的文字）。
   - `params(page)`、`expectHash(page, hash)`、`withSite(page, fn, arg)`。
 
 ## 目录
 
 | 路径 | 内容 |
 |---|---|
-| `index.html` `recipes.html` `flowers.html` `starsea.html` `breeding.html` `crops.html` `about.html` | 七个页面，都在根目录。页面自己的脚本和样式：`js/<页面>.js`、`css/<页面>.css`（首页是 `home`；两个攻略页 `breeding.html`、`crops.html` 共用 `guide`；关于页是静态页，只有样式，没有自己的脚本）。页面分两类，见下文“两类页面” |
+| `index.html` `recipes.html` `flowers.html` `starsea.html` `dye.html` `breeding.html` `crops.html` `about.html` | 八个页面，都在根目录。页面自己的脚本和样式：`js/<页面>.js`、`css/<页面>.css`（首页是 `home`；两个攻略页 `breeding.html`、`crops.html` 共用 `guide`；关于页是静态页，只有样式，没有自己的脚本）。页面分两类，见下文“两类页面” |
 | `css/site.css` | 公共样式：颜色变量、布局、通用部件 |
 | `js/site.js` | 每页都引入的入口：注入顶栏、导航、搜索框、物品小卡；转出全部公共接口 |
 | `js/data.js` `js/util.js` `js/icons.js` `js/search.js` `js/itemcard.js` | 公共模块，页面代码不直接引用，统一从 `site.js` 取 |
 | `js/search-sources.js` | 全站搜索的内容登记，由 `site.js` 引入 |
-| `js/breeding.js` | 育种路线推导、系谱树（纯函数），花卉图鉴页用，测试直接引入 |
+| `js/breeding.js` | 育种路线推导、系谱树（纯函数），花卉图鉴页和染发页用，测试直接引入 |
+| `js/pedigree-view.js`、`css/pedigree.css` | 系谱图的画法（把 `breeding.js` 推出来的树画成 HTML）和样式。花卉图鉴页、染发页共用 |
+| `js/dye-lookup.js` | 染发的查询（纯函数）：倒查、正查、混染表、网址参数。染发页用，测试直接引入。见下文“染发页” |
 | `js/recipe-filter.js` | 菜谱筛选（纯函数）：条件的网址参数读写、哪些菜命中。菜谱页用，测试直接引入。见下文“菜谱页的筛选” |
 | `js/guide.js` | 攻略页的统一模板：读 `data/guides.json`，画规则清单和布局图。`breeding.html`、`crops.html` 共用 |
 | `data/` | 数据（JSON）、schema、示例数据 |
@@ -110,7 +114,7 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
 | | 数据库页 | 攻略页 |
 |---|---|---|
 | 讲什么 | 游戏里有什么：一条一条的数据 | 一项通用机制：规则和推荐布局 |
-| 现有 | 菜谱 `recipes.html`、花卉图鉴 `flowers.html`、星海 `starsea.html` | 花卉杂交 `breeding.html`、果王 `crops.html` |
+| 现有 | 菜谱 `recipes.html`、花卉图鉴 `flowers.html`、星海 `starsea.html`、染发 `dye.html` | 花卉杂交 `breeding.html`、果王 `crops.html` |
 | 内容从哪来 | 数据文件，页面按数据画（每个品种自己的系谱图、每道菜自己的配方） | `data/guides.json`，手写的整理稿 |
 | 统一的样子 | 页头 `.db-top`：标题 + 本页搜索框（`.db-find`），搜索结果另起一行（`.db-hits`）；要按条件筛时，筛选面板（`.db-filter`）也另起一行放在页头里；下面是分类切换和条目 | `js/guide.js` 的模板：标题；左边“规则”（打勾清单 `.check`，一条一句）；右边“布局”（一份图例 + 几个 `.plot` 网格）；可选的相关页面链接 |
 | 不放什么 | 机制说明、种植布局（给一个去对应攻略页的链接） | 和具体条目挂钩的内容：布局里只用代号（亲本 A、亲本 B、子代；目标作物、别的作物） |
@@ -120,7 +124,7 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
 
 ## 写一个页面
 
-页面骨架（七个页面都是这样）：
+页面骨架（八个页面都是这样）：
 
 ```html
 <!doctype html>
@@ -154,12 +158,12 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 
 | 接口 | 说明 |
 |---|---|
-| `loadData(名字)` | 读 `data/<名字>.json`，返回 Promise。同一个文件整页只请求一次。名字：`recipes` `items` `flowers` `flower-guides` `crops` `guides` `starsea` `names` `sources`（`sources`、`crops` 现在没有页面加载；`flower-guides` 只有花卉图鉴页的“用途”表用）。每页只加载自己要用的文件 |
+| `loadData(名字)` | 读 `data/<名字>.json`，返回 Promise。同一个文件整页只请求一次。名字：`recipes` `items` `flowers` `flower-guides` `crops` `guides` `starsea` `dye` `names` `sources`（`sources`、`crops` 现在没有页面加载；`flower-guides` 只有花卉图鉴页的“用途”表用）。每页只加载自己要用的文件 |
 | `QUALITIES` | 品质从低到高：`['普通', '蓝', '紫', '金']` |
 | `qualityNeed(品质)` | 槽位品质要求的短写法：`至少紫色`；最高一档写 `需金色`。菜谱页的槽位和小卡“能做的菜”都用它 |
 | `itemLink(id, 文字?)` | 物品链接的 HTML：`<a class="lnk" href="#item=…" data-item="…">`。点了弹物品小卡。文字不给时显示 id |
 | `openItem(id)` / `closeItem()` | 用代码打开、关闭物品小卡 |
-| `icon(名字)` | 图标 HTML（Lucide 内联 SVG）。现有：`search` `arrow` `pin` `x` `pot` `box` `check` `flower` `sprout` `map` `grid` `info` `funnel` `down`。要新图标，在 `js/icons.js` 的 `PATHS` 里加一行 |
+| `icon(名字)` | 图标 HTML（Lucide 内联 SVG）。现有：`search` `arrow` `pin` `x` `pot` `box` `check` `flower` `sprout` `map` `grid` `info` `funnel` `down` `palette`。要新图标，在 `js/icons.js` 的 `PATHS` 里加一行 |
 | `esc(文字)` | HTML 转义。数据里的文字拼进 `innerHTML` 之前都要转义 |
 | `getParam(名字)` | 读当前网址的查询参数，已解码；没有时返回 `null`。网址被截坏（如 `?q=%E7%AC`，解码后含 U+FFFD）时也返回 `null`，当成没有这个参数 |
 | `pageHref(页面, 参数)` | 拼跳转网址：`pageHref('starsea', { region: 'H83', island: 11 })` → `starsea.html?region=H83&island=11`。参数会正确编码 |
@@ -180,7 +184,7 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 
 - 任何带 `data-item="<物品 id>"` 的元素，点了都弹出小卡。用 `itemLink()` 生成，它是 `<a>`，键盘也能打开。
 - 网址带 `#item=<物品 id>` 时，打开页面就弹出小卡。打开小卡时网址片段同步改成 `#item=<id>`，可以直接复制分享；关闭后清掉。`items.json` 里没有的 id 不弹小卡；改过名的物品，旧 id（现在是它的别名，如 `香槟雏菊`）照样弹出，网址片段换成新 id。
-- 小卡第一次打开时才加载 `items`、`recipes`、`starsea` 三个数据文件。
+- 小卡第一次打开时才加载 `items`、`recipes`、`starsea` 三个数据文件；第一次打开花（`category` 为 `花`）的小卡时再加载 `dye`。
 - 内容：
   - 标题行：图标（`has_icon` 为 `true` 时读 `assets/items/<id>.webp`，否则显示占位格，不发请求）、名称、类别和品质。标了 `uncertain` 的显示“待确认”，下面用次要文字写原因（`uncertainText` 处理过的 `uncertain_note`）。
   - 从哪获得（`kind` 为 `大类` 时不显示）：每条途径一行。星屿产出跳到 `starsea.html?region=<区>&island=<编号>`；只写了区的跳到 `starsea.html?region=<区>`；其他途径只显示文字和说明。说明照数据原样显示；说明里“；待确认：原因”这一段，“待确认”显示成标签（`.tag.warn`），原因照写。
@@ -188,6 +192,7 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
   - 价格（`kind` 为 `大类` 或没有 `price` 时不显示这一栏，不写“暂无资料”；放在“从哪获得”后面，因为都是“怎么拿到、值多少”）：`sell` 写“卖价 24 碎钱”；生物的 `sell_stars` 写“卖价 180 / 198 / 234 碎钱”，后面用次要文字标“1 / 2 / 3 星”；`buy` 另起一行，`buy_what` 为 `种子` 写“种子 2 碎钱”，为 `本体` 写“买价 10 碎钱”。价格不单独标待确认，物品带 `uncertain` 时照标题行的写法。生成这几行的是纯函数 `priceLines(price)`（`js/itemcard.js`）。
   - 烹饪提示（有 `cook_warning` 的物品）：整句话原样放在标题行下面，用 `.tag.warn`。这类物品不显示“能做的菜”这一栏（不是没资料，是不能做菜）。
   - 花卉（`category` 为 `花` 或 `花卉品种` 时，放在第一栏）：链接文字固定写“配方与育种”，跳到 `flowers.html?flower=<物品 id>`。小卡不加载 `flowers.json`。
+  - 染发（`category` 为 `花`、`dye.json` 的 `by_flower` 里有这朵花时，放在“花卉”后面）：单染的发色和朵数，如“粉色 · 3 朵”，链接到 `dye.html?flower=<物品 id>`。`by_flower` 标了 `uncertain` 的，后面带“待确认”标签和原因（`uncertainText`）。没有条目的花（没点名的蓝品、紫品，金品）不显示这一栏，不写“暂无资料”。
   - 能做的菜：点菜名跳到 `recipes.html?q=<菜名>`。判断规则是 `js/itemcard.js` 的 `fitsSlot`（纯函数）：
     - 槽位的 `options` 里有它：算，不看品质。
     - 槽位的 `group` 是它本身或它所属的大类：槽位没有 `quality` 时算；有 `quality`（如 `紫`）时，物品的 `quality` 要**等于或高于**它才算（普通 < 蓝 < 紫 < 金：金色物品能放进要求紫色的槽位）。没有品质的物品放不进有品质要求的槽位。
@@ -199,7 +204,7 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 
 ### 全站搜索
 
-`site.js` 在顶栏放了搜索框（首页不放，首页用 `createSearch` 放了一个大搜索框）。搜索内容在 `js/search-sources.js` 里用 `registerSearchSource` 登记，分五组：
+`site.js` 在顶栏放了搜索框（首页不放，首页用 `createSearch` 放了一个大搜索框）。搜索内容在 `js/search-sources.js` 里用 `registerSearchSource` 登记，分六组：
 
 | 组 | 内容 | 点了去哪 | 次要文字 |
 |---|---|---|---|
@@ -207,6 +212,7 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 | 花卉 | 花卉品种、花色，认别名 | `flowers.html?species=` 或 `?species=&color=` | “花卉品种 · N 个花色”或“花色 · 品种 · 品质” |
 | 物品 | 全部物品和食材大类，认别名 | 直接弹物品小卡 | 类别 · 品质；大类写“食材大类”，花写“花色” |
 | 星海 | 星海区、星屿，认别名（星屿改名前的旧名在星屿的 `aliases` 和 `names.json` 里，如搜“望洋之屿”得到“夜岸屿”） | `starsea.html?region=` 或 `?region=&island=` | “星海区”或“星屿 · 区名” |
+| 染发 | 染发页一条（另认“发色”“鲜花染发”等）；10 种发色各一条，另认“染粉色”“粉色头发”这类写法。花名不收进这一组（搜花名看花卉组、物品组） | `dye.html`；发色是 `dye.html?hair=<发色>` | 发色写“发色”；染发页不写 |
 | 攻略 | 每篇攻略一条：标题，另认 `guides.json` 里的 `keywords`（如“退化”“丰硕”） | 攻略所在的页面（`breeding.html`、`crops.html`） | 不写 |
 
 同名的东西（如花色“紫罗兰”和花卉品种“紫罗兰”）靠次要文字分清。
@@ -229,8 +235,8 @@ registerSearchSource({
 // 物品条目写 item: '<物品 id>'（不写 href），点了直接弹物品小卡。
 ```
 
-- **数据什么时候加载**：搜索框第一次获得焦点（或开始输入）时，才调用各组的 `load`，加载 `recipes` `items` `flowers` `guides` `starsea` `names` 六个数据文件。页面打开时不加载，页面首次加载的体积不因为搜索变大。
-- 匹配：忽略大小写和空白，名称或别名里包含输入就算命中。组内排序：完全相同 > 开头相同 > 包含，同档按名称长短。有完全相同或开头相同的组排在前面，同档按登记顺序（菜谱、花卉、物品、星海、攻略）。
+- **数据什么时候加载**：搜索框第一次获得焦点（或开始输入）时，才调用各组的 `load`，加载 `recipes` `items` `flowers` `guides` `starsea` `dye` `names` 七个数据文件。页面打开时不加载，页面首次加载的体积不因为搜索变大。
+- 匹配：忽略大小写和空白，名称或别名里包含输入就算命中。组内排序：完全相同 > 开头相同 > 包含，同档按名称长短。有完全相同或开头相同的组排在前面，同档按登记顺序（菜谱、花卉、物品、星海、染发、攻略）。
 - 每组先列 5 条，多的点“还有 N 条”展开。
 - 输入法组字期间不过滤（用 `onInput`），上屏后才搜。
 - 键盘：上下键在结果和“还有 N 条”之间选（首尾相接），回车打开选中的那条或展开那一组（没选时打开第一条结果），Esc 收起。
@@ -253,6 +259,8 @@ registerSearchSource({
 | `starsea.html?region=H83` | 星海页切到某个区（星海区 id） |
 | `starsea.html?region=H83&island=11` | 切到区并高亮星屿。`island` 是区内编号 `no`，不是星屿名。星屿改名时编号不变，旧网址照旧定位到同一座岛 |
 | `starsea.html?item=竹笋` | 星海页按特产搜索（物品 id；名称和别名也认，物品的 `aliases` 和 `names.json` 都算，如 `?item=漂流流星` 得到旅行漂流星）。没给 `region` 时切到第一个产出它的区；只有一个星屿产出时直接高亮它 |
+| `dye.html?hair=粉色` | 染发页倒查一种发色（10 种之一，写全名“粉色”） |
+| `dye.html?flower=淡粉雏菊` | 染发页正查一朵花：花色全名，也认别名（如 `香槟雏菊`）和“短名 + 品种别名”（如 `白马齿苋`），打开后网址换成全名。和 `hair` 一起给时以 `flower` 为准。物品小卡用它 |
 | 任意页面 `#item=竹笋` | 打开页面就弹出这个物品的小卡 |
 
 `#` 片段只用于物品小卡。页面内的其他定位都用查询参数，不用 `#`。
@@ -272,6 +280,38 @@ registerSearchSource({
 - **星屿详情**：标题行写编号、名字、区名，有推荐顺序时右边是“首站”这类标签。下面各栏：特产（带限定词，点了弹物品小卡）、生物、标签（有才写，如“采矿”）、阶段、旅行漂流星（有才写，写编号，栏名是物品 `旅行漂流星` 的名字）。
 - **特产搜索**：结果按区列出产出它的星屿；没有星屿产出、只在区域概览里列了的，指向那个区的概览栏（栏名写在结果上），这一栏把它标了待确认时，结果上也标“待确认”（原因只在区域概览里写）。
 - **区域概览**：分布友邻和 `overview` 各栏；`uncertain_items` 里的条目旁标“待确认”，后面用次要文字写原因。超过 12 项的栏默认收起。
+
+### 染发页
+
+页头（`.db-top`）是标题和花名搜索；下面是 10 种发色的选择、查询结果、混染表、规则。查询逻辑在 `js/dye-lookup.js`（纯函数），页面代码在 `js/dye.js`，字段见 `data/README.md` 的 dye 一节（“没有条目的花色”“页面怎么用”两段）。
+
+- **倒查**（选一种发色）：结果分“单染”“混染”两块，横屏（宽度至少 720px）并排，竖屏上下排，单染在前。
+  - 单染：名单从 `by_flower[].single` 取（`by_hair` 只有图上点了名的花）。
+    - 普通花（`mix` 不为 null）同色可以互换，按花的颜色合成一行：“白色的普通花 · 任选一种 · 30 朵”，下面列出有哪些（花名点了弹物品小卡）；只有一种时直接写花名。`by_hair` 的 `preferred` 只有一项时，那朵花标“优先”，排在组里第一个。
+    - 要杂交的花（蓝品、紫品，`mix` 为 null）一朵一行，只写花名、朵数、品质。整行是一个按钮（`aria-expanded`），点了（或聚焦后按回车、空格）在下面展开它的杂交路线图，再点收起。路线图第一次展开时才画。
+  - 混染：`mixing.pairs` 里染出这种发色的每一对，写成“红色的花 30 朵 + 白色的花 30 朵”。`by_hair` 里两项的 `preferred` 和 `more_combos` 是点名的搭配，按两朵花的颜色挂在对应的一对下面（“如 白雏菊 + 黄雏菊”，`preferred` 的标“优先”）。下面按颜色列出每种颜色能用的花（`flower_color` 是这个颜色、`mix` 不为 null 的条目，混染表里这个颜色的基础花排第一）。同一种颜色的两种花一起放没有资料，不推。
+- **正查**（搜花名）：搜索框认花色全名、别名、“短名 + 品种别名”，输入法组字期间不过滤，有清除按钮，回车选第一个。选中一朵花后：
+  - 有条目：“单染”写发色和朵数；“混染”写它和另外八种颜色的花各 30 朵分别染出什么（从 `flower_color` 查 `pairs`）；`mix` 为 null 的写“暂无资料”（不是“不能混染”）。发色是链接，点了倒查这个发色。
+  - 没有条目：到 `flowers.json` 查品质，金品写“金品花用来挑染，这里还没有收录”，其余写“暂无资料”。
+  - 要杂交的花（品质不是普通）多一栏“杂交”，同样点了展开路线图；每朵花都有去花卉图鉴的“配方与育种”。
+- **路线图**：推导用 `js/breeding.js`（取 `alternatives()` 排第一的那条配法，和花卉图鉴页单个花色的视图一样），画法用 `js/pedigree-view.js` 的 `treeHtml`（和花卉图鉴页共用，样式在 `css/pedigree.css`）。这里的节点不是按钮，整棵树对读屏软件隐藏，另用 `stepsText` 给出步骤。
+- **混染表**：9 × 9，行、列是花的颜色，格子是发色，对角线空着；表上面一句是 `rules` 里“混染”的原文。手机竖屏上格子里色块在上、名字在下，列宽收窄，整张表放得下，不用横向滚动。倒查时这个发色的格子压马克笔；正查时花的颜色那一行的行头加粗。
+- **规则**：`rules` 里“概率”“同色替换”两条，原文照写，各一句。
+- **待确认**：`by_flower` 标了 `uncertain` 的花（现在只有粉紫罗兰）在单染名单、混染的“能用的花”、正查的标题旁都带“待确认”标签（`.tag.warn`），原因用 `uncertainText()` 写（`flower_color` 显示成“花的颜色”）。
+- **网址和前进后退**：`?hair=`、`?flower=` 两个参数（见上文网址参数表），最多一个生效。每换一次查询用 `pushState` 记一笔，浏览器的后退、前进回到上一个查询（`popstate` 时重读网址）；这和别的页面不同（别的页面用 `replaceState`，不记历史），因为这一页是一次一次地查，退回上一个查询是常用的操作。打开页面时把网址理成规范的写法（别名换成全名，不认识的参数去掉，`#item=` 片段留着），用 `replaceState`，不多记一笔。
+- **发色的颜色**：10 个发色色块的颜色定义在 `css/dye.css` 开头的变量（`--hair-white` 等）。这是数据的颜色（游戏里的发色），不是界面配色，只用在发色的色块（`.hd[data-hair]`）上；取低饱和、和纸色协调的颜色，色块都有蓝黑描边，白色靠描边、黑色靠深浅和纸色分开。发色名始终另用文字写出来，不只靠颜色。花的颜色（混染里的“红色的花”）只写文字，不配色块，免得和发色混淆。
+- 纯函数（`js/dye-lookup.js`，直接引入 `util.js`，不经过 `site.js`）：
+
+  | 接口 | 说明 |
+  |---|---|
+  | `dyeIndex(dye, flowers)` | 索引：`hairs`、`colors`（9 种花的颜色）、`flowerOf`（全名 → 品种和花色）、`byItem`、`resolve`（网址和搜索认的写法 → 全名）、`entries`（本页搜索用） |
+  | `singleFor(idx, 发色)` | 倒查单染：`{ swaps: [{ color, count, items }], named: [行] }`；行是 `{ item, count, quality, preferred, uncertain, note }` |
+  | `mixFor(idx, 发色)` | 倒查混染：`{ count, pairs: [{ colors, examples }], pools: [{ color, items }], unmatched }` |
+  | `flowerInfo(idx, 花色全名)` | 正查：`{ status: 'entry' / 'gold' / 'none', single, mix: [{ with, hair }] 或 null, uncertain, note, sp, c, quality }` |
+  | `mixTable(idx)`、`mixHair(idx, 颜色, 颜色)`、`poolOf(idx, 颜色)` | 混染表（9 × 9，对角线 null）、一对颜色的结果、一种颜色能用的花 |
+  | `searchFlowers(idx, q)` | 本页搜索 |
+  | `readQuery(get, idx)`、`queryParams(查询)` | 网址参数的读写；不认识的值当作没有 |
+  | `needsBreeding(品质)`、`PARAMS`、`QUALITIES` | 要不要杂交（普通花不用）、参数名、品质顺序 |
 
 ### 菜谱页的筛选
 
@@ -340,4 +380,4 @@ registerSearchSource({
 | `.table-wrap` > `.table` | 表格；太宽时只在表格内横向滚动 |
 | `.search` | 输入框外观（白底、蓝黑边） |
 
-手机竖屏（宽度小于 600px）时导航固定在屏幕底部，`body` 已留出底部空间。
+手机竖屏（宽度小于 600px）时导航固定在屏幕底部（7 列），`body` 已留出底部空间。手机横屏这类宽 840～1023px 的屏幕上，导航的图标放到文字上面，让站名、7 项导航和搜索框仍排在一行。

@@ -5,7 +5,7 @@ import { PAGES, NAV_TEXT, watchErrors, expectNoHScroll, expectHitArea } from './
 
 const guides = JSON.parse(readFileSync(new URL('../../data/guides.json', import.meta.url), 'utf8'));
 // 导航各项的图标（js/site.js 的 NAV）
-const NAV_ICONS = ['pot', 'flower', 'map', 'grid', 'sprout', 'info'];
+const NAV_ICONS = ['pot', 'flower', 'map', 'palette', 'grid', 'sprout', 'info'];
 
 for (const name of PAGES) {
   test(`${name} 能打开、无报错、无横向滚动`, async ({ page, request }) => {
@@ -46,7 +46,7 @@ for (const name of PAGES) {
   });
 }
 
-test('七个页面通过导航互相跳转', async ({ page }) => {
+test('八个页面通过导航互相跳转', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('index.html');
   for (const [i, text] of NAV_TEXT.entries()) {
@@ -80,7 +80,7 @@ test('站点根地址跳到子路径首页', async ({ page }) => {
 
 // ---------- 导航的排列 ----------
 
-test('导航 6 项排成一行、互不重叠；手机竖屏时是屏幕底部的 6 列', async ({ page }, info) => {
+test('导航 7 项排成一行、互不重叠；手机竖屏时是屏幕底部的 7 列', async ({ page }, info) => {
   for (const name of PAGES) {
     await page.goto(name);
     const nav = page.locator('.site-nav');
@@ -101,12 +101,12 @@ test('导航 6 项排成一行、互不重叠；手机竖屏时是屏幕底部�
     }
     const pos = await nav.evaluate((el) => getComputedStyle(el).position);
     if (info.project.name === '手机竖屏') {
-      // 固定在屏幕底部，6 列等宽，占满一行
+      // 固定在屏幕底部，7 列等宽，占满一行
       expect(pos).toBe('fixed');
       const nb = await nav.boundingBox();
       expect(Math.round(nb.y + nb.height)).toBe(vp.height);
       expect(Math.round(nb.width)).toBe(vp.width);
-      for (const b of boxes) expect(Math.abs(b.w - boxes[0].w), '6 列等宽').toBeLessThan(1);
+      for (const b of boxes) expect(Math.abs(b.w - boxes[0].w), '7 列等宽').toBeLessThan(1);
       // 滚到页面底部，最后的内容不被底部导航盖住
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
       const [mainBottom, navTop] = await page.evaluate(() => [document.querySelector('main').lastElementChild.getBoundingClientRect().bottom, document.querySelector('.site-nav').getBoundingClientRect().top]);
@@ -140,13 +140,13 @@ test('顶栏：横屏时站名、导航、搜索框排在一行；只有平板�
 
 // ---------- 首页的板块入口 ----------
 
-test('首页有 5 个板块入口：菜谱、花卉、星海、杂交、果王，都能点进去', async ({ page }) => {
+test('首页有 6 个板块入口：菜谱、花卉、星海、染发、杂交、果王，都能点进去', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('index.html');
   const go = page.locator('nav.home-go a');
   // 和导航去掉“关于”后一样：同样的顺序、文字、页面、图标
   const want = NAV_TEXT.slice(0, -1);
-  expect(want).toEqual(['菜谱', '花卉', '星海', '杂交', '果王']);
+  expect(want).toEqual(['菜谱', '花卉', '星海', '染发', '杂交', '果王']);
   await expect(go).toHaveText(want);
   expect(await go.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(PAGES.slice(1, -1));
   expect(await go.locator('svg use').evaluateAll((us) => us.map((u) => u.getAttribute('href')))).toEqual(NAV_ICONS.slice(0, -1).map((n) => `#i-${n}`));
@@ -161,7 +161,7 @@ test('首页有 5 个板块入口：菜谱、花卉、星海、杂交、果王�
     expect(b.x + b.width).toBeLessThanOrEqual(vp.width);
     boxes.push(b);
   }
-  // 5 个排成一行（手机竖屏也是，不折成两行），从左到右就是上面的顺序，一样宽
+  // 6 个排成一行（手机竖屏也是，不折成两行），从左到右就是上面的顺序，一样宽
   for (const [i, b] of boxes.entries()) {
     expect(Math.round(b.y), `“${want[i]}”和第一个在同一行`).toBe(Math.round(boxes[0].y));
     expect(Math.abs(b.width - boxes[0].width), `“${want[i]}”和第一个一样宽`).toBeLessThan(1);
@@ -191,7 +191,7 @@ test('首页有 5 个板块入口：菜谱、花卉、星海、杂交、果王�
 
 // ---------- 数据库页的统一页头 ----------
 
-const DB_PAGES = [['recipes.html', '菜谱', '搜索菜谱'], ['flowers.html', '花卉图鉴', '搜索花色'], ['starsea.html', '星海', '特产搜索']];
+const DB_PAGES = [['recipes.html', '菜谱', '搜索菜谱'], ['flowers.html', '花卉图鉴', '搜索花色'], ['starsea.html', '星海', '特产搜索'], ['dye.html', '染发', '搜索花名']];
 
 for (const [name, title, label] of DB_PAGES) {
   test(`${name} 的页头：标题和本页搜索框，宽屏并成一行，手机竖屏上下排`, async ({ page }) => {
@@ -225,6 +225,7 @@ const READY = {
   'recipes.html': 'details.rcp',
   'flowers.html': '#fl-body article.chart',
   'starsea.html': '.ss-tabs a',
+  'dye.html': '#dy-hairs .chip',
   'breeding.html': '#rules ul.check > li',
   'crops.html': '#rules ul.check > li',
   'about.html': '#ab-license a',
@@ -236,7 +237,7 @@ for (const name of PAGES) {
   test(`${name} 带截坏的参数和 #item= 片段也能正常打开`, async ({ page }) => {
     const errors = watchErrors(page);
     // 每个页面读的参数都给一个截坏的值
-    const qs = ['q', 'species', 'color', 'flower', 'section', 'region', 'island', 'item'].map((k) => `${k}=${BROKEN}`).join('&');
+    const qs = ['q', 'species', 'color', 'flower', 'section', 'region', 'island', 'item', 'hair'].map((k) => `${k}=${BROKEN}`).join('&');
     for (const u of [`${name}?${qs}`, `${name}#item=${BROKEN}`, `${name}#item=%`]) {
       await page.goto('about:blank'); // 只差片段时 goto 不重新加载页面
       await page.goto(u);
@@ -255,7 +256,7 @@ for (const name of PAGES) {
 test('数据文件读不到时，页面主体写一句提示', async ({ page }) => {
   const guidePages = guides.map((g) => [`${g.page}.html`, 'guides']);
   expect(guidePages.map(([name]) => name).sort()).toEqual(['breeding.html', 'crops.html']);
-  for (const [name, file] of [['recipes.html', 'recipes'], ['flowers.html', 'flowers'], ['starsea.html', 'starsea'], ...guidePages]) {
+  for (const [name, file] of [['recipes.html', 'recipes'], ['flowers.html', 'flowers'], ['starsea.html', 'starsea'], ['dye.html', 'dye'], ['dye.html', 'flowers'], ...guidePages]) {
     await page.route(`**/data/${file}.json`, (route) => route.fulfill({ status: 500, body: '' }));
     await page.goto(name);
     await expect(page.locator('main').getByRole('alert')).toHaveText('数据没有加载出来，请刷新重试');

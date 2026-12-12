@@ -1,4 +1,4 @@
-// 全站搜索的内容：菜谱、花卉、物品、星海、攻略五组。有完全相同的结果的组排前面，同档按这个顺序。
+// 全站搜索的内容：菜谱、花卉、物品、星海、染发、攻略六组。有完全相同的结果的组排前面，同档按这个顺序。
 // 花卉排在物品前面：搜花色名时，先看到去育种路线的那条，再看到花色物品的小卡。由 site.js 引入，每个页面都能搜。
 // 这里只登记；数据在搜索框第一次获得焦点或开始输入时才加载（见 js/search.js）。
 // 每条结果的次要文字（sub）说明它是什么，同名的东西靠它分清（如花色“紫罗兰”和花卉品种“紫罗兰”）。
@@ -81,6 +81,18 @@ registerSearchSource({
         href: pageHref('starsea', { region: r.id, island: is.no }),
       })),
     ]);
+  },
+});
+
+registerSearchSource({
+  group: '染发',
+  load: async () => {
+    // 染发页一条，再加 10 种发色各一条（如搜“粉色”“染粉色”到 dye.html?hair=粉色）。花名不在这一组：搜花名看花卉组和物品组
+    const dye = await loadData('dye');
+    return [
+      { title: '染发', keys: ['发色', '鲜花染发', '染色', '头发'], href: pageHref('dye') },
+      ...dye.hair_colors.map((h) => ({ title: h, keys: [`染${h}`, `${h}头发`], sub: '发色', href: pageHref('dye', { hair: h }) })),
+    ];
   },
 });
 

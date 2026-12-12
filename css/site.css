@@ -69,7 +69,7 @@ img{display:block;max-width:100%}
 @media (min-width:600px) and (max-width:839px){
   .site-search{flex-basis:100%;max-width:none}
 }
-/* 导航有 6 项。窄一些的屏幕上收紧间距，让站名和导航（横屏手机上还有搜索框）仍排在一行 */
+/* 导航有 7 项。窄一些的屏幕上收紧间距，让站名和导航（横屏手机上还有搜索框）仍排在一行 */
 @media (min-width:600px) and (max-width:1023px){
   .head-in{column-gap:16px}
   .site-nav{gap:0 4px}
@@ -77,6 +77,8 @@ img{display:block;max-width:100%}
 }
 @media (min-width:840px) and (max-width:1023px){
   .site-search{flex-basis:160px}
+  /* 横屏手机：站名、7 项导航、搜索框排一行放不下。导航的图标放到文字上面（和手机竖屏的底部导航一样），每项窄下来，顶栏仍是一行 */
+  .site-nav a{flex-direction:column;justify-content:center;gap:0;min-width:44px;font-size:14px;line-height:20px}
 }
 @media (min-width:600px) and (max-width:699px){
   .site-nav{gap:0}
@@ -87,7 +89,7 @@ img{display:block;max-width:100%}
 @media (max-width:599px){
   .head-in{flex-wrap:nowrap;gap:16px;padding:8px var(--gutter)}
   .site-search{position:static;max-width:none}
-  .site-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(6,1fr);gap:0;
+  .site-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(7,1fr);gap:0;
     padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:var(--paper);border-top:1.5px solid var(--ink)}
   .site-nav a{flex-direction:column;justify-content:center;gap:0;min-height:56px;font-size:14px}
   .site-nav a.g{margin-left:0}

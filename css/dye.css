@@ -1,0 +1,84 @@
+/* 染发页。公共部件见 css/site.css，系谱图见 css/pedigree.css；这里只放本页的排列和发色的色块。间距取 4 的整数倍。 */
+
+/* 发色的颜色：这是数据（游戏里的 10 种发色），不是界面配色，只用在发色的色块上，别处不用。
+   取低饱和、和纸色协调的颜色；色块都有蓝黑描边，白色靠描边、黑色靠深浅和纸色分开。发色名始终另用文字写出来。 */
+:root{
+  --hair-white:#FFFFFF; --hair-red:#E39A8E; --hair-pink:#F2C2CC; --hair-purple:#C4B3DA; --hair-blue:#9FBAE0;
+  --hair-cyan:#98D0CB; --hair-green:#AACD98; --hair-yellow:#F0D36E; --hair-orange:#F1B27C; --hair-black:#3F4450;
+}
+.hd{width:12px;height:12px;border-radius:8px;flex:none;border:1.5px solid var(--ink);background:var(--hc,var(--fill))}
+.hd[data-hair="白色"]{--hc:var(--hair-white)}
+.hd[data-hair="红色"]{--hc:var(--hair-red)}
+.hd[data-hair="粉色"]{--hc:var(--hair-pink)}
+.hd[data-hair="紫色"]{--hc:var(--hair-purple)}
+.hd[data-hair="蓝色"]{--hc:var(--hair-blue)}
+.hd[data-hair="青色"]{--hc:var(--hair-cyan)}
+.hd[data-hair="绿色"]{--hc:var(--hair-green)}
+.hd[data-hair="黄色"]{--hc:var(--hair-yellow)}
+.hd[data-hair="橙色"]{--hc:var(--hair-orange)}
+.hd[data-hair="黑色"]{--hc:var(--hair-black)}
+
+.page.dy{gap:48px}
+@media (max-height:480px){.page.dy{padding-top:24px}} /* 手机横屏：少留点顶部空白 */
+
+/* ---------- 发色选择、搜索结果 ---------- */
+.dy-hairs .chip{padding:4px 8px}
+.dy-hairs .hd{width:16px;height:16px}
+.db-hits .chip{justify-content:flex-start;padding:4px 12px 4px 4px}
+.db-hits .chip img{width:32px;height:32px;flex:none}
+#dy-out:empty{display:none}
+
+/* ---------- 结果：倒查是“单染”“混染”两块，横屏并排、竖屏上下排；正查是一朵花 ---------- */
+.dy-res{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-items:start}
+@media (orientation:landscape) and (min-width:720px){
+  .dy-res:not(.dy-flower){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:72px}
+}
+.dy-flower{gap:24px;max-width:800px}
+.dy-flower h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.dy-flower .dish img{width:48px;height:48px}
+.dy-list{display:flex;flex-direction:column;gap:16px}
+.dy-line,.dy-eg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px}
+.dy-k{font-weight:500}
+.dy-plus{color:var(--sub)}
+.dy-names{padding-left:16px}
+.dy-eg{padding-left:16px}
+.dy-eg .lnk{font-weight:500}
+/* 行内的花名链接不到 44px 高：和 site.css 的 .rows li > a 一样，用透明伪元素把点击范围撑到 44×44 */
+.dy-line > a.lnk,.dy-eg > a.lnk{position:relative}
+.dy-line > a.lnk::after,.dy-eg > a.lnk::after{content:"";position:absolute;inset:min(0px,calc(50% - 22px))}
+.dy-swap .why,.dy-names .why{flex-basis:100%}
+
+/* 要杂交的花：一行一个按钮，点了在下面展开路线图 */
+.dy-named{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.dy-tog{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 0;border-radius:12px;text-align:left;font-weight:500}
+.dy-tog .pc{width:40px;height:40px}
+.dy-tog .pc img{width:32px;height:32px}
+.dy-tog > .ic:last-child{transition:transform .15s}
+.dy-tog[aria-expanded="true"] > .ic:last-child{transform:rotate(180deg)}
+.dy-tog:hover .nm,.dy-tog:hover .lnk,.dy-tog[aria-expanded="true"] .nm{background:var(--hl)}
+.dy-tog[aria-expanded="true"] .nm{font-weight:700}
+.dy-route{flex-basis:100%;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:8px 0 16px}
+.dy-route .trees{max-width:100%}
+@media (prefers-reduced-motion:reduce){.dy-tog > .ic:last-child{transition:none}}
+
+/* 栏名 + 内容（正查的几栏、倒查里各颜色能用的花） */
+.dy-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:start}
+.dy-dl dt{font-size:14px;color:var(--sub);white-space:nowrap;line-height:44px}
+.dy-dl dd{min-width:0}
+.dy-dl dd > .none{display:block;line-height:44px}
+.dy-pools{padding-top:8px}
+.dy-with li{column-gap:8px}
+.dy-h{gap:8px}
+
+/* ---------- 混染表：行、列是花的颜色，格子是发色 ---------- */
+.dy-table th,.dy-table td{padding:8px 12px;text-align:center;vertical-align:middle}
+.dy-table thead th{color:var(--sub)}
+.dy-table tbody th{text-align:right;color:var(--sub)}
+.dy-cell{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px}
+.dy-table td.on .dy-cn{background:var(--hl);font-weight:700}
+.dy-table tr.on > th{color:var(--ink);font-weight:700}
+/* 手机竖屏：色块和名字并排时 10 列放不下。格子里色块在上、名字在下，列宽收到 32px，整张表放得下，不用横向滚动 */
+@media (max-width:599px){
+  .dy-table th,.dy-table td{padding:4px 0;min-width:32px}
+  .dy-cell{flex-direction:column;gap:4px}
+}

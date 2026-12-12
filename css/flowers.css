@@ -23,32 +23,7 @@
 .chart h2 .lab{font-weight:400}
 .chart h2 .why{flex-basis:100%}
 
-.trees{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px 64px;overflow-x:auto;padding:4px 4px 0}
-/* 一棵树：树在上，“待确认”和原因在下（窄屏上放旁边会被挤出树区）。节点下面的花色名是绝对定位的：树的底部留出它的高度 */
-.tree{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%}
-.tree > .ped{padding-bottom:28px}
-.tw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;max-width:min(360px,100%);min-width:min(240px,100%)}
-.ped{display:flex;align-items:center;flex:none}
-.kids{display:flex;flex-direction:column;gap:32px}
-/* 两个亲本各伸出一条线，在中间汇成一条接到产出 */
-.kids > .ped{position:relative;justify-content:flex-end;padding-right:16px}
-.kids > .ped::after{content:"";position:absolute;right:0;width:16px;border:0 solid var(--ink)}
-.kids > .ped:first-child::after{top:calc(50% - 1px);bottom:-16px;border-top-width:1.5px;border-right-width:1.5px;border-top-right-radius:8px}
-.kids > .ped:last-child::after{top:-16px;bottom:calc(50% - 1px);border-bottom-width:1.5px;border-right-width:1.5px;border-bottom-right-radius:8px}
-.pn{position:relative;display:block;flex:none;border-radius:24px}
-.kids + .pn{margin-left:16px}
-.kids + .pn::before{content:"";position:absolute;right:100%;top:calc(50% - 1px);width:16px;border-top:1.5px solid var(--ink)}
-/* 节点：圆圈的底色是品质。普通用占位底色，金品用马克笔黄；蓝、紫是游戏的品质色，取低饱和 */
-.pc{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;flex:none;background:var(--fill);border:1.5px solid var(--ink);font-weight:500;color:var(--sub)}
-.pc img{width:36px;height:36px}
-.pc[data-q="蓝"]{background:var(--q-blue)}
-.pc[data-q="紫"]{background:var(--q-purple)}
-.pc[data-q="金"]{background:var(--mark)}
-.pn .nm{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;line-height:20px;font-weight:500;padding:0 4px}
-/* 别的树里展开过的花色：虚线圈 */
-.pn.ref .pc{border-style:dashed}
-button.pn:hover .nm,.pn.on .nm{background:var(--hl)}
-.pn.on .nm{font-weight:700}
+/* 树本身的画法在 css/pedigree.css（染发页共用） */
 
 /* ---------- 一个花色 ---------- */
 .answer{display:flex;flex-direction:column;gap:32px;min-width:0}

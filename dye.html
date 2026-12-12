@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>染发 · 星布谷地攻略</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/pedigree.css">
+<link rel="stylesheet" href="css/dye.css">
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/dye.js"></script>
+</head>
+<body>
+<main class="page dy" id="main">
+  <section class="db-top">
+    <h1><span class="hl">染发</span></h1>
+    <form class="db-find" role="search">
+      <label class="search"><span class="ic"><svg aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" id="dy-q" autocomplete="off" enterkeyhint="search" placeholder="花名，如 淡粉雏菊" aria-label="搜索花名"></label>
+    </form>
+    <div class="db-hits" id="dy-hits" aria-live="polite" hidden></div>
+  </section>
+
+  <section class="sec dy-query" aria-label="查询">
+    <ul class="chips dy-hairs" id="dy-hairs" aria-label="发色"></ul>
+    <div id="dy-out"></div>
+  </section>
+
+  <section class="sec" id="dy-mix" aria-labelledby="h-mix" hidden></section>
+  <section class="sec" id="dy-rules" aria-labelledby="h-rules" hidden></section>
+</main>
+</body>
+</html>

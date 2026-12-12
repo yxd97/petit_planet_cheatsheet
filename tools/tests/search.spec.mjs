@@ -11,11 +11,12 @@ const flowers = read('flowers');
 const regions = read('starsea');
 const guides = read('guides');
 const names = read('names');
+const dye = read('dye');
 // 搬走以前每一节各有一条搜索结果的两份原始稿：现在不该再搜到
 const oldSections = [...read('flower-guides'), ...read('crops')];
 
 const HOST = 'tools/host.html';
-const SEARCH_DATA = ['flowers.json', 'guides.json', 'items.json', 'names.json', 'recipes.json', 'starsea.json'];
+const SEARCH_DATA = ['dye.json', 'flowers.json', 'guides.json', 'items.json', 'names.json', 'recipes.json', 'starsea.json'];
 const PER_GROUP = 5;
 
 const box = (page) => page.getByRole('combobox', { name: '全站搜索' });
@@ -26,7 +27,7 @@ const hit = (page, g, title) => group(page, g).locator('.res', { has: page.locat
 
 const allTitles = new Set([
   ...recipes.map((r) => r.name), ...items.map((i) => i.name), ...flowers.flatMap((s) => [s.name, ...s.colors.map((c) => c.name)]),
-  ...regions.flatMap((r) => [r.name, ...r.islands.map((i) => i.name)]), ...guides.map((g) => g.title),
+  ...regions.flatMap((r) => [r.name, ...r.islands.map((i) => i.name)]), '染发', ...dye.hair_colors, ...guides.map((g) => g.title),
 ]);
 // 各组的标题（登记顺序），用来推“完全相同的那组排在最前”
 const GROUP_TITLES = [
@@ -34,6 +35,7 @@ const GROUP_TITLES = [
   ['花卉', flowers.flatMap((s) => [s.name, ...s.colors.map((c) => c.name)])],
   ['物品', items.map((i) => i.name)],
   ['星海', regions.flatMap((r) => [r.name, ...r.islands.map((i) => i.name)])],
+  ['染发', ['染发', ...dye.hair_colors]],
   ['攻略', guides.map((g) => g.title)],
 ];
 const firstGroup = (q) => GROUP_TITLES.find(([, ts]) => ts.includes(q))[0];
@@ -74,7 +76,7 @@ test('搜索数据在搜索框获得焦点时才加载，每个文件只取一�
   expect(errors).toEqual([]);
 });
 
-test('五组都搜得到，链接指向对应页面的网址参数', async ({ page }) => {
+test('六组都搜得到，链接指向对应页面的网址参数', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(HOST);
   const cases = [
@@ -83,6 +85,8 @@ test('五组都搜得到，链接指向对应页面的网址参数', async ({ pa
     ['物品', GROUP.name, `#item=${encodeURIComponent(GROUP.id)}`],
     ['花卉', COLOR.name, `flowers.html?species=${encodeURIComponent(SPECIES.id)}&color=${encodeURIComponent(COLOR.id)}`],
     ['星海', ISLAND.name, `starsea.html?region=${encodeURIComponent(REGION.id)}&island=${ISLAND.no}`],
+    ['染发', '粉色', `dye.html?hair=${encodeURIComponent('粉色')}`],
+    ['染发', '染发', 'dye.html'],
     ['攻略', GUIDE.title, 'breeding.html'],
     ['攻略', CROP.title, 'crops.html'],
   ];
@@ -184,6 +188,46 @@ for (const g of guides) {
     expect(errors).toEqual([]);
   });
 }
+
+// ---------- “染发”组：染发页和 10 种发色 ----------
+
+test('染发组：10 种发色各一条，搜“粉色”“染粉色”都到 dye.html?hair=粉色；点了到染发页倒查这个发色', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(HOST);
+  for (const h of dye.hair_colors) {
+    for (const q of [h, `染${h}`]) {
+      await box(page).fill(q);
+      const a = hit(page, '染发', h);
+      await expect(a, q).toHaveCount(1);
+      await expect(a).toHaveAttribute('href', `dye.html?hair=${encodeURIComponent(h)}`);
+      await expect(a.locator('.lab')).toHaveText('发色');
+    }
+  }
+  // 发色名正好相同时，染发组排在最前
+  await box(page).fill('橙色');
+  await expect(results(page).locator('h2').first()).toHaveText('染发');
+  // “发色”“鲜花染发”找到染发页
+  for (const q of ['发色', '鲜花染发']) {
+    await box(page).fill(q);
+    await expect(hit(page, '染发', '染发'), q).toHaveAttribute('href', 'dye.html');
+  }
+  await box(page).fill('染粉色');
+  await hit(page, '染发', '粉色').click();
+  await expect(page).toHaveURL(/\/dye\.html\?/);
+  expect(params(page)).toEqual({ hair: '粉色' });
+  await expect(page.locator('#dy-hairs .chip[aria-pressed="true"]')).toHaveText('粉色');
+  expect(errors).toEqual([]);
+});
+
+test('染发组不收花名：搜花名时花卉组、物品组的结果照旧，排在最前的还是花卉组', async ({ page }) => {
+  await page.goto(HOST);
+  for (const q of ['白雏菊', '淡粉雏菊', '粉月季', '紫罗兰', '香槟雏菊']) {
+    await box(page).fill(q);
+    await expect(group(page, '花卉').locator('.res').first(), q).toBeVisible();
+    await expect(group(page, '染发'), q).toHaveCount(0);
+    await expect(results(page).locator('h2').first(), q).toHaveText('花卉');
+  }
+});
 
 test('改名的明确用例：搜旧名“香槟雏菊”得到“淡粉雏菊”', async ({ page }) => {
   const errors = watchErrors(page);

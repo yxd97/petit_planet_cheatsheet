@@ -17,6 +17,7 @@ const NAV = [
   ['recipes.html', '菜谱', 'pot'],
   ['flowers.html', '花卉', 'flower'],
   ['starsea.html', '星海', 'map'],
+  ['dye.html', '染发', 'palette'],
   ['breeding.html', '杂交', 'grid', 'g'],
   ['crops.html', '果王', 'sprout'],
   ['about.html', '关于', 'info', 'g'],

@@ -18,6 +18,7 @@ const SHOTS = [
   ['小卡-海鲜', card('海鲜', 'recipes.html')],
   ['小卡-月亮鱼', card('月亮鱼', 'starsea.html')],
   ['小卡-黑绒月季', card('黑绒月季', 'flowers.html')],
+  ['小卡-淡粉雏菊（染发）', card('淡粉雏菊', 'dye.html')],
   ['小卡-紫罗兰（品种）', card('紫罗兰（品种）', 'flowers.html')],
   ['小卡-石块', card('石块')],
   ['小卡-小麦', card('小麦')],

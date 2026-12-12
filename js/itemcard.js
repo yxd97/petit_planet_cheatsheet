@@ -1,5 +1,6 @@
 // 物品小卡：任何页面上带 data-item="<物品 id>" 的元素，点一下就弹出小卡。
-// 网址带 #item=<id> 时打开页面就弹出。小卡要用的 items、recipes、starsea 三个数据文件，第一次打开小卡时才加载。
+// 网址带 #item=<id> 时打开页面就弹出。小卡要用的 items、recipes、starsea 三个数据文件，第一次打开小卡时才加载；
+// 染发一栏要用的 dye.json，第一次打开花的小卡时才加载。
 
 import { loadData } from './data.js';
 import { icon } from './icons.js';
@@ -132,7 +133,13 @@ export function priceLines(price) {
   return lines;
 }
 
-function render(item, idx) {
+/** 花能染什么：dye.json 里这朵花的条目，没有时 null。只在打开花的小卡时才加载 dye.json；读不到时当作没有这一栏。 */
+function dyeOf(item) {
+  if (item.category !== '花') return Promise.resolve(null);
+  return loadData('dye').then((d) => d.by_flower.find((e) => e.item === item.id) ?? null, () => null);
+}
+
+function render(item, idx, dye) {
   const id = item.id;
   const members = idx.members.get(id) ?? [];
   const thumb = item.has_icon
@@ -146,6 +153,12 @@ function render(item, idx) {
   // 花色和花卉品种：去花卉页，由花卉页把 id 解析成品种和花色
   if (FLOWER_CATEGORIES.has(item.category)) {
     rows.push(['花卉', `<a class="go" href="${esc(pageHref('flowers', { flower: id }))}">${icon('flower')}<span class="lnk">配方与育种</span></a>`]);
+  }
+  // 染发：单染的发色和朵数，去染发页看这朵花能染什么。没有资料的花（含金品）不显示这一栏
+  if (dye?.single) {
+    const doubt = dye.uncertain ? ` <span class="tag warn">待确认</span> <span class="lab">${esc(uncertainText(dye.uncertain_note))}</span>` : '';
+    rows.push(['染发', `<ul class="rows"><li><a class="go" href="${esc(pageHref('dye', { flower: id }))}">${icon('palette')}<span class="lnk">${
+      esc(`${dye.single.hair} · ${dye.single.count} 朵`)}</span></a>${doubt}</li></ul>`]);
   }
   if (item.kind !== '大类') rows.push(['从哪获得', list(item.obtain.map((o) => obtainRow(o, idx)))]);
   const price = priceLines(item.price);
@@ -179,8 +192,9 @@ export async function openItem(id, from = document.activeElement) {
   const idx = await buildIndex();
   const item = idx.byId.get(id) ?? idx.byAlias.get(id);
   if (!item) return; // 数据里没有这个物品（如过期的分享链接）：不弹小卡
+  const dye = await dyeOf(item);
   if (!dialog.open) opener = from;
-  dialog.innerHTML = render(item, idx);
+  dialog.innerHTML = render(item, idx, dye);
   history.replaceState(null, '', location.pathname + location.search + itemHash(item.id));
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('[data-close]').focus();
