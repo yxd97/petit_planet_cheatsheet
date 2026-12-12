@@ -122,6 +122,9 @@ export function createSearch(container, { placeholder = '菜名、食材、花�
     if (!q) { show(false); return; }
     const got = await search(q);
     if (norm(input.value) !== q) return; // 等数据期间又输入了，以后一次为准
+    // 等的时候焦点离开了搜索框（如小卡关掉时焦点回到这里、紧接着页面又把焦点移走）：结果框只在 focusout 时收起，
+    // 这时再展开就收不起来了，所以不画
+    if (!form.contains(document.activeElement)) return;
     groups = got;
     open = new Set();
     draw();

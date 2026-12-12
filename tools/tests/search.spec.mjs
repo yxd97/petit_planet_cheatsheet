@@ -404,6 +404,51 @@ test('点物品结果弹物品小卡，结果框收起', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('搜索还在等数据时焦点离开了搜索框：数据到了以后结果框不再展开', async ({ page }) => {
+  const errors = watchErrors(page);
+  // 拦住一个搜索数据文件，等焦点移走后再放行（最多拦 10 秒，免得测试卡住）。不靠时序碰运气
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  await page.route('**/data/recipes.json', async (route) => {
+    await Promise.race([gate, new Promise((r) => setTimeout(r, 10_000))]);
+    await route.continue();
+  });
+  await page.goto(HOST);
+  await page.locator('main').evaluate((m) => { m.innerHTML = '<button type="button" id="elsewhere">别处</button>'; });
+  const asked = page.waitForRequest('**/data/recipes.json');
+  await box(page).fill(RECIPE.name); // 获得焦点、输入：两次搜索都在等 recipes.json
+  await asked;
+  await page.locator('#elsewhere').focus();
+  await expect(page.locator('#elsewhere')).toBeFocused();
+  release();
+  // 等搜索数据全到、排在后面的搜索也跑完（再过一个宏任务）
+  await page.evaluate(async (files) => {
+    await Promise.all(files.map((f) => fetch(`data/${f}`).then((r) => r.text())));
+    await new Promise((r) => setTimeout(r, 100));
+  }, SEARCH_DATA);
+  await expect(box(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(results(page)).toBeHidden();
+  await page.unroute('**/data/recipes.json');
+  // 焦点回来：照常出结果
+  await box(page).focus();
+  await expect(hit(page, '菜谱', RECIPE.name)).toHaveCount(1);
+  await expect(box(page)).toHaveAttribute('aria-expanded', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('小卡按 Esc 关掉、焦点回到搜索框：结果框照旧展开', async ({ page }) => {
+  await page.goto(HOST);
+  await box(page).fill(ITEM.name);
+  await hit(page, '物品', ITEM.name).click();
+  await expect(page.locator('dialog.itemcard[open] h2')).toHaveText(ITEM.name);
+  await expect(results(page)).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.itemcard[open]')).toHaveCount(0);
+  await expect(box(page)).toBeFocused();
+  await expect(hit(page, '物品', ITEM.name)).toBeVisible();
+  await expect(box(page)).toHaveAttribute('aria-expanded', 'true');
+});
+
 // ---------- 输入法组字、读屏语义 ----------
 
 test('输入法组字期间不过滤，组字结束后再过滤', async ({ page }) => {

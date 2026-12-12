@@ -654,6 +654,13 @@ async function viaSiteSearch(page, q, groupName, title) {
   await grp.locator('.res', { has: page.locator('.t', { hasText: new RegExp(`^${title}$`) }) }).first().click();
 }
 const navDye = (page) => page.locator('.site-nav a[aria-current="page"]');
+/** 全站搜索的结果列表收起了，10 个发色按钮都点得到（没被列表盖住）。 */
+async function expectSearchClosed(page, what) {
+  await page.waitForTimeout(100); // 小卡关掉时焦点回搜索框引起的那次搜索要是还会把列表画出来，这时已经画了
+  await expect(siteSearch(page), what).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.site-search .results'), what).toBeHidden();
+  for (const c of await page.locator('#dy-hairs .chip').all()) await c.click({ trial: true, timeout: 3_000 });
+}
 /** 走完以后：后退 1 次回到空状态（小卡不弹出），再 1 次离开本页；历史只多一笔。 */
 async function expectTwoBacks(page, len, what) {
   expect(await historyLength(page), `${what}：只多记一笔`).toBe(len + 1);
@@ -736,13 +743,15 @@ test('本页链接：顶栏全站搜索的发色结果、物品结果的小卡�
   await expect(openCard(page).locator('h2')).toContainText('粉月季');
   await cardDyeLink(page).click();
   await expectShows(page, { flower: '粉月季' });
+  await expectSearchClosed(page, '全站搜索的小卡 → 染发');
   await expectTwoBacks(page, len, '全站搜索 ×3');
   // 空状态时从全站搜索开小卡再点“染发”：空状态那一笔的片段也去掉，后退回去小卡不弹出
   const len2 = await openEmpty(page);
-  await viaSiteSearch(page, '粉月季', '物品', '粉月季');
-  await expect(openCard(page).locator('h2')).toContainText('粉月季');
+  await viaSiteSearch(page, '紫霞百合', '物品', '紫霞百合');
+  await expect(openCard(page).locator('h2')).toContainText('紫霞百合');
   await cardDyeLink(page).click();
-  await expectShows(page, { flower: '粉月季' });
+  await expectShows(page, { flower: '紫霞百合' });
+  await expectSearchClosed(page, '空状态 → 全站搜索的小卡 → 染发');
   await expectTwoBacks(page, len2, '空状态 → 全站搜索的小卡 → 染发');
   expect(errors).toEqual([]);
 });
