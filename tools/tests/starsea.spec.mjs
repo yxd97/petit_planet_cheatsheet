@@ -473,6 +473,11 @@ test('?item= 也认别名：物品自己的旧名、names.json 的别名都落�
   const cases = [...itemById.get('旅行漂流星').aliases.map((a) => [a, itemById.get('旅行漂流星')])];
   const n = names.find((x) => x.aliases.includes('香槟雏菊'));
   cases.push(['香槟雏菊', items.find((it) => it.id === n.name || it.name === n.name)]);
+  // 两朵金品改了正名：旧名落到新名，新名直接也认
+  for (const [old, now] of [['黑绒紫罗兰', '雾绒紫罗兰'], ['炽霞大花马齿苋', '绮霞大花马齿苋']]) {
+    expect(itemById.has(old), `${old} 不再是物品 id`).toBe(false);
+    cases.push([old, itemById.get(now)], [now, itemById.get(now)]);
+  }
   const onlyNames = names.filter((x) => ['物品', '花卉', '花色'].includes(x.type)).flatMap((x) => {
     const it = items.find((y) => y.id === x.name || y.name === x.name);
     return it ? x.aliases.filter((a) => !it.aliases.includes(a) && !items.some((y) => y.id === a || y.name === a)).map((a) => [a, it]) : [];

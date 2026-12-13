@@ -13,7 +13,7 @@
 // - flowerInfo：查一朵花。mixHair、mixTable：混色表。searchFlowers：本页搜索。
 // - readQuery、queryParams：网址参数（?hair、?route、?pair、?flower）。
 
-import { norm, matchScore } from './util.js';
+import { norm, matchScore, shortNameKeys } from './util.js';
 
 export const QUALITIES = ['普通', '蓝', '紫', '金'];
 /** 网址参数名。 */
@@ -41,7 +41,7 @@ export function dyeIndex(dye, flowers) {
   for (const sp of flowers) {
     for (const c of sp.colors) {
       flowerOf.set(c.name, { sp, c });
-      entries.push({ item: c.name, sp, c, keys: [c.name, ...(c.aliases ?? []), ...(sp.aliases ?? []).map((a) => c.id + a)] });
+      entries.push({ item: c.name, sp, c, keys: [c.name, ...(c.aliases ?? []), ...shortNameKeys(sp, c)] });
     }
   }
   // 全名优先，其次别名，最后是“短名 + 品种别名”；先登记的不被后面的覆盖

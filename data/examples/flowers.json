@@ -164,7 +164,7 @@
     "season": null,
     "colors": [
       { "id": "粉", "name": "粉紫罗兰", "quality": "普通", "source": { "wiki": "https://wiki.biligame.com/xbgd/粉紫罗兰" } },
-      { "id": "黑绒", "name": "黑绒紫罗兰", "aliases": ["雾绒紫罗兰"], "quality": "金", "source": { "wiki": "https://wiki.biligame.com/xbgd/黑绒紫罗兰" } }
+      { "id": "雾绒", "name": "雾绒紫罗兰", "aliases": ["黑绒紫罗兰"], "quality": "金", "source": { "wiki": "https://wiki.biligame.com/xbgd/黑绒紫罗兰" } }
     ],
     "recipes": [],
     "notes": [],

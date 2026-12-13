@@ -61,6 +61,6 @@
     {"item": "炽霞帝王花", "color": "橙色", "count": 2, "source": {"wiki": "https://wiki.biligame.com/xbgd/炽霞帝王花", "refs": ["dying/native-flowers.jpg", "dying/single-color.jpg"]}},
     {"item": "嫣紫小丽花", "color": "黑色", "count": 2, "source": {"wiki": "https://wiki.biligame.com/xbgd/嫣紫小丽花", "refs": ["dying/explore-flowers.jpg", "dying/single-color.jpg"]}},
     {"item": "粉紫罗兰", "color": "紫色", "count": 30, "source": {"wiki": "https://wiki.biligame.com/xbgd/粉紫罗兰", "refs": "dying/explore-flowers.jpg"}},
-    {"item": "黑绒紫罗兰", "color": "青色", "count": 1, "source": {"wiki": "https://wiki.biligame.com/xbgd/黑绒紫罗兰", "refs": "dying/explore-flowers.jpg"}}
+    {"item": "雾绒紫罗兰", "color": "青色", "count": 1, "source": {"wiki": "https://wiki.biligame.com/xbgd/黑绒紫罗兰", "refs": "dying/explore-flowers.jpg"}}
   ]
 }

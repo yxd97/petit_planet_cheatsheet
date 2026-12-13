@@ -153,6 +153,23 @@ test('没有图标的物品显示占位格，不请求任何图标', async ({ pa
   expect(errors).toEqual([]);
 });
 
+test('金色海胆（火焰海胆）的小卡“能做的菜”列出梦幻海胆丛林筵；紫色海胆的不列', async ({ page }) => {
+  const errors = watchErrors(page);
+  const gold = items.filter((it) => it.kind === '物品' && it.quality === '金' && it.groups.includes('海胆'));
+  expect(gold.map((it) => it.id)).toContain('火焰海胆');
+  for (const it of gold) {
+    expect(dishNames(it.id), it.id).toContain('梦幻海胆丛林筵');
+    await page.goto('about:blank');
+    await page.goto(`${HOST}${hash(it.id)}`);
+    const dish = field(page, '能做的菜').locator('li', { hasText: '梦幻海胆丛林筵' });
+    await expect(dish, it.id).toHaveCount(1);
+    await expect(dish.locator('.lab')).toHaveText('需金色');
+  }
+  const purple = items.find((it) => it.quality === '紫' && it.groups.includes('海胆'));
+  expect(dishNames(purple.id)).not.toContain('梦幻海胆丛林筵');
+  expect(errors).toEqual([]);
+});
+
 test('能做的菜跳到菜谱页，网址参数正确编码', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(`starsea.html${hash('瘦小番茄')}`);
@@ -483,6 +500,28 @@ test('改过名的物品：#item=<旧 id> 打开改名后的物品，网址片�
   await page.goto(`${HOST}${hash('香槟月季')}`);
   await page.waitForLoadState('networkidle');
   await expect(page.locator('dialog.itemcard[open]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('花色改了正名：#item=<旧名> 打开改名后的花；花的物品别名就是花色的别名', async ({ page }) => {
+  const errors = watchErrors(page);
+  // 每个花的物品都带着 flowers.json 里这个花色的全部别名（改名前的旧名、wiki 另一处的写法），小卡只认 items.json 的别名
+  for (const sp of read('flowers')) for (const c of sp.colors) expect(byId.get(c.name).aliases, c.name).toEqual(c.aliases ?? []);
+  // [打开用的写法, 小卡上的物品]：两朵金品改了正名，旧名是别名；新名直接打开；花色的另一个写法也打开
+  const cases = [['黑绒紫罗兰', '雾绒紫罗兰'], ['炽霞大花马齿苋', '绮霞大花马齿苋'], ['雾绒紫罗兰', '雾绒紫罗兰'],
+    ['绮霞大花马齿苋', '绮霞大花马齿苋'], ['摇篮百子莲', '摇蓝百子莲'], ['浅粉小丽花', '淡粉小丽花']];
+  for (const [q, id] of cases) {
+    if (q !== id) expect(byId.has(q), `${q} 不是一个物品的 id`).toBe(false);
+    for (const frag of [hash(q), `#item=${q}`]) {
+      await page.goto('about:blank');
+      await page.goto(`${HOST}${frag}`);
+      await expect(card(page).locator('h2'), frag).toHaveText(id);
+      await expectHash(page, hash(id));
+    }
+    // 图标是改名后的文件；它是花色，能去花卉页
+    await expectThumb(page, id);
+    await expect(field(page, '花卉').getByRole('link')).toHaveAttribute('href', `flowers.html?flower=${encodeURIComponent(id)}`);
+  }
   expect(errors).toEqual([]);
 });
 

@@ -5,7 +5,7 @@
 //   ?flower=<物品 id>                  物品小卡用：花色全名定位到花色；品种物品 id 定位到品种
 //   ?section=<旧的攻略节 id>            攻略搬走以前的链接：转到花卉杂交攻略页
 
-import { loadData, itemLink, icon, esc, getParam, pageHref, norm, matchScore, onInput, clearable, headBottom, scrollToEl } from './site.js';
+import { loadData, itemLink, icon, esc, getParam, pageHref, norm, matchScore, shortNameKeys, onInput, clearable, headBottom, scrollToEl } from './site.js';
 import { routeFor, alternatives, pedigree } from './breeding.js';
 import { QUALITIES, qText, WARN, why, flowerImg, pickAttrs, treeHtml, stepsText } from './pedigree-view.js';
 
@@ -158,7 +158,7 @@ function select(sp, color, { share = true, focus = false, show = false } = {}) {
 // ---------- 本页搜索：按花色名找 ----------
 
 const entries = flowers.flatMap((sp) => sp.colors.map((c) => ({
-  sp, c, keys: [c.name, ...(c.aliases ?? []), ...(sp.aliases ?? []).map((a) => c.id + a)],
+  sp, c, keys: [c.name, ...(c.aliases ?? []), ...shortNameKeys(sp, c)],
 })));
 
 function search() {

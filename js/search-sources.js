@@ -4,7 +4,7 @@
 // 每条结果的次要文字（sub）说明它是什么，同名的东西靠它分清（如花色“紫罗兰”和花卉品种“紫罗兰”）。
 
 import { loadData } from './data.js';
-import { pageHref, aliasMap } from './util.js';
+import { pageHref, aliasMap, shortNameKeys } from './util.js';
 import { registerSearchSource } from './search.js';
 
 /** names.json 里某几类的别名：正名 → [别名…]。 */
@@ -38,8 +38,8 @@ registerSearchSource({
       },
       ...sp.colors.map((c) => ({
         title: c.name,
-        // 品种别名 + 花色名也算（如“马齿苋”的花色）
-        keys: uniq([...(extra.get(c.name) ?? []), ...[...(sp.aliases ?? []), ...(extra.get(sp.name) ?? [])].map((a) => c.id + a)]),
+        // 花色短名 + 品种别名也算（如“白马齿苋”；改过名的花色，旧短名也算）
+        keys: uniq([...(extra.get(c.name) ?? []), ...shortNameKeys(sp, c, [...(sp.aliases ?? []), ...(extra.get(sp.name) ?? [])])]),
         sub: `花色 · ${sp.name} · ${c.quality}`,
         href: pageHref('flowers', { species: sp.id, color: c.id }),
       })),

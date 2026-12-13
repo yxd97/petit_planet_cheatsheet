@@ -2,7 +2,7 @@
 // 期望值从 data/*.json 读；路线和系谱树由 js/breeding.js 推（它本身另有单测 breeding.spec.mjs）。
 // 花色大多按条件从数据里挑；写死的只有名字已经定下来的：黑绒月季、星什紫罗兰、粉月季、紫罗兰，
 // 月季和风铃草两个品种的整棵树（不经过下面照着页面规则写的 speciesTrees，防止两边错到一起），
-// 以及改名的两个明确用例（雏菊的“香槟”→“淡粉”、名字待确认的“香槟美人蕉”）。
+// 以及改名的明确用例（雏菊的“香槟”→“淡粉”、紫罗兰的“黑绒”→“雾绒”、大花马齿苋的“炽霞”→“绮霞”、名字待确认的“香槟美人蕉”）。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { routeFor, recipesOf, alternatives, pedigree } from '../../js/breeding.js';
@@ -79,8 +79,10 @@ function speciesTrees(sp) {
 const stepTexts = (sp, route) => route.steps.map((s) =>
   `${s.parents.map((p) => p ?? '待确认').join(' + ')} → ${s.child}（${qText(sp.colors.find((c) => c.id === s.child).quality)}）`);
 
+/** 花色短名：现在的 id，加上改名前的短名（别名形如“<旧短名><品种名>”的）。 */
+const shortsOf = (sp, c) => [c.id, ...(c.aliases ?? []).filter((a) => a.endsWith(sp.name) && a !== sp.name).map((a) => a.slice(0, -sp.name.length))];
 /** 本页搜索该出哪些花色：名字、别名、“花色短名 + 品种别名”里有一个匹配就算。返回 [[档次, 条目]…]，档次小的在前。 */
-const ENTRIES = COLORS.map(([sp, c]) => ({ sp, c, keys: [c.name, ...(c.aliases ?? []), ...(sp.aliases ?? []).map((a) => c.id + a)] }));
+const ENTRIES = COLORS.map(([sp, c]) => ({ sp, c, keys: [c.name, ...(c.aliases ?? []), ...shortsOf(sp, c).flatMap((x) => (sp.aliases ?? []).map((a) => x + a))] }));
 const searchModel = (q) => ENTRIES.map((e) => [matchScore(e.keys, norm(q)), e]).filter(([s]) => s >= 0).sort((a, b) => a[0] - b[0]);
 
 // ---------- 读页面上画出来的东西 ----------
@@ -1172,6 +1174,37 @@ test('改名的明确用例：雏菊的旧花色 id“香槟”、旧名“香�
   // 本页搜索：搜旧名，出来的是新名
   await findBox(page).fill('香槟雏菊');
   await expect(hits(page).locator('button.chip .t')).toHaveText(['淡粉雏菊']);
+  expect(errors).toEqual([]);
+});
+
+test('改名的明确用例：紫罗兰“黑绒”→“雾绒”、大花马齿苋“炽霞”→“绮霞”，旧 id、旧名、旧搜索词都落到新名', async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const [spId, oldId, newId, OLD, NEW, olds] of [
+    ['紫罗兰', '黑绒', '雾绒', '黑绒紫罗兰', '雾绒紫罗兰', ['黑绒紫罗兰']],
+    ['大花马齿苋', '炽霞', '绮霞', '炽霞大花马齿苋', '绮霞大花马齿苋', ['炽霞大花马齿苋', '炽霞马齿苋']],
+  ]) {
+    const [sp, c] = byName.get(NEW);
+    expect([sp.id, c.id, c.aliases], NEW).toEqual([spId, newId, [OLD]]);
+    expect(byName.has(OLD), `${OLD} 不再是花色的正名`).toBe(false);
+    for (const p of [{ species: spId, color: oldId }, { flower: OLD }, { flower: NEW }, { species: spId, color: newId }]) {
+      await page.goto(url(p));
+      await expectShowing(page, sp, c);
+      await expect(answer(page).locator('h2 a[data-item]'), JSON.stringify(p)).toHaveAttribute('data-item', NEW);
+      await expect(answer(page).locator('.ttl > .lab:not(.why)')).toHaveText(`${sp.name} · 金品 · 又名 ${OLD}`);
+      await expect(answer(page).locator('.pn.on').first()).toHaveAttribute('data-color', newId);
+      await expect(answer(page).locator('.dish img')).toHaveAttribute('src', `assets/items/${encodeURIComponent(NEW)}.webp`);
+      expect(await brokenImages(page, '#answer')).toEqual([]);
+    }
+    // 品种图里没有旧 id 的节点
+    await page.goto(url({ species: spId }));
+    await expect(charts(page).locator(`button.pn[data-color="${newId}"]`).first()).toBeVisible();
+    await expect(charts(page).locator(`button.pn[data-color="${oldId}"]`)).toHaveCount(0);
+    // 本页搜索：旧名、旧搜索词出来的是新名；新名直接也搜得到
+    for (const q of [...olds, NEW]) {
+      await findBox(page).fill(q);
+      await expect(hits(page).locator('button.chip .t'), q).toHaveText([NEW]);
+    }
+  }
   expect(errors).toEqual([]);
 });
 

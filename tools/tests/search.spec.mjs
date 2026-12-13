@@ -262,6 +262,39 @@ test('改名的明确用例：搜旧名“香槟雏菊”得到“淡粉雏菊�
   expect(errors).toEqual([]);
 });
 
+test('花色改了正名：搜旧名“黑绒紫罗兰”“炽霞大花马齿苋”得到新名的花，新名直接也搜得到', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(HOST);
+  for (const [OLD, NEW, spId, cid] of [['黑绒紫罗兰', '雾绒紫罗兰', '紫罗兰', '雾绒'], ['炽霞大花马齿苋', '绮霞大花马齿苋', '大花马齿苋', '绮霞']]) {
+    const sp = flowers.find((s) => s.id === spId);
+    expect(sp.colors.find((c) => c.id === cid)?.name, `${spId} 的花色 ${cid}`).toBe(NEW);
+    expect(allTitles.has(OLD), `${OLD} 不再是任何东西的名字`).toBe(false);
+    for (const q of [OLD, NEW]) {
+      await box(page).fill(q);
+      // 花卉组：去花色页，网址里是新的花色 id
+      const flower = hit(page, '花卉', NEW);
+      await expect(flower, q).toHaveCount(1);
+      await expect(flower).toHaveAttribute('href', `flowers.html?species=${encodeURIComponent(spId)}&color=${encodeURIComponent(cid)}`);
+      // 物品组：弹新名的小卡
+      const item = hit(page, '物品', NEW);
+      await expect(item, q).toHaveCount(1);
+      await expect(item).toHaveAttribute('data-item', NEW);
+      // 结果里显示的都是新名
+      await expect(results(page).locator('.res .t', { hasText: OLD })).toHaveCount(0);
+    }
+    await box(page).fill(OLD);
+    await hit(page, '物品', NEW).click();
+    await expect(page.locator('dialog.itemcard h2')).toHaveText(NEW);
+    await page.keyboard.press('Escape');
+  }
+  // 品种别名 + 改名前的短名（“炽霞马齿苋”）也照旧搜得到
+  for (const q of ['炽霞马齿苋', '绮霞马齿苋']) {
+    await box(page).fill(q);
+    await expect(hit(page, '花卉', '绮霞大花马齿苋'), q).toHaveCount(1);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('星屿改了名：搜旧名找到新名的岛；“陶罐之屿”现在是塔法 12 号岛的正式名', async ({ page }) => {
   const errors = watchErrors(page);
   const islandAt = (rid, no) => regions.find((r) => r.id === rid).islands.find((is) => is.no === no);

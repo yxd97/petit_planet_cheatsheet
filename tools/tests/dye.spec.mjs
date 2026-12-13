@@ -845,6 +845,14 @@ test('网址：别名换成全名；乱写的参数回落到合理的默认，�
   await page.goto(flowerUrl('香槟雏菊'));
   await expect(fx(page).locator('h2 a[data-item]')).toHaveText('淡粉雏菊');
   expect(params(page)).toEqual({ flower: '淡粉雏菊' });
+  // 两朵金品改了正名：旧名、旧的“短名 + 品种别名”都换成新名；新名照旧
+  for (const [q, item, color] of [['黑绒紫罗兰', '雾绒紫罗兰', '青色'], ['雾绒紫罗兰', '雾绒紫罗兰', '青色'],
+    ['炽霞大花马齿苋', '绮霞大花马齿苋', '橙色'], ['炽霞马齿苋', '绮霞大花马齿苋', '橙色'], ['绮霞大花马齿苋', '绮霞大花马齿苋', '橙色']]) {
+    expect(entry.get(item)?.color, item).toBe(color);
+    await page.goto(flowerUrl(q));
+    await expect(fx(page).locator('h2 a[data-item]'), q).toHaveText(item);
+    expect(params(page), q).toEqual({ flower: item });
+  }
   for (const qs of ['hair=粉', 'hair=金色', 'flower=月季', 'flower=不存在', 'hair=%E7%B2%89%E8', 'flower=%', 'foo=1', 'hair=&flower=', 'route=mix&pair=白色+粉色']) {
     await page.goto(`dye.html?${qs}`);
     await ready(page);

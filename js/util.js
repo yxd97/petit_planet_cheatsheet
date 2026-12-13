@@ -66,6 +66,17 @@ export function aliasMap(names, ...types) {
 }
 
 /**
+ * 花色的“短名 + 品种别名”写法（如“白马齿苋”）。spAliases 默认是品种自己的 aliases。
+ * 短名是花色 id；花色改过名时也带改名前的短名（花色别名里形如“<旧短名><品种名>”的，如“炽霞大花马齿苋”→“炽霞”），
+ * 所以“炽霞马齿苋”这样的旧写法也认。全站搜索、花卉图鉴页、染发页共用。
+ */
+export function shortNameKeys(sp, c, spAliases = sp.aliases ?? []) {
+  const shorts = new Set([c.id]);
+  for (const a of c.aliases ?? []) if (a.length > sp.name.length && a.endsWith(sp.name)) shorts.add(a.slice(0, -sp.name.length));
+  return [...shorts].flatMap((s) => spAliases.map((a) => s + a));
+}
+
+/**
  * 输入框的文字变了就调 fn。输入法组字期间（compositionstart 到 compositionend）不调，
  * 免得拼音还没上屏就按拼音过滤、闪出“没有找到”；组字结束后调一次。
  */
