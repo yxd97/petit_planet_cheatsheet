@@ -1,35 +1,14 @@
 {
   "hair_colors": ["白色", "红色", "粉色", "紫色", "蓝色", "青色", "绿色", "黄色", "橙色", "黑色"],
+  "counts": {"普通": 30, "蓝": 3, "紫": 2, "金": 1},
   "rules": [
-    {"id": "概率", "text": "选定色系后，6 个具体发色各有 1/6 的概率。", "source": {"refs": "dying/single-color.jpg"}},
-    {"id": "混染", "text": "横竖各选一种，两种花各放 30 朵，交叉格就是能染的色系。", "source": {"refs": "dying/mixing.jpg"}},
-    {"id": "同色替换", "text": "用同色的基础花替换，仍是 30 朵。", "example": {"from": "红朱顶红", "to": "红帝王花"}, "source": {"refs": "dying/mixing.jpg"}}
-  ],
-  "by_hair": [
-    {"hair": "白色", "preferred": [{"item": "白雏菊", "count": 30}], "alternatives": [{"item": "白百合", "count": 30}], "more_combos": [], "source": {"refs": "dying/single-color.jpg"}},
-    {"hair": "红色", "preferred": [{"item": "红朱顶红", "count": 30}], "alternatives": [{"item": "瑰茶帝王花", "count": 3}], "more_combos": [], "source": {"refs": "dying/single-color.jpg"}},
-    {"hair": "粉色", "preferred": [{"item": "粉月季", "count": 30}], "alternatives": [{"item": "淡粉雏菊", "count": 3}], "more_combos": [], "source": {"refs": "dying/single-color.jpg"}},
-    {"hair": "紫色", "preferred": [{"item": "紫帝王花", "count": 30}], "alternatives": [{"item": "黑绒月季", "count": 2}, {"item": "黑绒百合", "count": 2}, {"item": "紫霞百合", "count": 3}, {"item": "紫霞月季", "count": 3}], "more_combos": [], "source": {"refs": "dying/single-color.jpg"}},
-    {"hair": "蓝色", "preferred": [{"item": "蓝月季", "count": 30}], "alternatives": [{"item": "淡蓝风铃草", "count": 3}], "more_combos": [], "source": {"refs": "dying/single-color.jpg"}},
-    {"hair": "青色", "preferred": [{"item": "青百合", "count": 30}], "alternatives": [{"item": "堇紫雏菊", "count": 2}], "more_combos": [], "source": {"refs": "dying/single-color.jpg"}},
-    {"hair": "绿色", "preferred": [{"item": "绿向日葵", "count": 30}], "alternatives": [{"item": "青夏雏菊", "count": 3}], "more_combos": [], "source": {"refs": "dying/single-color.jpg"}},
-    {"hair": "黄色", "preferred": [{"item": "黄雏菊", "count": 30}], "alternatives": [{"item": "奶黄月季", "count": 3}], "more_combos": [], "source": {"refs": "dying/single-color.jpg"}},
-    {"hair": "橙色", "preferred": [{"item": "白雏菊", "count": 30}, {"item": "黄雏菊", "count": 30}], "alternatives": [{"item": "橘朱顶红", "count": 30}, {"item": "炽霞帝王花", "count": 2}], "more_combos": [], "source": {"refs": "dying/single-color.jpg"}},
-    {"hair": "黑色", "preferred": [{"item": "紫帝王花", "count": 30}, {"item": "黄向日葵", "count": 30}], "alternatives": [{"item": "嫣紫小丽花", "count": 2}], "more_combos": [[{"item": "紫帝王花", "count": 30}, {"item": "红帝王花", "count": 30}]], "source": {"refs": "dying/single-color.jpg"}}
+    {"id": "一份", "text": "一份颜色：同一种花放够朵数，普通花 30 朵、蓝品 3 朵、紫品 2 朵、金品 1 朵。每种花只供一种颜色。"},
+    {"id": "同一种花", "text": "一份里只能放同一种花，几种花凑不成一份。"},
+    {"id": "单色", "text": "单色染发：放一份要染的颜色。"},
+    {"id": "混色", "text": "混色染发：放两份不同的颜色，染出什么发色查混色表。"},
+    {"id": "概率", "text": "选定色系后，6 个具体发色各有 1/6 的概率。", "source": {"refs": "dying/single-color.jpg"}}
   ],
   "mixing": {
-    "count_each": 30,
-    "base": [
-      {"color": "白色", "item": "白雏菊"},
-      {"color": "红色", "item": "红朱顶红"},
-      {"color": "粉色", "item": "粉月季"},
-      {"color": "紫色", "item": "紫帝王花"},
-      {"color": "蓝色", "item": "蓝月季"},
-      {"color": "青色", "item": "青百合"},
-      {"color": "绿色", "item": "绿向日葵"},
-      {"color": "黄色", "item": "黄向日葵"},
-      {"color": "橙色", "item": "橘朱顶红"}
-    ],
     "pairs": [
       {"colors": ["白色", "红色"], "hair": "粉色"},
       {"colors": ["白色", "粉色"], "hair": "橙色"},
@@ -71,22 +50,18 @@
     "source": {"refs": "dying/mixing.jpg"}
   },
   "by_flower": [
-    {"item": "粉紫罗兰", "flower_color": "粉色", "single": {"hair": "粉色", "count": 30, "basis": "同色互换"}, "mix": {"basis": "同色互换"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/粉紫罗兰", "refs": "dying/mixing.jpg"}, "uncertain": true, "uncertain_note": "flower_color：按花名算粉色，还没在游戏里确认"},
-    {"item": "青百合", "flower_color": "青色", "single": {"hair": "青色", "count": 30, "basis": "图上写明"}, "mix": {"basis": "图上写明"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/青百合", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"]}},
-    {"item": "白雏菊", "flower_color": "白色", "single": {"hair": "白色", "count": 30, "basis": "图上写明"}, "mix": {"basis": "图上写明"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/白雏菊", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"]}},
-    {"item": "淡粉雏菊", "flower_color": null, "single": {"hair": "粉色", "count": 3, "basis": "图上写明"}, "mix": null, "source": {"refs": "dying/single-color.jpg"}},
-    {"item": "黄雏菊", "flower_color": "黄色", "single": {"hair": "黄色", "count": 30, "basis": "图上写明"}, "mix": {"basis": "图上写明"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/黄雏菊", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"]}},
-    {"item": "红帝王花", "flower_color": "红色", "single": {"hair": "红色", "count": 30, "basis": "同色互换"}, "mix": {"basis": "图上写明"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/红帝王花", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"]}},
-    {"item": "紫帝王花", "flower_color": "紫色", "single": {"hair": "紫色", "count": 30, "basis": "图上写明"}, "mix": {"basis": "图上写明"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/紫帝王花", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"]}},
-    {"item": "红朱顶红", "flower_color": "红色", "single": {"hair": "红色", "count": 30, "basis": "图上写明"}, "mix": {"basis": "图上写明"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/红朱顶红", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"]}},
-    {"item": "橘朱顶红", "flower_color": "橙色", "single": {"hair": "橙色", "count": 30, "basis": "图上写明"}, "mix": {"basis": "图上写明"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/橘朱顶红", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"]}},
-    {"item": "黄向日葵", "flower_color": "黄色", "single": {"hair": "黄色", "count": 30, "basis": "同色互换"}, "mix": {"basis": "图上写明"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/黄向日葵", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"]}},
-    {"item": "绿向日葵", "flower_color": "绿色", "single": {"hair": "绿色", "count": 30, "basis": "图上写明"}, "mix": {"basis": "图上写明"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/绿向日葵", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"]}},
-    {"item": "粉月季", "flower_color": "粉色", "single": {"hair": "粉色", "count": 30, "basis": "图上写明"}, "mix": {"basis": "图上写明"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/粉月季", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"]}},
-    {"item": "紫霞百合", "flower_color": null, "single": {"hair": "紫色", "count": 3, "basis": "游戏里确认"}, "mix": null, "source": {"wiki": "https://wiki.biligame.com/xbgd/紫霞百合"}},
-    {"item": "紫霞月季", "flower_color": null, "single": {"hair": "紫色", "count": 3, "basis": "按花色推测"}, "mix": null, "source": {"wiki": "https://wiki.biligame.com/xbgd/紫霞月季"}},
-    {"item": "黑绒月季", "flower_color": null, "single": {"hair": "紫色", "count": 2, "basis": "图上写明"}, "mix": null, "source": {"refs": "dying/single-color.jpg"}},
-    {"item": "蓝月季", "flower_color": "蓝色", "single": {"hair": "蓝色", "count": 30, "basis": "图上写明"}, "mix": {"basis": "图上写明"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/蓝月季", "refs": ["dying/single-color.jpg", "dying/mixing.jpg"]}},
-    {"item": "青月季", "flower_color": "青色", "single": {"hair": "青色", "count": 30, "basis": "同色互换"}, "mix": {"basis": "同色互换"}, "source": {"wiki": "https://wiki.biligame.com/xbgd/青月季", "refs": "dying/mixing.jpg"}}
+    {"item": "青月季", "color": "青色", "count": 30, "source": {"wiki": "https://wiki.biligame.com/xbgd/青月季", "refs": "dying/native-flowers.jpg"}},
+    {"item": "紫霞月季", "color": "紫色", "count": 3, "source": {"wiki": "https://wiki.biligame.com/xbgd/紫霞月季", "refs": "dying/native-flowers.jpg"}},
+    {"item": "黑绒月季", "color": "紫色", "count": 2, "source": {"wiki": "https://wiki.biligame.com/xbgd/黑绒月季", "refs": ["dying/native-flowers.jpg", "dying/single-color.jpg"]}},
+    {"item": "白雏菊", "color": "白色", "count": 30, "source": {"wiki": "https://wiki.biligame.com/xbgd/白雏菊", "refs": ["dying/native-flowers.jpg", "dying/single-color.jpg"]}},
+    {"item": "黄雏菊", "color": "黄色", "count": 30, "source": {"wiki": "https://wiki.biligame.com/xbgd/黄雏菊", "refs": ["dying/native-flowers.jpg", "dying/single-color.jpg"]}},
+    {"item": "淡粉雏菊", "color": "粉色", "count": 3, "source": {"wiki": "https://wiki.biligame.com/xbgd/淡粉雏菊", "refs": ["dying/native-flowers.jpg", "dying/single-color.jpg"]}},
+    {"item": "紫霞百合", "color": "紫色", "count": 3, "source": {"wiki": "https://wiki.biligame.com/xbgd/紫霞百合", "refs": "dying/native-flowers.jpg"}},
+    {"item": "红朱顶红", "color": "红色", "count": 30, "source": {"wiki": "https://wiki.biligame.com/xbgd/红朱顶红", "refs": ["dying/native-flowers.jpg", "dying/single-color.jpg"]}},
+    {"item": "橘朱顶红", "color": "橙色", "count": 30, "source": {"wiki": "https://wiki.biligame.com/xbgd/橘朱顶红", "refs": ["dying/native-flowers.jpg", "dying/single-color.jpg"]}},
+    {"item": "炽霞帝王花", "color": "橙色", "count": 2, "source": {"wiki": "https://wiki.biligame.com/xbgd/炽霞帝王花", "refs": ["dying/native-flowers.jpg", "dying/single-color.jpg"]}},
+    {"item": "嫣紫小丽花", "color": "黑色", "count": 2, "source": {"wiki": "https://wiki.biligame.com/xbgd/嫣紫小丽花", "refs": ["dying/explore-flowers.jpg", "dying/single-color.jpg"]}},
+    {"item": "粉紫罗兰", "color": "紫色", "count": 30, "source": {"wiki": "https://wiki.biligame.com/xbgd/粉紫罗兰", "refs": "dying/explore-flowers.jpg"}},
+    {"item": "黑绒紫罗兰", "color": "青色", "count": 1, "source": {"wiki": "https://wiki.biligame.com/xbgd/黑绒紫罗兰", "refs": "dying/explore-flowers.jpg"}}
   ]
 }
