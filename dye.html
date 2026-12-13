@@ -16,18 +16,25 @@
   <section class="db-top">
     <h1><span class="hl">染发</span></h1>
     <form class="db-find" role="search">
-      <label class="search"><span class="ic"><svg aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" id="dy-q" autocomplete="off" enterkeyhint="search" placeholder="花名，如 淡粉雏菊" aria-label="搜索花名"></label>
+      <label class="search"><span class="ic"><svg aria-hidden="true"><use href="#i-search"/></svg></span><input type="search" id="dy-q" autocomplete="off" enterkeyhint="search" placeholder="查一朵花，如 淡粉雏菊" aria-label="查一朵花"></label>
     </form>
     <div class="db-hits" id="dy-hits" aria-live="polite" hidden></div>
+    <section class="dy-fx" id="dy-flower" hidden></section>
   </section>
 
-  <section class="sec dy-query" aria-label="查询">
-    <ul class="chips dy-hairs" id="dy-hairs" aria-label="发色"></ul>
-    <div id="dy-out"></div>
+  <section class="sec dy-how" id="dy-how" aria-labelledby="h-how" hidden></section>
+
+  <section class="sec dy-pick" aria-labelledby="h-pick">
+    <h2 id="h-pick">染什么颜色</h2>
+    <div class="dy-row">
+      <div class="dy-hairs" id="dy-hairs" role="group" aria-label="发色"></div>
+      <div class="dy-seg" id="dy-seg" role="group" aria-label="路线" hidden></div>
+    </div>
   </section>
 
-  <section class="sec" id="dy-mix" aria-labelledby="h-mix" hidden></section>
-  <section class="sec" id="dy-rules" aria-labelledby="h-rules" hidden></section>
+  <section class="sec dy-out" id="dy-out" aria-label="怎么染" hidden></section>
+
+  <section class="sec dy-mix" id="dy-mix" aria-label="混色表" hidden></section>
 </main>
 </body>
 </html>

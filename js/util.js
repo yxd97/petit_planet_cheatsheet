@@ -120,7 +120,7 @@ export function reveal(spans, { smooth = false } = {}) {
 // 显示给玩家时把字段名换成中文，映射只写在这里。
 const FIELD_NAMES = {
   recipes: '配方', origin: '来源', parents: '亲本', paragraphs: '段落', stamina: '体力', quality: '品质', name: '名称',
-  flower_color: '花的颜色',
+  color: '颜色',
 };
 
 /** uncertain_note 显示用的文字：开头和“；”后面的字段名换成中文。 */

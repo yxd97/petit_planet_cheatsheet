@@ -6,7 +6,7 @@
   --hair-white:#FFFFFF; --hair-red:#E39A8E; --hair-pink:#F2C2CC; --hair-purple:#C4B3DA; --hair-blue:#9FBAE0;
   --hair-cyan:#98D0CB; --hair-green:#AACD98; --hair-yellow:#F0D36E; --hair-orange:#F1B27C; --hair-black:#3F4450;
 }
-.hd{width:12px;height:12px;border-radius:8px;flex:none;border:1.5px solid var(--ink);background:var(--hc,var(--fill))}
+.hd{display:inline-block;width:12px;height:12px;border-radius:8px;flex:none;border:1.5px solid var(--ink);background:var(--hc,var(--fill))}
 .hd[data-hair="白色"]{--hc:var(--hair-white)}
 .hd[data-hair="红色"]{--hc:var(--hair-red)}
 .hd[data-hair="粉色"]{--hc:var(--hair-pink)}
@@ -19,59 +19,96 @@
 .hd[data-hair="黑色"]{--hc:var(--hair-black)}
 
 .page.dy{gap:48px}
+.dy .sec{gap:16px}
 @media (max-height:480px){.page.dy{padding-top:24px}} /* 手机横屏：少留点顶部空白 */
 
-/* ---------- 发色选择、搜索结果 ---------- */
-.dy-hairs .chip{padding:4px 8px}
-.dy-hairs .hd{width:16px;height:16px}
+/* ---------- 页头：搜索结果、查一朵花的结果 ---------- */
 .db-hits .chip{justify-content:flex-start;padding:4px 12px 4px 4px}
 .db-hits .chip img{width:32px;height:32px;flex:none}
 .db-hits .dy-more{padding-top:8px}
-#dy-out:empty{display:none}
-
-/* ---------- 结果：倒查是“单染”“混染”两块，横屏并排、竖屏上下排；正查是一朵花 ---------- */
-.dy-res{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-items:start}
-@media (orientation:landscape) and (min-width:720px){
-  .dy-res:not(.dy-flower){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:72px}
-}
-.dy-flower{gap:24px;max-width:800px}
-.dy-flower h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.dy-flower .dish img{width:48px;height:48px}
-.dy-list{display:flex;flex-direction:column;gap:16px}
-.dy-line,.dy-eg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px}
-.dy-k{font-weight:500}
-.dy-plus{color:var(--sub)}
-.dy-names{padding-left:16px}
-.dy-eg{padding-left:16px}
-.dy-eg .lnk{font-weight:500}
-/* 行内的花名链接不到 44px 高：和 site.css 的 .rows li > a 一样，用透明伪元素把点击范围撑到 44×44 */
-.dy-line > a.lnk,.dy-eg > a.lnk{position:relative}
-.dy-line > a.lnk::after,.dy-eg > a.lnk::after{content:"";position:absolute;inset:min(0px,calc(50% - 22px))}
-.dy-swap .why,.dy-names .why{flex-basis:100%}
-
-/* 要杂交的花：一行一个按钮，点了在下面展开路线图 */
-.dy-named{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.dy-tog{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 0;border-radius:12px;text-align:left;font-weight:500}
-.dy-tog .pc{width:40px;height:40px}
-.dy-tog .pc img{width:32px;height:32px}
-.dy-tog > .ic:last-child{transition:transform .15s}
-.dy-tog[aria-expanded="true"] > .ic:last-child{transform:rotate(180deg)}
-.dy-tog:hover .nm,.dy-tog:hover .lnk,.dy-tog[aria-expanded="true"] .nm{background:var(--hl)}
-.dy-tog[aria-expanded="true"] .nm{font-weight:700}
-.dy-route{flex-basis:100%;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:8px 0 16px}
-.dy-route .trees{max-width:100%}
-@media (prefers-reduced-motion:reduce){.dy-tog > .ic:last-child{transition:none}}
-
-/* 栏名 + 内容（正查的几栏、倒查里各颜色能用的花） */
+.dy-fx{flex-basis:100%;display:flex;flex-direction:column;gap:24px;max-width:800px;padding-top:8px}
+.dy-fx .head > .pc{width:56px;height:56px;border-radius:28px}
+.dy-fx .head > .pc img{width:44px;height:44px}
+.dy-fx h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.dy-sum{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.dy-sum b{font-weight:700}
+.dy-cl{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+/* 栏名 + 内容 */
 .dy-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:start}
 .dy-dl dt{font-size:14px;color:var(--sub);white-space:nowrap;line-height:44px}
 .dy-dl dd{min-width:0}
-.dy-dl dd > .none{display:block;line-height:44px}
-.dy-pools{padding-top:8px}
-.dy-with li{column-gap:8px}
+.dy-dl dd > .none{line-height:44px}
 .dy-h{gap:8px}
+.dy-mx li{display:flex;align-items:center;gap:8px;min-height:44px}
+.dy-mx .dy-pt{display:inline-flex;align-items:center;gap:8px;width:64px;font-weight:500}
+.dy-mx li > .ic{color:var(--sub)}
+.dy-tog{gap:8px}
+.dy-tog > .ic,.dy-mix-tog > .ic:last-child{color:var(--sub);transition:transform .15s}
+.dy-tog[aria-expanded="true"] > .ic,.dy-mix-tog[aria-expanded="true"] > .ic:last-child{transform:rotate(180deg)}
+.dy-dl .dy-route{padding-top:16px}
 
-/* ---------- 混染表：行、列是花的颜色，格子是发色 ---------- */
+/* ---------- 怎么算：朵数的标签跟在“一份”那句后面排，放不下时折行 ---------- */
+.dy-qs .tag{gap:8px;padding:4px 8px;margin:4px 4px 0 0;vertical-align:middle}
+.dy-qs .qd[data-q="普通"]{background:var(--white)} /* 普通的色点是占位底色，放在同色的标签上看不出来：用白底 */
+@media (orientation:landscape) and (min-width:720px){
+  .dy-rules{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 32px;max-width:none}
+  .dy-rules li{align-items:center}
+  .dy-rules li:first-child{flex-basis:100%}
+  .dy-qs .tag{margin-top:0}
+  .dy-qs{margin-left:12px}
+}
+
+/* ---------- 选发色、路线切换：竖屏 5 × 2，下面是路线切换；横屏一行 10 个，路线切换在右边（放不下时换到下一行） ---------- */
+.dy-row{display:flex;flex-direction:column;gap:24px}
+.dy-hairs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:560px}
+.dy-hc{flex-direction:column;gap:4px;min-height:64px;padding:8px 4px;text-align:center}
+.dy-hc .hd{width:20px;height:20px;border-radius:10px}
+.dy-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:560px}
+.dy-seg .chip{min-height:48px;box-shadow:inset 0 0 0 1.5px var(--dot)}
+.dy-seg .chip[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.dy-seg .chip:disabled{cursor:default;background:transparent;color:var(--sub)}
+@media (orientation:landscape) and (min-width:720px){
+  .dy-row{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:16px 48px}
+  .dy-hairs{grid-template-columns:repeat(10,64px);max-width:none}
+  .dy-seg{width:336px}
+}
+
+/* ---------- 结果 ---------- */
+.dy-rh{display:flex;flex-direction:column;gap:4px}
+.dy-rh h2,.dy-part > h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dy-grps{display:flex;flex-direction:column;gap:32px}
+.dy-grp{display:flex;flex-direction:column;gap:12px}
+.dy-qh{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500}
+.dy-qh .cnt{font-weight:700}
+/* 一朵花一格；展开的路线图占一整行，排在这朵花所在的那一行下面（dense：后面的花回填这一行的空位） */
+.dy-fis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));grid-auto-flow:row dense;gap:8px 12px}
+.dy-fi{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;font-weight:500;text-align:left;border-radius:12px}
+.dy-fi .pc{width:40px;height:40px;border-radius:20px}
+.dy-fi .pc img{width:32px;height:32px}
+.dy-fi .nm{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.dy-fi[aria-expanded="true"] .lnk{border-bottom-color:transparent;background:var(--hl);padding:0 4px;margin:0 -4px;font-weight:700}
+@media (hover:hover){.dy-fi:hover .lnk{background:var(--hl)}}
+.dy-fis > .dy-route{grid-column:1/-1;padding:16px;margin-bottom:8px;border:1.5px dashed var(--sub);border-radius:12px}
+.dy-route{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0}
+.dy-route .trees{max-width:100%}
+.dy-links{display:flex;flex-wrap:wrap;gap:0 24px}
+.dy-grp > .why{margin-top:-4px}
+.dy-out > .dy-note{margin-top:16px}
+/* 混色：组合竖屏两列，横屏一行排开；选了组合后两份横屏并排，竖屏上下排 */
+.dy-combos{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr))}
+.dy-combo{justify-content:flex-start;white-space:nowrap}
+.dy-pair{display:inline-flex;align-items:center}
+.dy-pair .hd + .hd{margin-left:-4px}
+.dy-parts{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-items:start;margin-top:32px}
+.dy-part{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (orientation:landscape) and (min-width:720px){
+  .dy-combos{display:flex}
+  .dy-parts{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:72px}
+}
+@media (prefers-reduced-motion:reduce){.dy-tog > .ic,.dy-mix-tog > .ic:last-child{transition:none}}
+
+/* ---------- 混色表：行、列是颜色，格子是发色 ---------- */
+.dy-mix-tog{gap:8px;align-self:flex-start}
 .dy-table th,.dy-table td{padding:8px 12px;text-align:center;vertical-align:middle}
 .dy-table thead th{color:var(--sub)}
 .dy-table tbody th{text-align:right;color:var(--sub)}

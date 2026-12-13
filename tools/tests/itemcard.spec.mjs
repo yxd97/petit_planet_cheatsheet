@@ -261,67 +261,64 @@ test('花色和花卉品种的小卡能跳到花卉页', async ({ page }) => {
 const dye = read('dye');
 const dyeOf = new Map(dye.by_flower.map((e) => [e.item, e]));
 
-test('花的小卡有“染发”一栏：单染的发色和朵数，点了到染发页正查这朵花', async ({ page }) => {
+test('花的小卡有“染发”一栏：供的颜色和一份几朵，点了到染发页查这朵花', async ({ page }) => {
   const errors = watchErrors(page);
-  for (const id of ['淡粉雏菊', '红向日葵', '嫣紫小丽花']) {
-    const { single } = dyeOf.get(id);
+  for (const [id, text] of [['淡粉雏菊', '粉色 · 3 朵'], ['红向日葵', '红色 · 30 朵'], ['嫣紫小丽花', '黑色 · 2 朵'], ['香槟美人蕉', '橙色 · 1 朵']]) {
     await page.goto('about:blank');
     await page.goto(`${HOST}${hash(id)}`);
     // 紧跟在“花卉”后面
     await expect(card(page).locator('dt').nth(1), id).toHaveText('染发');
     const link = field(page, '染发').getByRole('link');
-    await expect(link).toHaveText(`${single.hair} · ${single.count} 朵`);
+    await expect(link).toHaveText(text);
     await expect(link).toHaveAttribute('href', `dye.html?flower=${encodeURIComponent(id)}`);
     await expectHitArea(link);
-    await expect(field(page, '染发').locator('.tag.warn')).toHaveCount(0);
-    await expect(field(page, '染发').locator('.dye-basis'), `${id}：依据是${dyeOf.get(id).single.basis}，不写`).toHaveCount(0);
+    // 不写依据，不标待确认
+    await expect(field(page, '染发')).toHaveText(text);
+    await expect(field(page, '染发').locator('.tag.warn, .lab')).toHaveCount(0);
   }
   await field(page, '染发').getByRole('link').click();
   await expect(page).toHaveURL(/\/dye\.html\?/);
-  expect(params(page)).toEqual({ flower: '嫣紫小丽花' });
-  await expect(page.locator('#dy-out h2 a[data-item]')).toHaveText('嫣紫小丽花');
+  expect(params(page)).toEqual({ flower: '香槟美人蕉' });
+  await expect(page.locator('#dy-flower h2 a[data-item]')).toHaveText('香槟美人蕉');
   expect(errors).toEqual([]);
 });
 
-test('“染发”一栏：蓝品花都有（图上没点名、按花色推测出来的也有），写单染的发色和朵数；依据是按花色推测、游戏里确认的照字面写出来', async ({ page }, info) => {
+test('“染发”一栏：全部花都有，写供的颜色和朵数；朵数按 items.json 的品质对 counts', async ({ page }, info) => {
   test.skip(info.project.name !== '电脑横屏', '逐个对照数据，和视口无关');
+  test.setTimeout(90_000);
   const errors = watchErrors(page);
-  // 独立口径：items.json 里品质为蓝的花，都要有这一栏
-  const blue = items.filter((it) => it.category === '花' && it.quality === '蓝');
-  expect(blue.length).toBeGreaterThan(5);
+  // 独立口径：items.json 里类别为花的物品，每一个都要有这一栏；朵数从它自己的品质推
+  const all = items.filter((it) => it.category === '花');
+  expect(all).toHaveLength(93);
   await page.goto(HOST);
-  for (const it of blue) {
-    const { single } = dyeOf.get(it.id) ?? {};
-    expect(single?.count, it.id).toBe(3);
+  for (const it of all) {
+    const e = dyeOf.get(it.id);
+    expect(e, it.id).toBeTruthy();
+    expect(e.count, it.id).toBe(dye.counts[it.quality]);
     await page.evaluate((h) => { location.hash = h; }, hash(it.id));
     await expect(card(page).locator('h2'), it.id).toContainText(it.name);
     const link = field(page, '染发').getByRole('link');
-    await expect(link, it.id).toHaveText(`${single.hair} · 3 朵`);
+    await expect(link, it.id).toHaveText(`${e.color} · ${dye.counts[it.quality]} 朵`);
     await expect(link).toHaveAttribute('href', `dye.html?flower=${encodeURIComponent(it.id)}`);
-    // 依据：按花色推测、游戏里确认照字面写在后面；图上写明的不写
-    const basis = dyeOf.get(it.id).single.basis;
-    if (['按花色推测', '游戏里确认'].includes(basis)) await expect(field(page, '染发').locator('.dye-basis'), it.id).toHaveText(basis);
-    else await expect(field(page, '染发').locator('.dye-basis'), it.id).toHaveCount(0);
   }
-  // 三种依据在蓝品里都有（图上点名的、紫霞百合、其余推测的）
-  expect(new Set(blue.map((it) => dyeOf.get(it.id).single.basis))).toEqual(new Set(['图上写明', '游戏里确认', '按花色推测']));
   expect(errors).toEqual([]);
 });
 
-test('“染发”一栏：待确认的带标签和原因；没有资料的花（含金品）、不是花的物品不显示这一栏', async ({ page }) => {
+test('“染发”一栏：待确认的带标签和原因（改数据模拟）；数据里没有的花、花卉品种、不是花的物品不显示这一栏', async ({ page }) => {
   const errors = watchErrors(page);
-  const pv = dyeOf.get('粉紫罗兰');
-  expect(pv.uncertain).toBe(true);
+  const note = 'color：测试用的原因';
+  await page.route('**/data/dye.json', async (route) => {
+    const data = await (await route.fetch()).json();
+    Object.assign(data.by_flower.find((e) => e.item === '粉紫罗兰'), { uncertain: true, uncertain_note: note });
+    data.by_flower = data.by_flower.filter((e) => e.item !== '白雏菊');
+    await route.fulfill({ json: data });
+  });
   await page.goto(`${HOST}${hash('粉紫罗兰')}`);
+  await expect(field(page, '染发').getByRole('link')).toHaveText('紫色 · 30 朵');
   await expect(field(page, '染发').locator('.tag.warn')).toHaveText('待确认');
-  await expect(field(page, '染发').locator('.lab')).toHaveText(uncertainText(pv.uncertain_note));
-  await expect(field(page, '染发')).not.toContainText('flower_color');
-  const flowers = items.filter((it) => it.category === '花');
-  const gold = flowers.find((it) => it.quality === '金' && !dyeOf.has(it.id));
-  // 没有条目的：没点名的紫品（蓝品现在都有条目）
-  expect(flowers.filter((it) => it.quality === '蓝').every((it) => dyeOf.has(it.id))).toBe(true);
-  const none = flowers.find((it) => it.quality === '紫' && !dyeOf.has(it.id));
-  for (const id of [gold.id, none.id, '紫罗兰（品种）', '番茄']) {
+  await expect(field(page, '染发').locator('.lab')).toHaveText(uncertainText(note));
+  await expect(field(page, '染发').locator('.lab')).toHaveText('颜色：测试用的原因');
+  for (const id of ['白雏菊', '紫罗兰（品种）', '番茄']) {
     await page.goto('about:blank');
     await page.goto(`${HOST}${hash(id)}`);
     await expect(card(page).locator('h2')).toContainText(byId.get(id).name);

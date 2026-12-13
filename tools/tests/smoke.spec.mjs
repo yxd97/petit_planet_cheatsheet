@@ -272,7 +272,7 @@ test('首页有 6 个板块入口：菜谱、花卉、星海、染发、杂交�
 
 // ---------- 数据库页的统一页头 ----------
 
-const DB_PAGES = [['recipes.html', '菜谱', '搜索菜谱'], ['flowers.html', '花卉图鉴', '搜索花色'], ['starsea.html', '星海', '特产搜索'], ['dye.html', '染发', '搜索花名']];
+const DB_PAGES = [['recipes.html', '菜谱', '搜索菜谱'], ['flowers.html', '花卉图鉴', '搜索花色'], ['starsea.html', '星海', '特产搜索'], ['dye.html', '染发', '查一朵花']];
 
 for (const [name, title, label] of DB_PAGES) {
   test(`${name} 的页头：标题和本页搜索框，宽屏并成一行，手机竖屏上下排`, async ({ page }) => {
