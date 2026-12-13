@@ -98,6 +98,21 @@ test('搜别名能搜到这道菜', async ({ page }) => {
   await expect(cards(page).locator('.nm', { hasText: new RegExp(`^${ALIAS.r.name}$`) })).toHaveCount(1);
 });
 
+test('梦幻海胆丛林筵：食材 4 项，最后一项是“海胆 需金色”；搜“海胆”能搜到这道菜', async ({ page }) => {
+  const errors = watchErrors(page);
+  const r = recipes.find((x) => x.name === '梦幻海胆丛林筵');
+  expect(r.slots.map((s) => s.need)).toEqual(['蔬菜', '水果', '土豆', '金色海胆']);
+  await page.goto(q(r.name));
+  const slots = field(page, '食材').locator('li');
+  await expect(slots).toHaveCount(4);
+  await expect(slots.nth(3).locator('.lnk')).toHaveText('海胆');
+  await expect(slots.nth(3)).toContainText('需金色');
+  await page.goto('recipes.html');
+  await page.getByRole('searchbox', { name: '搜索菜谱' }).fill('海胆');
+  await expect(cards(page).locator('.nm', { hasText: /^梦幻海胆丛林筵$/ })).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test('搜不到时写“没有找到”，清空后恢复全部', async ({ page }) => {
   await page.goto('recipes.html');
   const box = page.getByRole('searchbox', { name: '搜索菜谱' });

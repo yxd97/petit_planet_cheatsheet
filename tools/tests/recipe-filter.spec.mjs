@@ -109,6 +109,20 @@ test.describe('菜谱筛选（纯函数）', () => {
     expect(actual({ mat: '海鱼', qual: '蓝', mode: '必需' })).toEqual([]);
   });
 
+  test('梦幻海胆丛林筵：4 个槽位，最后一个是金色海胆（在游戏里确认过）；筛“海胆 + 金”筛得到', () => {
+    const slots = slotsOf('梦幻海胆丛林筵');
+    expect(slots.map((s) => s.need)).toEqual(['蔬菜', '水果', '土豆', '金色海胆']);
+    // 可选食材照现有规则：海胆里品质正好是金色的物品
+    const gold = items.filter((it) => it.kind === '物品' && it.quality === '金' && (it.id === '海胆' || it.groups.includes('海胆'))).map((it) => it.id);
+    expect(gold.length).toBeGreaterThan(0);
+    expect(slots[3]).toEqual({ need: '金色海胆', group: '海胆', quality: '金', count: 1, options: gold });
+    expect(actual({ mat: '海胆', qual: '金', mode: '必需' })).toEqual(['梦幻海胆丛林筵']);
+    expect(actual({ mat: '海胆', qual: '金', mode: '可放' })).toContain('梦幻海胆丛林筵');
+    expect(actual({ mat: '海胆', mode: '必需' })).toContain('梦幻海胆丛林筵');
+    // 紫色海胆放不进要求金色的槽位
+    expect(actual({ mat: '海胆', qual: '紫', mode: '可放' })).not.toContain('梦幻海胆丛林筵');
+  });
+
   test('各档品质：两种口径下，选了某一档的结果都在“不限稀有度”的结果里', () => {
     for (const { id: mat } of idx.materials) {
       const all = actual({ mat });
