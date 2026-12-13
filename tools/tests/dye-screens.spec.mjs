@@ -16,6 +16,11 @@ const ORANGE_MIX = 'dye.html?hair=%E6%A9%99%E8%89%B2&route=mix';
 
 const SHOTS = [
   ['1-刚打开-首屏', 'dye.html', null],
+  ['1-刚打开-360x800-首屏', 'dye.html', async (page) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.reload();
+    await page.locator('#dy-hairs .chip').first().waitFor();
+  }],
   ['2-橙色单色-展开炽橙向日葵', 'dye.html?hair=%E6%A9%99%E8%89%B2', expand('炽橙向日葵')],
   ['3-橙色混色-选组合', ORANGE_MIX, null],
   ['4-橙色混色-白色加粉色', `${ORANGE_MIX}&pair=%E7%99%BD%E8%89%B2+%E7%B2%89%E8%89%B2`, null],
@@ -43,6 +48,7 @@ const SHOTS = [
 for (const [label, url, act] of SHOTS) {
   test(`截图 染发 ${label}`, async ({ page }, info) => {
     test.skip(!DIR, '没有设 SHOTS_DIR');
+    test.skip(label.includes('360x800') && info.project.name !== '手机竖屏', '360 宽的手机只在手机竖屏的模拟里截');
     await page.goto(url);
     await page.locator('h1').first().waitFor();
     if (url.startsWith('dye.html')) await page.locator('#dy-hairs .chip').first().waitFor();

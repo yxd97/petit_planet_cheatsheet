@@ -117,6 +117,44 @@ test('打开页面：标题、查一朵花、怎么算（rules 除“概率”�
   expect(errors).toEqual([]);
 });
 
+/** “怎么算”第一条：四个朵数标签每一行几个（从上到下），打勾图标和句子首行的中线差多少。 */
+const readTags = (page) => page.locator('#dy-how .dy-rules > li').first().evaluate((li) => {
+  const rows = [];
+  for (const t of li.querySelectorAll('.dy-qs .tag')) {
+    const top = Math.round(t.getBoundingClientRect().top);
+    const row = rows.find((r) => Math.abs(r.top - top) < 4);
+    if (row) row.n++; else rows.push({ top, n: 1 });
+  }
+  rows.sort((a, b) => a.top - b.top);
+  const range = document.createRange();
+  range.selectNodeContents(li.querySelector('.dy-rt'));
+  const line = range.getClientRects()[0];
+  const ic = li.querySelector('.ic').getBoundingClientRect();
+  return { rows: rows.map((r) => r.n), offset: Math.round(Math.abs((ic.top + ic.height / 2) - (line.top + line.height / 2))) };
+});
+
+test('怎么算：四个朵数标签作为一组换行（一行四个，或 2 + 2，不出现孤零零一个一行）；打勾图标对齐句子首行', async ({ page }, info) => {
+  const sizes = [page.viewportSize(), ...(info.project.name === '手机竖屏' ? [{ width: 360, height: 800 }, { width: 320, height: 568 }] : [])];
+  for (const vp of sizes) {
+    await page.setViewportSize(vp);
+    await page.goto('dye.html');
+    await ready(page);
+    const { rows, offset } = await readTags(page);
+    info.annotations.push({ type: '标签', description: `${vp.width}×${vp.height}：${rows.join(' + ')}，图标偏 ${offset}px` });
+    expect([[4], [2, 2]], `${vp.width}×${vp.height}：标签排成 ${rows.join(' + ')}`).toContainEqual(rows);
+    expect(offset, `${vp.width}×${vp.height}：图标和句子首行的中线差`).toBeLessThanOrEqual(3);
+    for (const li of await page.locator('#dy-how .dy-rules > li').all()) {
+      const o = await li.evaluate((el) => {
+        const r = document.createRange(); r.selectNodeContents(el.querySelector('.dy-rt'));
+        const line = r.getClientRects()[0]; const ic = el.querySelector('.ic').getBoundingClientRect();
+        return Math.abs((ic.top + ic.height / 2) - (line.top + line.height / 2));
+      });
+      expect(o, `${vp.width}×${vp.height}：每条的图标对齐首行`).toBeLessThanOrEqual(3);
+    }
+    await expectNoHScroll(page);
+  }
+});
+
 test('“概率”一句：选了发色后写在结果下面（单色、混色都有），查一朵花时不写', async ({ page }) => {
   const text = dye.rules.find((r) => r.id === '概率').text;
   for (const url of [hairUrl('橙色'), hairUrl('橙色', { route: 'mix' }), hairUrl('橙色', { route: 'mix', pair: '白色 粉色' })]) {
@@ -172,7 +210,7 @@ test('10 种发色 × 两条路线、36 个组合的两份：和另算的一致'
     await expect(page.locator('#dy-seg .chip')).toHaveText([`单色${refCount(hair)} 种花`, `混色${pairs.length} 种组合`]);
     await expect(seg(page, 'single')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#dy-seg .chip:disabled')).toHaveCount(0);
-    await expect(out(page).locator('h2')).toHaveText(`给够一份${hair}`);
+    await expect(out(page).locator('h2')).toHaveText(`放一份${hair}`);
     expect(await readPortion(out(page)), `${hair}：单色`).toEqual(refPortion(hair));
     // 混色：先列组合，没选时没有两份
     await seg(page, 'mix').click();
@@ -356,7 +394,7 @@ async function expectFlower(page, item) {
   await expect(pressed(page)).toHaveCount(0);
   await expect(page.locator('#dy-seg')).toBeHidden();
   await expect(out(page)).toBeHidden();
-  await expect(fx(page).locator('.dy-sum'), item).toHaveText(`${QNAME[q]}${e.count} 朵给够一份${e.color}`);
+  await expect(fx(page).locator('.dy-sum'), item).toHaveText(`${QNAME[q]}放够${e.count} 朵是一份${e.color}`);
   await expect(fx(page).locator('dt'), item).toHaveText(['单色', '混色', ...(q !== '普通' ? ['杂交'] : [])]);
   const single = field(page, '单色').getByRole('link');
   await expect(single).toHaveText(e.color);
@@ -386,7 +424,7 @@ test('查一朵花：93 朵都和另算的一致', async ({ page }, info) => {
 test('查一朵花：写死的锚（淡粉雏菊配白色 → 橙色……；嫣紫小丽花没有混色搭配）；普通、蓝、紫、金品各一朵', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(flowerUrl('淡粉雏菊'));
-  await expect(fx(page).locator('.dy-sum')).toHaveText('蓝品3 朵给够一份粉色');
+  await expect(fx(page).locator('.dy-sum')).toHaveText('蓝品放够3 朵是一份粉色');
   const rows = field(page, '混色').locator('li');
   await expect(rows).toHaveText(['配白色橙色', '配红色橙色', '配紫色红色', '配蓝色紫色', '配青色紫色', '配绿色橙色', '配黄色橙色', '配橙色红色']);
   await expect(rows.first().getByRole('link')).toHaveAttribute('href', `dye.html?hair=${enc('橙色')}&route=mix&pair=${enc('白色')}+${enc('粉色')}`);

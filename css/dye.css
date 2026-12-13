@@ -47,15 +47,18 @@
 .dy-tog[aria-expanded="true"] > .ic,.dy-mix-tog[aria-expanded="true"] > .ic:last-child{transform:rotate(180deg)}
 .dy-dl .dy-route{padding-top:16px}
 
-/* ---------- 怎么算：朵数的标签跟在“一份”那句后面排，放不下时折行 ---------- */
-.dy-qs .tag{gap:8px;padding:4px 8px;margin:4px 4px 0 0;vertical-align:middle}
+/* ---------- 怎么算：“一份”那条后面是四个朵数标签，作为一组排（.dy-qs）：句子后面放得下就在同一行，放不下整组另起一行；
+   一行放不下四个时按两个一对（.dy-qp）折成 2 + 2。图标和句子的首行对齐（都靠上） ---------- */
+.dy-rules p{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 16px;min-width:0}
+.dy-qs{display:flex;flex-wrap:wrap;gap:4px 8px}
+/* 手机竖屏：规则之间收紧一点，标签折成两行后 10 个发色和收起的混色表仍在第一屏 */
+@media (max-width:599px){.dy-rules{gap:8px}}
+.dy-qp{display:flex;gap:8px}
+.dy-qs .tag{gap:8px;padding:4px 8px}
 .dy-qs .qd[data-q="普通"]{background:var(--white)} /* 普通的色点是占位底色，放在同色的标签上看不出来：用白底 */
 @media (orientation:landscape) and (min-width:720px){
-  .dy-rules{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 32px;max-width:none}
-  .dy-rules li{align-items:center}
+  .dy-rules{flex-direction:row;flex-wrap:wrap;gap:12px 32px;max-width:none}
   .dy-rules li:first-child{flex-basis:100%}
-  .dy-qs .tag{margin-top:0}
-  .dy-qs{margin-left:12px}
 }
 
 /* ---------- 选发色、路线切换：竖屏 5 × 2，下面是路线切换；横屏一行 10 个，路线切换在右边（放不下时换到下一行） ---------- */

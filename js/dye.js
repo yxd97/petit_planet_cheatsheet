@@ -1,6 +1,6 @@
 // 染发页（数据库页）。从上到下：
 // 1. 页头：标题、查一朵花的搜索框、搜索结果（#dy-hits）、查一朵花的结果（#dy-flower）：
-//    标题行“蓝品 3 朵 给够一份 粉色”，下面是单色、混色（配哪种颜色混出什么，一行一个）、杂交（看路线）。里面的发色是链接，点了查那个发色。
+//    标题行“蓝品 放够 3 朵是一份 粉色”，下面是单色、混色（配哪种颜色混出什么，一行一个）、杂交（看路线）。里面的发色是链接，点了查那个发色。
 // 2. 怎么算（#dy-how）：rules 里除“概率”外的几条（一份、单色、混色），打勾清单，“一份”那条下面是 counts 画的朵数标签。
 // 3. 染什么颜色：10 个发色按钮（#dy-hairs，竖屏 5 × 2，横屏一行），选了发色出路线切换（#dy-seg）：“单色 N 种花 | 混色 M 种组合”，
 //    某条路线是 0 时那一边禁用，写“没有”。
@@ -120,14 +120,14 @@ function segHtml(hair) {
 function hairView() {
   const { hair, route, pair } = q;
   if (route === 'single') {
-    return `<div class="dy-rh"><h2><span>给够一份</span>${hdName(hair)}</h2><p class="lab">任选一种花，同一种放够数量</p></div>${portionHtml(hair, 3)}${NOTE}`;
+    return `<div class="dy-rh"><h2><span>放一份</span>${hdName(hair)}</h2><p class="lab">任选一种花，放够朵数</p></div>${portionHtml(hair, 3)}${NOTE}`;
   }
   const on = pair?.join(' ');
   const combos = mixFor(idx, hair).map((p) => `<button class="chip dy-combo" type="button" data-pair="${esc(p.join(' '))}" aria-pressed="${p.join(' ') === on}">
     <span class="dy-pair">${hd(p[0])}${hd(p[1])}</span><span class="t">${esc(p.join(' + '))}</span></button>`).join('');
   const parts = pair ? `<div class="dy-parts">${pair.map((c, i) => `<section class="dy-part" aria-label="${i ? '第二份' : '第一份'}">
     <h3><span>${i ? '第二份' : '第一份'}：</span>${hdName(c)}</h3>${portionHtml(c, 4)}</section>`).join('')}</div>` : '';
-  return `<div class="dy-rh"><h2><span>两份颜色混出</span>${hdName(hair)}</h2><p class="lab">选一个组合，两种颜色各给够一份</p></div>
+  return `<div class="dy-rh"><h2><span>两份颜色混出</span>${hdName(hair)}</h2><p class="lab">选一个组合，两种颜色各放一份</p></div>
     <div class="chips dy-combos" role="group" aria-label="颜色组合">${combos}</div>${parts}${NOTE}`;
 }
 
@@ -159,7 +159,7 @@ function flowerView(item) {
     rows.push(['杂交', `<button class="go dy-tog" ${t.attrs}><span class="lnk">看路线</span>${icon('down')}</button>${t.region}`]);
   }
   const sum = f.color
-    ? `<p class="dy-sum"><span>${esc(qText(c.quality))}</span><b class="hl">${esc(f.count)} 朵</b><span>给够一份</span><span class="dy-cl">${hdName(f.color)}</span></p>`
+    ? `<p class="dy-sum"><span>${esc(qText(c.quality))}</span><span>放够</span><b class="hl">${esc(f.count)} 朵</b><span>是一份</span><span class="dy-cl">${hdName(f.color)}</span></p>`
     : `<p class="lab">${esc(qText(c.quality))}</p>`;
   return `<div class="head">${pc(c, 44)}
       <div class="ttl"><h2 tabindex="-1">${itemLink(c.name)}${c.uncertain || f.uncertain ? WARN : ''}</h2>${sum}${
@@ -173,9 +173,11 @@ function flowerView(item) {
 function ruleHtml(r) {
   const m = r.text.match(/^(.+?)(\s*=\s*|：)/);
   const body = m ? `<b class="hl">${esc(m[1])}</b>${esc(r.text.slice(m[1].length))}` : esc(r.text);
-  // 标签跟在句子后面排（行内），放不下时折到下一行：手机上比另起两行矮，10 个发色和混色表才放得进第一屏
-  const tags = r.id === '一份' ? ` <span class="dy-qs">${QUALITIES.filter((x) => x in dye.counts).map((x) =>
-    `<span class="tag"><span class="qd" data-q="${esc(x)}"></span>${esc(`${qText(x)} ${dye.counts[x]} 朵`)}</span>`).join(' ')}</span>` : '';
+  // 四个标签是一组：句子后面放得下就跟在同一行，放不下整组另起一行；一行放不下四个时两个一对折成 2 + 2
+  const tag = (x) => `<span class="tag"><span class="qd" data-q="${esc(x)}"></span>${esc(`${qText(x)} ${dye.counts[x]} 朵`)}</span>`;
+  const qs = QUALITIES.filter((x) => x in dye.counts);
+  const tags = r.id === '一份' ? `<span class="dy-qs">${[qs.slice(0, 2), qs.slice(2)].filter((p) => p.length)
+    .map((p) => `<span class="dy-qp">${p.map(tag).join('')}</span>`).join('')}</span>` : '';
   return `<li data-rule="${esc(r.id)}">${icon('check')}<p><span class="dy-rt">${body}</span>${tags}</p></li>`;
 }
 
