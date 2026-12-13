@@ -37,12 +37,12 @@
       "additionalProperties": false
     },
     "rules": {
-      "description": "给玩家看的机制说明，一条一句。一份 / 同一种花 / 单色 / 混色 是本站写的，不带 source；概率 是染发图上的原话，带 source。",
+      "description": "给玩家看的机制说明，一条一句短话。一份 / 单色 / 混色 是本站写的，不写朵数（朵数见 counts），不带 source；概率 是染发图上的原话，带 source。",
       "type": "array",
       "items": {
         "type": "object",
         "properties": {
-          "id": { "description": "一份 / 同一种花 / 单色 / 混色 / 概率。", "$ref": "common.schema.json#/$defs/id" },
+          "id": { "description": "一份 / 单色 / 混色 / 概率。", "$ref": "common.schema.json#/$defs/id" },
           "text": { "type": "string", "minLength": 1 },
           "source": { "$ref": "common.schema.json#/$defs/source" }
         },

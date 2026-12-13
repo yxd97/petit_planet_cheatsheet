@@ -351,6 +351,14 @@ class ValidateDataTest(unittest.TestCase):
             {"item": "朝颜矮牵牛", "color": "粉色", "count": 3, "source": {"refs": "dying/explore-flowers.jpg"}}))
         self.assert_fails("dye.json（花色=朝颜矮牵牛）", "品质是 None")
 
+    def test_dye_example_rules(self):
+        # 示例和正式数据同一套规则：三条短句（不写朵数）+ 带来源的“概率”
+        rules = json.loads((self.data / "dye.json").read_text(encoding="utf-8"))["rules"]
+        self.assertEqual([r["id"] for r in rules], ["一份", "单色", "混色", "概率"])
+        self.assertEqual([r["id"] for r in rules if "source" in r], ["概率"])
+        for r in rules[:3]:
+            self.assertFalse(any(ch.isdigit() for ch in r["text"]), r["text"])
+
     def test_dye_rule_source(self):
         # “概率”带来源；来源照通用约定，写错字段也查得出来
         self.edit("dye", lambda d: next(r for r in d["rules"] if r["id"] == "概率").update(source={"img": "x.jpg"}))
