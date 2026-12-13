@@ -3,7 +3,9 @@
 用法：python tools/test_validate_data.py   （需要 jsonschema）
 每次调用校验脚本都有 60 秒超时。
 """
+import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -14,6 +16,9 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1]
 EXAMPLES = SITE / "data" / "examples"
 SCRIPT = SITE / "tools" / "validate_data.py"
+_spec = importlib.util.spec_from_file_location("validate_data", SCRIPT)
+vd = importlib.util.module_from_spec(_spec)  # 直接测里面的小函数（is_site_data）
+_spec.loader.exec_module(vd)
 
 
 def run(data_dir, *extra):
@@ -424,6 +429,32 @@ class ValidateDataTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("跳过“每个花色都有染发条目”的检查", out)
         self.assert_fails("缺少花色：", extra=("--dye-complete",))
+
+    def test_dye_complete_by_default_on_site_data(self):
+        # 不带 --data-dir：校验正式数据，默认就查染发条目齐全，不打印跳过的提示
+        r = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        out = r.stdout + r.stderr
+        self.assertEqual(r.returncode, 0, out)
+        self.assertNotIn("跳过“每个花色都有染发条目”的检查", out)
+
+    def test_is_site_data(self):
+        # 是不是正式数据目录：正斜杠、反斜杠、大小写、相对路径都认；别的目录不算
+        site_data = SITE / "data"
+        self.assertTrue(vd.is_site_data(site_data))
+        self.assertTrue(vd.is_site_data(str(site_data).replace("\\", "/")))
+        self.assertTrue(vd.is_site_data(str(site_data).replace("/", "\\")))
+        if sys.platform == "win32":
+            self.assertTrue(vd.is_site_data(str(site_data).upper()))
+        cwd = os.getcwd()
+        try:
+            os.chdir(SITE)
+            self.assertTrue(vd.is_site_data("data"))
+            self.assertTrue(vd.is_site_data("./data/"))
+            self.assertFalse(vd.is_site_data("data/examples"))
+        finally:
+            os.chdir(cwd)
+        self.assertFalse(vd.is_site_data(EXAMPLES))
+        self.assertFalse(vd.is_site_data(self.data))
 
     def test_dye_without_flowers_skips(self):
         (self.data / "flowers.json").unlink()

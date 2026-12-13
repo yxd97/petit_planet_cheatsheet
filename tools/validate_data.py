@@ -35,6 +35,7 @@
 """
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -338,6 +339,12 @@ def check_assets(d, assets_dir, rep, notes):
         rep.err("sources.json assets", f"文件没有记来源：assets/{p}")
 
 
+def is_site_data(data_dir):
+    """data_dir 是不是正式数据目录 site/data（相对路径按当前目录算；Windows 上不分大小写、正反斜杠）。"""
+    norm = lambda p: os.path.normcase(str(Path(p).resolve()))
+    return norm(data_dir) == norm(SITE / "data")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="校验 site/data 下的数据文件")
     ap.add_argument("--data-dir", type=Path, default=SITE / "data")
@@ -346,7 +353,7 @@ def main(argv=None):
     ap.add_argument("--dye-complete", action="store_true",
                     help="查 flowers.json 的每个花色在 dye.json 里都有染发条目（校验 site/data 时默认就查）")
     args = ap.parse_args(argv)
-    dye_complete = args.dye_complete or args.data_dir.resolve() == (SITE / "data").resolve()
+    dye_complete = args.dye_complete or is_site_data(args.data_dir)
     sys.stdout.reconfigure(encoding="utf-8")  # Windows 控制台默认编码打不出中文
 
     schemas, registry = load_schemas(SITE / "data" / "schema")
