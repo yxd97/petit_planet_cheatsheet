@@ -1201,6 +1201,27 @@ test('四种视口：各种状态下不横向滚动；发色按钮、路线切�
   expect(errors).toEqual([]);
 });
 
+test('按宽度扫：刚打开、选了发色（单色、混色选了组合）都不横向滚动', async ({ page }, info) => {
+  test.skip(info.project.name !== '手机横屏', '用手机的模拟、换尺寸看，一种视口跑一次就够');
+  test.setTimeout(90_000);
+  const sizes = [...Array.from({ length: 16 }, (_, i) => [700 + i * 4, 390]), [320, 568], [360, 800], [390, 844], [768, 1024], [1024, 768], [1280, 800]];
+  const bad = [];
+  for (const [w, h] of sizes) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const url of ['dye.html', hairUrl('橙色'), hairUrl('橙色', { route: 'mix', pair: '白色 粉色' })]) {
+      await page.goto(url);
+      await ready(page);
+      const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth,
+        rows: new Set([...document.querySelectorAll('#dy-hairs .chip')].map((c) => Math.round(c.getBoundingClientRect().top))).size }));
+      if (m.sw > w || m.iw !== w) bad.push(`${w}×${h} ${decodeURIComponent(url)}：scrollWidth ${m.sw}，innerWidth ${m.iw}`);
+      // 排法不变：横屏宽 720 起一行 10 个，别的是 5 × 2
+      const want = w > h && w >= 720 ? 1 : 2;
+      if (m.rows !== want) bad.push(`${w}×${h} ${decodeURIComponent(url)}：发色排成 ${m.rows} 行，应是 ${want} 行`);
+    }
+  }
+  expect(bad).toEqual([]);
+});
+
 test('排列：发色竖屏 5 × 2、横屏一行 10 个；两份横屏并排、竖屏上下排（第一份在前）', async ({ page }) => {
   await page.goto(hairUrl('橙色', { route: 'mix', pair: '白色 粉色' }));
   const vp = page.viewportSize();

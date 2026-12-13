@@ -72,7 +72,7 @@
 .dy-seg .chip:disabled{cursor:default;background:transparent;color:var(--sub)}
 @media (orientation:landscape) and (min-width:720px){
   .dy-row{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:16px 48px}
-  .dy-hairs{grid-template-columns:repeat(10,64px);max-width:none}
+  .dy-hairs{grid-template-columns:repeat(10,minmax(0,64px));max-width:none;min-width:0} /* 一行 10 格，720～735 宽时格子比 64px 窄一点，不撑宽页面 */
   .dy-seg{width:336px}
 }
 
