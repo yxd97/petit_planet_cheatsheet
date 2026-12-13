@@ -4,6 +4,7 @@
     python tools/validate_data.py                     # 校验 site/data
     python tools/validate_data.py --check-assets      # 另查图标文件
     python tools/validate_data.py --data-dir data/examples --assets-dir <目录>
+    python tools/validate_data.py --data-dir <全量数据的副本> --dye-complete   # 别的目录也查染发条目齐全
 
 依赖：jsonschema（pip install jsonschema；建虚拟环境的步骤见 README.md 的“数据”一节）。
 有问题时打印每一条问题（哪个文件、哪条记录、什么问题），退出码 1；没问题退出码 0。
@@ -25,6 +26,8 @@
 5. 染发（dye.json）：发色是固定的 10 种、按固定顺序；混色表的 36 对两两组合齐全、不重复
    （A×B 和 B×A 只写一次，所以对称），没有同色配同色；机制说明的 id 不重复；花色条目不重复；
    每个花色的朵数等于 counts 里它的品质对应的数（品质不明的报错）。
+   flowers.json 的每个花色在 by_flower 里都有一条：校验 site/data（默认的 --data-dir）时查；
+   别的目录（如 data/examples，示例只摘了十几条）默认不查、打印提示，加 --dye-complete 才查。
    朵数是正整数、颜色是 10 种发色之一、counts 正好四种品质，由 schema 查。
 6. --check-assets：每道菜（dishes/<菜谱 id>）、每个品种（flowers/<品种 id>）、每个花色（items/<花色全名>）
    的图标必须存在；其他物品没有图标不算错，但 has_icon 为 true 的物品必须有图标，有图标的物品 has_icon 必须为 true；
@@ -246,8 +249,8 @@ def check_prices(d, rep):
             rep.err(w, f"buy_what 为“种子”的只能是作物，这个物品的类别是 {x.get('category')}")
 
 
-def check_dye(d, rep, notes):
-    """染发：schema 查不了的组合约束。"""
+def check_dye(d, rep, notes, complete):
+    """染发：schema 查不了的组合约束。complete：每个花色都要有条目（正式数据查；示例数据只有几条，不查）。"""
     dye = d.get("dye")
     if dye is None:
         return
@@ -290,6 +293,17 @@ def check_dye(d, rep, notes):
         elif e["count"] != dye["counts"][q]:
             rep.err(ew, f"{q}品一份是 {dye['counts'][q]} 朵（counts），这里写 {e['count']} 朵")
 
+    if quality is None:
+        return
+    if not complete:
+        notes.append("不是 site/data（如示例数据），跳过“每个花色都有染发条目”的检查；要查加 --dye-complete")
+        return
+    have = {e["item"] for e in dye["by_flower"]}
+    for f in flowers:
+        for c in f["colors"]:
+            if c["name"] not in have:
+                rep.err(f"{w}.by_flower", f"缺少花色：{c['name']}（flowers.json 的每个花色都要有一条）")
+
 
 def check_assets(d, assets_dir, rep, notes):
     def need_file(where, rel):
@@ -329,7 +343,10 @@ def main(argv=None):
     ap.add_argument("--data-dir", type=Path, default=SITE / "data")
     ap.add_argument("--assets-dir", type=Path, default=SITE / "assets")
     ap.add_argument("--check-assets", action="store_true", help="另查图标文件是否齐全、是否都记了来源")
+    ap.add_argument("--dye-complete", action="store_true",
+                    help="查 flowers.json 的每个花色在 dye.json 里都有染发条目（校验 site/data 时默认就查）")
     args = ap.parse_args(argv)
+    dye_complete = args.dye_complete or args.data_dir.resolve() == (SITE / "data").resolve()
     sys.stdout.reconfigure(encoding="utf-8")  # Windows 控制台默认编码打不出中文
 
     schemas, registry = load_schemas(SITE / "data" / "schema")
@@ -352,7 +369,7 @@ def main(argv=None):
 
     check_refs(d, rep, notes)
     check_prices(d, rep)
-    check_dye(d, rep, notes)
+    check_dye(d, rep, notes, dye_complete)
     if args.check_assets:
         check_assets(d, args.assets_dir, rep, notes)
 

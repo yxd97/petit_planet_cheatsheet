@@ -512,6 +512,7 @@
 python tools/validate_data.py                       # 校验 data/
 python tools/validate_data.py --check-assets        # 另查图标
 python tools/validate_data.py --data-dir data/examples
+python tools/validate_data.py --data-dir <目录> --dye-complete   # 别的目录也查染发条目齐全（见第 7 条）
 python tools/test_validate_data.py                  # 校验脚本自测
 ```
 
@@ -534,7 +535,7 @@ python tools/test_validate_data.py                  # 校验脚本自测
 4. 一种作物是菜谱槽位的大类（如“百香果”）时，它的每个形态的 `groups` 都要包含它。形态按名字认：类别为 `作物`、id 以这种作物的 id 结尾（如 `瘦小百香果`、`梦幻果王百香果`）。
 5. 写了 `cook_warning` 的物品不能在任何食材大类里（`groups` 为空），也不能是菜谱槽位的可选食材。
 6. 物品价格（`price`）：大类（`kind` 为 `大类`）不能有 `price`；只写上面列出的四个键；数都是正整数（`24.0` 这种写法也不收）；`sell_stars` 正好三个、从 1 星到 3 星不减；`buy` 和 `buy_what` 成对出现；`sell` 和 `sell_stars` 不同时写；`buy_what` 为 `种子` 的只能是作物。
-7. 染发（`dye.json`）：`hair_colors` 是固定的 10 种、按固定顺序；`mixing.pairs` 的 36 对齐全，没有重复（反过来写的也算重复），没有同色配同色；`rules` 的 `id` 不重复；`by_flower` 不重复，用到的花色都是 `flowers.json` 的花色全名；每条的 `count` 等于 `counts` 里这朵花的品质对应的数（品质不明的报错）。朵数是正整数、`color` 是 10 种发色之一、`counts` 正好四种品质，由 schema 查。`flowers.json` 不在时跳过和它有关的检查。
+7. 染发（`dye.json`）：`hair_colors` 是固定的 10 种、按固定顺序；`mixing.pairs` 的 36 对齐全，没有重复（反过来写的也算重复），没有同色配同色；`rules` 的 `id` 不重复；`by_flower` 不重复，用到的花色都是 `flowers.json` 的花色全名；每条的 `count` 等于 `counts` 里这朵花的品质对应的数（品质不明的报错）。`flowers.json` 的每个花色在 `by_flower` 里都有一条，缺了报出是哪朵：校验 `data/`（默认目录）时查；用 `--data-dir` 指别的目录时（如 `data/examples`，示例只摘了十几条，不是全量）默认不查，打印一条提示，加 `--dye-complete` 才查。朵数是正整数、`color` 是 10 种发色之一、`counts` 正好四种品质，由 schema 查。`flowers.json` 不在时跳过和它有关的检查。
 8. `--check-assets`：每道菜、每个品种、每个花色的图标必须存在（路径见“图标路径”）；其他物品没有图标不算错，但 `has_icon` 为 `true` 的必须有文件、有文件的 `has_icon` 必须为 `true`；`sources.json` 的 `assets` 和 `site/assets` 下的文件一一对应。
 
 有错误时，每条错误打印一行（哪个文件、哪条记录、什么问题），退出码 1。

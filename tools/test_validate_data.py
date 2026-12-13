@@ -397,6 +397,34 @@ class ValidateDataTest(unittest.TestCase):
         code, out = run(self.data)
         self.assertEqual(code, 0, out)
 
+    def real_data_copy(self):
+        """正式数据（site/data 下的 json）复制一份，用来查“每个花色都有条目”（示例不是全量）。"""
+        real = self.tmp / "real"
+        real.mkdir()
+        for p in (SITE / "data").glob("*.json"):
+            shutil.copy(p, real / p.name)
+        return real
+
+    def test_dye_complete_missing_one(self):
+        real = self.real_data_copy()
+        code, out = run(real, "--dye-complete")
+        self.assertEqual(code, 0, out)
+        p = real / "dye.json"
+        d = json.loads(p.read_text(encoding="utf-8"))
+        d["by_flower"] = [e for e in d["by_flower"] if e["item"] != "白雏菊"]
+        p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        code, out = run(real, "--dye-complete")
+        self.assertNotEqual(code, 0, out)
+        self.assertIn("dye.json.by_flower：缺少花色：白雏菊", out)
+        self.assertEqual(out.count("缺少花色"), 1, out)
+
+    def test_dye_complete_skipped_on_examples(self):
+        # 示例只摘了十几条：默认不查齐全、打印提示；加 --dye-complete 就会报缺
+        code, out = run(self.data)
+        self.assertEqual(code, 0, out)
+        self.assertIn("跳过“每个花色都有染发条目”的检查", out)
+        self.assert_fails("缺少花色：", extra=("--dye-complete",))
+
     def test_dye_without_flowers_skips(self):
         (self.data / "flowers.json").unlink()
         code, out = run(self.data)
