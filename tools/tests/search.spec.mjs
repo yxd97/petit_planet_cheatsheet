@@ -135,7 +135,7 @@ test('攻略组：搜“丰硕”只到丰硕章，搜“奇异”到奇异章�
   await page.goto(HOST);
   const titles = async () => (await group(page, '攻略').locator('.res .t').allTextContents()).sort();
   await box(page).fill('丰硕');
-  // 章名不再算整篇的关键词：整篇那条不出
+  // 章名不在整篇的 keywords 里：整篇那条不出，只有章那一条
   expect(await titles()).toEqual(['丰硕']);
   await box(page).fill('奇异');
   expect(await titles()).toEqual(['奇异', LAYOUTER].sort());
