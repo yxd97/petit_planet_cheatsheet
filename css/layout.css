@@ -1,0 +1,24 @@
+/* 奇异作物布局器。格子的样子在 css/crop-plot.css。间距取 4 的整数倍。 */
+.page{gap:48px}
+.sec h2 .lab{font-weight:400;margin-left:12px}
+.ly-pick{margin-left:-4px}
+.ly-pick .chip{justify-content:flex-start;padding:4px 12px 4px 4px}
+.ly-pick .chip img{width:32px;height:32px;flex:none}
+
+.ly-size{display:flex;flex-wrap:wrap;gap:16px 48px}
+.ly-side{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.ly-side > label{font-size:16px;color:var(--ink);font-weight:500}
+.ly-num{width:96px}
+.ly-num input{width:100%}
+.ly-err{color:var(--ink)}
+.ly-err:empty{display:none}
+.ly-num:has(input[aria-invalid]){border-style:dashed}
+
+#ly-msg{font-weight:500}
+#ly-msg:empty{margin-top:-24px} /* 没有提示时不多占一份间距；不用 display:none，读屏才听得到后来写进去的提示 */
+/* 地很宽时：格子缩到 28px 不再缩，在这个范围里左右滑动，页面本身不横向滚动 */
+.ly-wrap{overflow-x:auto;min-width:0}
+.ly-wrap:empty{display:none}
+.ly-counts{display:flex;flex-wrap:wrap;gap:8px 32px}
+.ly-counts li{display:flex;align-items:center;gap:8px}
+.ly-ic img{width:32px;height:32px}

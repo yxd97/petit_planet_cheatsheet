@@ -1,0 +1,19 @@
+/* 作物种植网格（js/crop-plot.js 画的）：果王培育页的插图和奇异作物布局器共用。间距取 4 的整数倍。
+   普通格子白底蓝黑边；丰硕、奇异淡紫底；果王金色底、四格合成一块。角标在右上角。 */
+.cp-plot{--cs:44px;display:grid;grid-template-columns:repeat(var(--cols),var(--cs));grid-auto-rows:var(--cs);gap:4px;width:max-content}
+.cp-cell{position:relative;display:grid;place-items:center;min-width:0;border-radius:8px;border:1.5px solid var(--ink);background:var(--white)}
+.cp-cell img{width:88%;height:88%;object-fit:contain}
+.cp-cell.k-big,.cp-cell.k-odd{background:var(--q-purple)}
+.cp-cell.k-king{background:var(--mark)}
+.cp-cell.k-king img{width:80%;height:80%}
+.cp-cell.k-sprout{color:var(--sub)}
+/* 角标：白底圆圈，压在格子右上角，伸出去的部分落在格子间距里 */
+.cp-mark{position:absolute;top:-4px;right:-4px;width:20px;height:20px;display:grid;place-items:center;border-radius:10px;background:var(--white);border:1.5px solid var(--ink);color:var(--ink)}
+.cp-mark svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cp-mark svg.fill{fill:currentColor;stroke-width:1.5}
+@media (max-width:599px){
+  .cp-plot{--cs:40px}
+}
+/* 布局器：格子随宽度缩小，缩到 28px 不再缩，由外面的容器左右滑动 */
+.cp-plot.fluid{width:100%;grid-template-columns:repeat(var(--cols),minmax(28px,44px));grid-auto-rows:auto}
+.cp-plot.fluid .cp-cell{aspect-ratio:1;border-radius:8px}

@@ -1,0 +1,34 @@
+/* 果王培育页：标签切换三章；每章左边规则、右边插图（竖屏时上下排）。格子的样子在 css/crop-plot.css。间距取 4 的整数倍。 */
+.page{gap:32px}
+.cg-top{display:flex;flex-direction:column;gap:16px}
+.cg-top .chips{margin-left:-12px}
+/* 标签：和 .chip 按下的样子一样 */
+.chip[aria-selected="true"]{background:var(--white);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.chip[aria-selected="true"] .t{background:var(--hl);padding:0 4px;margin:0 -4px;font-weight:700}
+
+/* 图例：写一次，三章共用 */
+.cg-legend{display:flex;flex-direction:column;gap:12px}
+.cg-legend .cp-cell{width:36px;height:36px;flex:none}
+.cg-legend .legend{gap:12px 32px}
+
+.cg-ch{gap:48px}
+.cg-ch:focus-visible{outline-offset:8px}
+@media (orientation:landscape) and (min-width:720px){
+  .cg-ch{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+}
+.cg-rule{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.cg-rule .go{margin-top:4px}
+/* 小项：圆点开头 */
+.cg-sub{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cg-sub > li{position:relative;padding-left:16px}
+.cg-sub > li::before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:8px;background:var(--sub)}
+.cg-sub .cg-rule,.cg-sub > li{display:flex;flex-direction:column;align-items:flex-start}
+
+/* 插图：种下 → 可能长出。放不下一行时，“可能长出”折到下一行，箭头跟着它 */
+.cg-figs{display:flex;flex-direction:column;gap:40px;min-width:0}
+.cg-fig{display:flex;flex-direction:column;gap:12px}
+.cg-fig h3{font-size:16px;font-weight:500}
+.cg-pair{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 32px}
+.cg-side{display:flex;flex-direction:column;gap:8px}
+.cg-to{display:inline-flex;align-items:center;gap:4px;margin-left:-4px}
+.cg-side .cp-plot{padding:4px 4px 0 0;box-sizing:content-box} /* 右上角的角标伸出格子外，留出地方 */
