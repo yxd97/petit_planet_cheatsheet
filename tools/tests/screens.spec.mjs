@@ -43,6 +43,14 @@ const SHOTS = [
   ['小卡-蛋（买价）', card('蛋')],
   ['小卡-正直爱洁蟹（烹饪提示）', card('正直爱洁蟹')],
 
+  ['果王培育-奇异', url('crops', { section: '奇异' })],
+  ['果王培育-果王', url('crops', { section: '果王' })],
+  ['布局器-4种6x6', url('layout', { crops: '番茄,玉米,茄子,胡萝卜' })],
+  ['布局器-宽地', url('layout', { crops: '番茄,玉米,茄子,胡萝卜,草莓,土豆', length: '60', width: '4' }), FIRST],
+  ['布局器-不到4种', url('layout', { crops: '番茄,玉米' }), FIRST],
+  ['布局器-长填错', url('layout', { crops: '番茄,玉米,茄子,胡萝卜', length: '0' }), FIRST],
+  ['“攻略”菜单-展开', 'recipes.html', { ...FIRST, act: click('.nav-btn') }],
+
   ['菜谱-带品质', url('recipes', { q: '三色果米糕' }), FIRST],
   ['菜谱-没有固定槽位', url('recipes', { q: '奇迹盛宴丰年饭' }), FIRST],
   ['菜谱-待确认', url('recipes', { q: '梦幻蒜蓉海鲜咖' }), FIRST],

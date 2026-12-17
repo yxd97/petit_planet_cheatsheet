@@ -1,10 +1,14 @@
 // 测试共用的小工具。
 import { expect } from '@playwright/test';
 
-// 首页在前，后面按导航的顺序：数据库页（菜谱、花卉、星海、染发）、攻略页（杂交、果王）、关于
-export const PAGES = ['index.html', 'recipes.html', 'flowers.html', 'starsea.html', 'dye.html', 'breeding.html', 'crops.html', 'about.html'];
-/** 导航各项的文字，和 PAGES 去掉首页后一一对应。 */
-export const NAV_TEXT = ['菜谱', '花卉', '星海', '染发', '杂交', '果王', '关于'];
+// 首页在前，后面按导航的顺序：数据库页（菜谱、花卉、星海、染发）、“攻略”菜单里的页面（杂交、果王、布局器）、关于（在页脚）
+export const PAGES = ['index.html', 'recipes.html', 'flowers.html', 'starsea.html', 'dye.html', 'breeding.html', 'crops.html', 'layout.html', 'about.html'];
+/** 主导航里直接是链接的 4 项，和 PAGES 的第 2～5 项一一对应。 */
+export const NAV_TEXT = ['菜谱', '花卉', '星海', '染发'];
+/** “攻略”菜单里的 3 项，和 PAGES 的第 6～8 项一一对应。 */
+export const GUIDE_TEXT = ['花卉杂交', '果王培育', '奇异作物布局器'];
+/** 菜单里这三页的文件名。 */
+export const GUIDE_PAGES = PAGES.slice(5, 8);
 
 /**
  * 记下页面上的报错：控制台 error、脚本异常、HTTP 4xx/5xx、请求失败。

@@ -33,8 +33,8 @@ const RECIPE = recipes.find((r) => r.name === '三色果米糕') ?? recipes.find
 const COLORS = flowers.flatMap((s) => s.colors.map((c) => [s, c]));
 const [SP, COLOR] = COLORS.find(([, c]) => c.name === '黑绒月季')
   ?? COLORS.find(([s, c]) => c.quality === '紫' && routeFor(s, c.id).steps.length >= 2);
-// 全站搜索里除攻略外各组的标题
-const TITLES = new Set([...recipes.map((r) => r.name), ...items.map((it) => it.name),
+// 全站搜索里各组的标题（攻略组：整篇、每章、布局器）
+const TITLES = new Set([...guides.map((g) => g.title), ...guides.flatMap((g) => (g.sections ?? []).map((s) => s.id)), '奇异作物布局器', ...recipes.map((r) => r.name), ...items.map((it) => it.name),
   ...flowers.flatMap((s) => [s.name, ...s.colors.map((c) => c.name)]), ...regions.flatMap((r) => [r.name, ...r.islands.map((is) => is.name)])]);
 // 食材：竹笋（有获取途径）
 const FOOD = itemById.get('竹笋') ?? items.find((it) => it.category === '作物' && it.obtain.length);
@@ -130,7 +130,7 @@ test('首页点示例问题 → 点结果 → 看到答案（2 下以内）', { 
     await page.goto('index.html');
     await c.tap(asks.nth(i));
     await expect(box(page)).toHaveValue(q);
-    // 示例的关键词在搜索结果里有完全对得上的一条，排在第一条：名字就是它，或者它是某篇攻略的关键词（如“果王”→ 果王攻略）
+    // 示例的关键词在搜索结果里有完全对得上的一条，排在第一条：名字就是它（如“果王”→ 果王培育的“果王”一章），或者它是某篇攻略的关键词
     const first = home(page).locator('.results .res').first();
     const guide = guides.find((g) => g.keywords.includes(q));
     const exact = TITLES.has(q) ? q : guide?.title;

@@ -67,17 +67,39 @@ class ValidateDataTest(unittest.TestCase):
         self.edit("flowers", lambda d: d[0]["recipes"][0]["parents"].__setitem__(0, "金"))
         self.assert_fails("flowers.json（id=月季）配方 1", "花色 id 不存在：金")
 
+    # 单页攻略（花卉杂交）：示例里的第 2 篇
     def test_guide_cell_not_in_legend(self):
-        self.edit("guides", lambda d: d[0]["layouts"][0]["cells"][0].__setitem__(0, "奇异"))
-        self.assert_fails("guides.json（id=果王）布局“丰硕”", "格子里的代号不在图例里：奇异")
+        self.edit("guides", lambda d: d[1]["layouts"][0]["cells"][0].__setitem__(0, "奇异"))
+        self.assert_fails("guides.json（id=杂交）布局“中心加四角”", "格子里的代号不在图例里：奇异")
 
     def test_guide_rows_uneven(self):
-        self.edit("guides", lambda d: d[0]["layouts"][0]["cells"][0].append("A"))
-        self.assert_fails("guides.json（id=果王）布局“丰硕”", "各行的格子数不一样")
+        self.edit("guides", lambda d: d[1]["layouts"][0]["cells"][0].append("A"))
+        self.assert_fails("guides.json（id=杂交）布局“中心加四角”", "各行的格子数不一样")
 
     def test_guide_empty_needs_meaning(self):
-        self.edit("guides", lambda d: d[0].pop("empty"))
-        self.assert_fails("guides.json（id=果王）布局“丰硕”", "没有写 empty")
+        self.edit("guides", lambda d: d[1].pop("empty"))
+        self.assert_fails("guides.json（id=杂交）布局“中心加四角”", "没有写 empty")
+
+    # 分章攻略（果王培育）：示例里的第 1 篇
+    def test_chaptered_cell_item_missing(self):
+        self.edit("guides", lambda d: d[0]["sections"][0]["figures"][0]["plant"][0].__setitem__(0, "不存在的番茄"))
+        self.assert_fails("guides.json（id=果王）章“丰硕”插图“2×2”.plant", "物品 id 不存在：不存在的番茄")
+
+    def test_chaptered_rows_uneven(self):
+        self.edit("guides", lambda d: d[0]["sections"][0]["figures"][0]["plant"][0].append("番茄"))
+        self.assert_fails("guides.json（id=果王）章“丰硕”插图“2×2”.plant", "各行的格子数不一样")
+
+    def test_chaptered_two_plots_differ(self):
+        self.edit("guides", lambda d: d[0]["sections"][0]["figures"][0]["grow"].pop())
+        self.assert_fails("guides.json（id=果王）章“丰硕”插图“2×2”", "两块地不一样大")
+
+    def test_guide_page_missing(self):
+        self.edit("guides", lambda d: d[0].update(page="nowhere"))
+        self.assert_fails("guides.json（id=果王）", "页面不存在：nowhere.html")
+
+    def test_chaptered_section_duplicate(self):
+        self.edit("guides", lambda d: d[0]["sections"][1].update(id="丰硕"))
+        self.assert_fails("guides.json（id=果王）.sections", "丰硕")
 
     def test_obtain_island_missing(self):
         self.edit("items", lambda d: d[10]["obtain"].append({"type": "星屿产出", "island": "不存在之屿"}))

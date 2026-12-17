@@ -1,14 +1,17 @@
-// 两个攻略页：花卉杂交 breeding.html、果王 crops.html，共用模板 js/guide.js，内容在 data/guides.json。
+// 两个攻略页，内容都在 data/guides.json：
+//   - 花卉杂交 breeding.html：单页攻略，模板 js/guide.js。讲通用机制，不和具体条目挂钩：没有配图、没有物品链接，文字里不出现具体的品种名；这条边界也在这里测。
+//   - 果王培育 crops.html：分章攻略（丰硕、奇异、果王），模板 js/crops.js。一次显示一章，插图里是真实作物图片。
 // （文件名沿用原来果王页的测试；breeding.spec.mjs 是育种路线和系谱树的单测，不是花卉杂交攻略页的测试。）
 // 期望值都从 guides.json 读，不写死规则的条数和文字。
-// 攻略页讲通用机制，不和具体条目挂钩：没有配图、没有物品链接，文字里不出现具体的品种名；这条边界也在这里测。
 // guides.json 是手写的整理稿：里面的说法另和数据核对（“高一档”对全部配方成立、退化的采摘次数和攻略稿的表一致）。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { watchErrors, expectNoHScroll, expectHitArea, brokenImages } from './helpers.mjs';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
-const guides = read('guides');
+const allGuides = read('guides');
+const guides = allGuides.filter((g) => !g.sections); // 单页攻略（花卉杂交）
+const chapters = allGuides.find((g) => g.sections); // 分章攻略（果王培育）
 const flowers = read('flowers');
 const flowerGuides = read('flower-guides');
 const sources = read('sources');
@@ -18,13 +21,13 @@ const QUALITIES = ['普通', '蓝', '紫', '金'];
 const stringsOf = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(stringsOf) : []);
 
 test.describe('guides.json 的内容', () => {
-  test('攻略不和具体条目挂钩：没有配图、物品清单；文字里不出现品种名、作者名', () => {
+  test('单页攻略不和具体条目挂钩：没有配图、物品清单；文字里不出现品种名、作者名', () => {
     for (const g of guides) {
       expect(g, `${g.title} 不带配图`).not.toHaveProperty('figure');
       expect(g, `${g.title} 不列物品`).not.toHaveProperty('items');
     }
     const texts = stringsOf(guides);
-    expect(texts.length).toBeGreaterThan(40);
+    expect(texts.length).toBeGreaterThan(20);
     // 品种名：flowers.json 的 14 个品种
     const species = flowers.map((s) => s.name);
     expect(species).toHaveLength(14);
@@ -208,3 +211,223 @@ for (const g of guides) {
     const DIR = process.env.SHOTS_DIR;
   });
 }
+
+
+// ---------- 果王培育：分章攻略 ----------
+
+const SECTIONS = chapters.sections.map((s) => s.id);
+const plain = (t) => t.replace(/\*\*/g, '');
+const bolds = (t) => [...t.matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1]);
+const tabOf = (page, id) => page.getByRole('tab', { name: id, exact: true });
+/** 当前显示的那一章：只有一个面板可见，标签选中的就是它。 */
+async function expectChapter(page, id) {
+  for (const t of SECTIONS) await expect(tabOf(page, t), `标签“${t}”`).toHaveAttribute('aria-selected', String(t === id));
+  await expect(page.locator('[role="tabpanel"]')).toHaveCount(SECTIONS.length);
+  await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
+  await expect(page.locator(`#ch-${id}`)).toBeVisible();
+}
+
+// 记号表：id 的前缀 → 底色变量、角标（用 svg 里第一条路径的开头认）
+const MARKS = [
+  { prefix: '丰硕', cls: 'k-big', bg: '--q-purple', mark: 'M5 12h14' }, // +
+  { prefix: '奇异', cls: 'k-odd', bg: '--q-purple', mark: 'M12 6v12' }, // *
+  { prefix: '梦幻果王', cls: 'k-king', bg: '--mark', mark: 'M11.525' }, // 五角星
+];
+const markOf = (id) => MARKS.find((m) => id.startsWith(m.prefix));
+const imgName = (el) => decodeURIComponent(el.querySelector('img').src.split('/').pop().replace(/\.webp$/, ''));
+
+test.describe(`${chapters.title}（${chapters.page}.html）`, () => {
+  test('三个标签一次显示一章：默认第一章，点哪个显示哪个，网址跟着变；?section= 能定位，认不出的值显示第一章', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('crops.html');
+    await expect(page.locator('main h1')).toHaveText(chapters.title);
+    await expect(page.getByRole('tablist')).toHaveCount(1);
+    await expect(page.getByRole('tab')).toHaveText(SECTIONS);
+    await expectChapter(page, SECTIONS[0]);
+    for (const id of SECTIONS) {
+      await tabOf(page, id).click();
+      await expectChapter(page, id);
+      expect(new URL(page.url()).searchParams.get('section')).toBe(id);
+    }
+    for (const id of SECTIONS) {
+      await page.goto(`crops.html?section=${encodeURIComponent(id)}`);
+      await expectChapter(page, id);
+    }
+    // 认不出的值（旧链接、截坏、空）：照常打开，显示第一章
+    for (const v of ['不存在的章', '', '%E4%B8%B0']) {
+      await page.goto(`crops.html?section=${v}`);
+      await expectChapter(page, SECTIONS[0]);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('每章的规则：条数、文字和 guides.json 一致，关键词压马克笔；小项、链接都在', async ({ page }) => {
+    await page.goto('crops.html');
+    for (const s of chapters.sections) {
+      await tabOf(page, s.id).click();
+      const lis = page.locator(`#ch-${s.id} ul.check > li`);
+      await expect(lis).toHaveCount(s.rules.length);
+      for (const [i, r] of s.rules.entries()) {
+        const li = lis.nth(i);
+        await expect(li.locator('.cg-rule > span'), `${s.id} 第 ${i + 1} 条`).toHaveText(plain(r.text));
+        await expect(li.locator('.cg-rule > span b.hl')).toHaveText(bolds(r.text));
+        await expect(li.locator('.cg-sub > li > .cg-rule > span, .cg-sub > li > span')).toHaveText((r.sub ?? []).map((x) => plain(x.text)));
+        const link = li.locator('a.go');
+        await expect(link).toHaveCount((r.link ? 1 : 0) + (r.sub?.filter((x) => x.link).length ?? 0));
+        if (r.link) {
+          await expect(link.first()).toHaveText(r.link.text);
+          await expect(link.first()).toHaveAttribute('href', `${r.link.page}.html`);
+        }
+      }
+    }
+  });
+
+  test('图例只写一次：三种记号 + 幼苗，另有“可能变，不是一定会变”的说明', async ({ page }) => {
+    await page.goto('crops.html');
+    const legend = page.locator('.cg-legend');
+    await expect(legend).toHaveCount(1);
+    const lis = legend.locator('.legend > li');
+    await expect(lis).toHaveText(chapters.legend.map((e) => e.text));
+    for (const [i, e] of chapters.legend.entries()) {
+      const cell = lis.nth(i).locator('.cp-cell');
+      const m = markOf(e.cell);
+      await expect(cell).toHaveClass(m ? new RegExp(m.cls) : /k-sprout/);
+      await expect(cell.locator('.cp-mark')).toHaveCount(m ? 1 : 0);
+    }
+    await expect(legend.locator('p.lab')).toHaveText(chapters.legend_note);
+    expect(chapters.legend_note).toContain('不是一定会变');
+    // 换章，图例不跟着重复、仍然看得见
+    await tabOf(page, SECTIONS[2]).click();
+    await expect(legend).toBeVisible();
+  });
+
+  test('插图：每格是真实作物图片，角标和底色对得上记号表；右图的格子和“可能长出”的数据一致', async ({ page }) => {
+    await page.goto('crops.html');
+    expect(await brokenImages(page)).toEqual([]);
+    const bgOf = (page, v) => page.evaluate((name) => {
+      const probe = document.createElement('i');
+      probe.style.background = `var(${name})`;
+      document.body.append(probe);
+      const c = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return c;
+    }, v);
+    const white = await bgOf(page, '--white');
+    for (const s of chapters.sections) {
+      await tabOf(page, s.id).click();
+      const figs = page.locator(`#ch-${s.id} figure.cg-fig`);
+      await expect(figs).toHaveCount(s.figures.length);
+      for (const [i, f] of s.figures.entries()) {
+        const fig = figs.nth(i);
+        await expect(fig.locator('h3')).toHaveText(f.title);
+        const sides = fig.locator('.cg-side .cp-plot');
+        await expect(sides).toHaveCount(2);
+        const [plant, grow] = f.auto
+          ? [null, Array.from({ length: f.auto.width }, () => Array(f.auto.length).fill(null))]
+          : [f.plant, f.grow];
+        for (const [n, cells] of [[0, plant ?? grow], [1, grow]]) {
+          const rows = cells.length;
+          const cols = cells[0].length;
+          const flat = cells.flat();
+          const side = sides.nth(n);
+          const info = await side.evaluate((el) => ({
+            cols: getComputedStyle(el).getPropertyValue('--cols').trim(),
+            cells: [...el.children].map((c) => {
+              const b = c.getBoundingClientRect();
+              const mk = c.querySelector('.cp-mark svg path');
+              return { cls: c.className, bg: getComputedStyle(c).backgroundColor, img: c.querySelector('img') ? decodeURIComponent(c.querySelector('img').src.split('/').pop().replace(/\.webp$/, '')) : null,
+                text: c.textContent.trim(), mark: mk ? mk.getAttribute('d') : null, w: b.width, h: b.height, area: c.style.gridArea };
+            }),
+          }));
+          expect(info.cols, `${f.title}：列数`).toBe(String(cols));
+          const kings = flat.filter((id) => id?.startsWith('梦幻果王'));
+          // 果王四格合成一块，其余每格一个
+          expect(info.cells, `${s.id}/${f.title}：格子数`).toHaveLength(flat.length - (kings.length / 4) * 3);
+          for (const c of info.cells) expect(c.text, '格子里不写代号').toBe('');
+          if (f.auto) continue;
+          let k = 0;
+          let kingSeen = 0;
+          for (const id of flat) {
+            const m = markOf(id);
+            if (m?.cls === 'k-king' && kingSeen++ % 4) continue; // 四格同一个果王，只看每块的第一格
+            const c = info.cells[k++];
+            if (id.endsWith('幼苗')) { expect(c.cls).toContain('k-sprout'); expect(c.img).toBeNull(); expect(c.mark).toBeNull(); continue; }
+            expect(c.img, `${f.title}：图片`).toBe(id);
+            if (m) {
+              expect(c.cls).toContain(m.cls);
+              expect(c.mark, `${id} 的角标`).toContain(m.mark);
+              expect(c.bg, `${id} 的底色`).toBe(await bgOf(page, m.bg));
+            } else {
+              expect(c.mark, `${id} 没有角标`).toBeNull();
+              expect(c.bg, `${id} 的底色`).toBe(white);
+            }
+          }
+        }
+        if (f.auto) {
+          // 同时培育多种：右图每格都是左图那格作物的奇异形态
+          const [a, b] = await sides.evaluateAll((els) => els.map((el) => [...el.children].map((c) => decodeURIComponent(c.querySelector('img').src.split('/').pop().replace(/\.webp$/, '')))));
+          expect(b).toEqual(a.map((n) => `奇异${n}`));
+          expect(a.length).toBe(f.auto.length * f.auto.width);
+        }
+      }
+    }
+  });
+
+  test('果王是占 2×2 的一块：“可能长出”里只有一个果王格，大小是两格加一道缝，金色底、一个五角星角标', async ({ page }) => {
+    await page.goto(`crops.html?section=果王`);
+    const sides = page.locator('#ch-果王 figure.cg-fig .cg-side .cp-plot');
+    await expect(sides).toHaveCount(2);
+    const [plant, grow] = [sides.nth(0), sides.nth(1)];
+    const cs = (await plant.locator('.cp-cell').first().boundingBox()).width;
+    await expect(grow.locator('.cp-cell')).toHaveCount(1);
+    const king = grow.locator('.cp-cell');
+    await expect(king).toHaveClass(/k-king/);
+    await expect(king.locator('.cp-mark')).toHaveCount(1);
+    const b = await king.boundingBox();
+    const gap = await plant.evaluate((el) => parseFloat(getComputedStyle(el).columnGap));
+    expect(Math.abs(b.width - (2 * cs + gap)), '宽是两格加一道缝').toBeLessThan(1.5);
+    expect(Math.abs(b.height - b.width), '正方形').toBeLessThan(1.5);
+    // 左边也是 2×2：四格，丰硕和奇异各一株
+    await expect(plant.locator('.cp-cell')).toHaveCount(4);
+    await expect(plant.locator('.k-big')).toHaveCount(1);
+    await expect(plant.locator('.k-odd')).toHaveCount(1);
+  });
+
+  test('读屏：每块地的名字念出行列数和每一行的格子', async ({ page }) => {
+    await page.goto('crops.html');
+    for (const s of chapters.sections) {
+      await tabOf(page, s.id).click();
+      for (const [i, f] of s.figures.entries()) {
+        if (f.auto) continue;
+        const plots = page.locator(`#ch-${s.id} figure.cg-fig`).nth(i).locator('.cp-plot');
+        for (const [n, [side, cells]] of [['种下', f.plant], ['可能长出', f.grow]].entries()) {
+          const label = await plots.nth(n).getAttribute('aria-label');
+          expect(label).toContain(`${f.title}，${side}：${cells.length} 行 ${cells[0].length} 列`);
+          for (const [r, row] of cells.entries()) expect(label).toContain(`第 ${r + 1} 行 ${row.join('、')}`);
+        }
+      }
+    }
+  });
+
+  test('横屏左规则、右插图，竖屏上下排；每章都无横向滚动、无报错、图片都加载成功、标签可点区域不小于 44×44', { tag: '@四种屏幕' }, async ({ page }, info) => {
+    const errors = watchErrors(page);
+    await page.goto('crops.html');
+    for (const id of SECTIONS) {
+      await tabOf(page, id).click();
+      await expectChapter(page, id);
+      await expectHitArea(tabOf(page, id));
+      const panel = page.locator(`#ch-${id}`);
+      const [r, f] = [await panel.locator('ul.check').boundingBox(), await panel.locator('.cg-figs').boundingBox()];
+      if (info.project.name.endsWith('横屏')) expect(f.x, `${id}：插图在规则右边`).toBeGreaterThanOrEqual(r.x + r.width - 1);
+      else expect(f.y, `${id}：插图在规则下面`).toBeGreaterThanOrEqual(r.y + r.height - 1);
+      const vw = page.viewportSize().width;
+      for (const b of await panel.locator('.cp-plot').evaluateAll((ps) => ps.map((p) => { const b = p.getBoundingClientRect(); return [b.left, b.right]; }))) {
+        expect(b[0], `${id}：插图的左边`).toBeGreaterThanOrEqual(0);
+        expect(b[1], `${id}：插图的右边`).toBeLessThanOrEqual(vw);
+      }
+      await expectNoHScroll(page);
+    }
+    expect(await brokenImages(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+});

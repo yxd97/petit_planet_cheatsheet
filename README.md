@@ -27,7 +27,7 @@
   - 物品小卡的途径说明照数据原样显示，数据里的途径说明不写出处（如星屿产出的限定词写成“限定：三色”）。
   - 星海页：星屿和星海区的 `notes`、区域概览各栏的 `note` 都不显示。星屿的旧名（`aliases`）只给搜索用，页面不显示。
   - 出处不显示后还拿不准的值，数据里标 `uncertain`，页面显示“待确认”。星海区概览里拿不准的条目记在 `uncertain_items`，页面在条目旁标“待确认”，原因照它的 `note` 写。
-- 数据由仓库外的整理脚本从 wiki 抓取、再和玩家攻略图比对整理而成，本仓库只保存结果。每个字段的写法见 `data/README.md`。例外：`guides.json`（攻略页的内容）是手写的整理稿，直接在本仓库里改；它的原始材料是 `flower-guides.json` 和 `crops.json`。
+- 数据由仓库外的整理脚本从 wiki 抓取、再和玩家攻略图比对整理而成，本仓库只保存结果。每个字段的写法见 `data/README.md`。例外：`guides.json`（攻略页的内容）是手写的整理稿，直接在本仓库里改；它的原始材料是 `flower-guides.json` 和 `crops.json`。奇异作物布局器的作物名单取 `crops.json`“作物图鉴”一节的 `related_items`。
 - 校验脚本 `tools/validate_data.py` 依赖 `jsonschema`（Python 3，本仓库在 3.12 上跑过）。建一个虚拟环境装上再跑（在本目录下执行）：
 
   ```
@@ -66,12 +66,12 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<名字>.pn
 - 测试对着正式数据 `data/*.json` 跑。测试里的物品、菜名都是正式数据里有的。
 - 加测试之前先看：同一件事是不是已经有别的测试在查；正式数据里会不会真的出现这种情况。同一个函数的各种输入用单测（不开页面）查，页面上只留一条走通的。
 - 测试文件在 `tools/tests/`：
-  - `smoke`：每页能打开、没有报错、没有横向滚动，导航和顶栏的排法（另扫 320～1280 的宽度），首页入口，数据库页的页头，截坏的网址参数，数据读不到时的提示。
+  - `smoke`：每页能打开、没有报错、没有横向滚动，导航（4 个链接加“攻略”按钮）和顶栏的排法（另扫 320～1280 的宽度），当前页的标记，“攻略”菜单的开合（鼠标悬停、点击、键盘、触屏各一条），页脚的“关于”，首页的 7 个入口，数据库页的页头，截坏的网址参数，数据读不到时的提示。
   - `flows`：“从输入关键词到看到答案最多点 2 下”等原则的全流程。
   - `size`：每页首次加载除图片外不超过 500KB。GitHub Pages 会做 gzip 压缩，所以把每个非图片响应用 gzip 压一遍再累加；本地服务器本身不压缩。输出里有每个文件“未压缩/gzip 后”的 KB 数。
-  - `recipes` `flowers` `starsea` `dye` `about`：各页面。`crops`：两个攻略页和 `guides.json` 的内容。`recipes-panel`：菜谱页的筛选面板。
+  - `recipes` `flowers` `starsea` `dye` `about`：各页面。`crops`：花卉杂交（单页攻略）和果王培育（分章攻略：一次显示一章、`?section=` 定位、插图的角标和底色、果王占 2×2）两个攻略页，以及 `guides.json` 的内容。`layout`：奇异作物布局器页面（走通一条，加三种提示、宽地滑动、读屏文字）。`recipes-panel`：菜谱页的筛选面板。
   - `itemcard`：物品小卡。`search`：全站搜索。
-  - 单测（纯函数，不开页面）：`breeding`（育种路线和系谱树）、`dye-lookup`（染发的查询）、`recipe-filter`（菜谱筛选）、`recipes-using`（“能做的菜”的判断）。期望值由测试里另写的一份算法算，再加几处写死的。
+  - 单测（纯函数，不开页面）：`breeding`（育种路线和系谱树）、`dye-lookup`（染发的查询）、`recipe-filter`（菜谱筛选）、`recipes-using`（“能做的菜”的判断）、`crop-layout`（奇异作物的布局算法：同种不相邻、内部植株的邻居种类到上限、沿长边铺、漏种）。期望值由测试里另写的一份算法算，再加几处写死的。
   - `screens`：截图，不是测试，只在设了 `SHOTS_DIR` 时运行。加 `-g 染发` 只截名字里有“染发”的。
 - 五个搜索框的输入法处理是同一个函数（`js/util.js` 的 `onInput`），只在 `recipes` 里测一次。
 - 只要一个“空页面”来放小卡、搜索框时，用 `tools/host.html`：它只引入 `site.js`，自己不加载数据，`<base href="../">` 让相对路径和正式页面一样。不要借正式页面。
@@ -82,14 +82,14 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<名字>.pn
   - `expectFullyShown(page, locator, 名称)`：元素上下沿都露在顶栏和屏幕底边（手机竖屏时是底部导航）之间。
   - `startComposing(input, 拼音)`、`endComposing(input, 上屏文字)`：模拟输入法组字。
   - `expectOnScreen(page, locator)`：元素露在屏幕里。`brokenImages(page, scope)`：列出没加载成功的图片。
-  - `PAGES`（全部页面，按导航顺序）、`NAV_TEXT`（导航 7 项的文字）。
+  - `PAGES`（全部页面，按导航顺序，“关于”在最后）、`NAV_TEXT`（主导航里 4 个链接的文字）、`GUIDE_TEXT`、`GUIDE_PAGES`（“攻略”菜单里 3 项的文字和文件名）。
   - `params(page)`、`expectHash(page, hash)`、`withSite(page, fn, arg)`。
 
 ## 目录
 
 | 路径 | 内容 |
 |---|---|
-| `index.html` `recipes.html` `flowers.html` `starsea.html` `dye.html` `breeding.html` `crops.html` `about.html` | 八个页面，都在根目录。页面自己的脚本和样式：`js/<页面>.js`、`css/<页面>.css`（首页是 `home`；两个攻略页 `breeding.html`、`crops.html` 共用 `guide`；关于页是静态页，只有样式，没有自己的脚本）。页面分两类，见下文“两类页面” |
+| `index.html` `recipes.html` `flowers.html` `starsea.html` `dye.html` `breeding.html` `crops.html` `layout.html` `about.html` | 九个页面，都在根目录。页面自己的脚本和样式：`js/<页面>.js`、`css/<页面>.css`（首页是 `home`；花卉杂交 `breeding.html` 用 `guide`；果王培育 `crops.html` 用 `crops`，插图的样式在 `crop-plot.css`；布局器 `layout.html` 用 `layout`，也用 `crop-plot.css`；关于页是静态页，只有样式，没有自己的脚本）。页面分两类，见下文“两类页面” |
 | `css/site.css` | 公共样式：颜色变量、布局、通用部件 |
 | `js/site.js` | 每页都引入的入口：注入顶栏、导航、搜索框、物品小卡；转出全部公共接口 |
 | `js/data.js` `js/util.js` `js/icons.js` `js/search.js` `js/itemcard.js` | 公共模块，页面代码不直接引用，统一从 `site.js` 取 |
@@ -98,29 +98,43 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<名字>.pn
 | `js/pedigree-view.js`、`css/pedigree.css` | 系谱图的画法（把 `breeding.js` 推出来的树画成 HTML）和样式。花卉图鉴页、染发页共用 |
 | `js/dye-lookup.js` | 染发的查询（纯函数）：一种发色的单色、混色，一朵花供什么颜色和谁混出什么，混色表，网址参数。染发页用，测试直接引入。见下文“染发页” |
 | `js/recipe-filter.js` | 菜谱筛选（纯函数）：条件的网址参数读写、哪些菜命中。菜谱页用，测试直接引入。见下文“菜谱页的筛选” |
-| `js/guide.js` | 攻略页的统一模板：读 `data/guides.json`，画规则清单和布局图。`breeding.html`、`crops.html` 共用 |
+| `js/guide.js` | 单页攻略的模板：读 `data/guides.json`，画规则清单和代号布局图。花卉杂交用 |
+| `js/crops.js` | 分章攻略的模板：读 `data/guides.json`，画章节标签、每章的规则和插图。果王培育用 |
+| `js/crop-plot.js`、`css/crop-plot.css` | 作物种植网格的画法：一格一个物品 id，画成真实作物图片，丰硕、奇异、果王带角标和底色。果王培育的插图和布局器共用，不引入 `site.js` |
+| `js/crop-layout.js` | 奇异作物布局的算法（纯函数）：给作物、长、宽，返回每格种什么、每种几株、哪几种没种进去；也读写网址参数。布局器用，测试直接引入 |
+| `js/layout.js` | 奇异作物布局器页面：点作物图片选种类、填长宽、选够 4 种就出图 |
 | `data/` | 数据（JSON）、schema、示例数据 |
 | `assets/` | 图标和配图，路径由 id 推出。物品图标（花色物品也算物品）：`assets/items/<物品 id>.webp`，`has_icon` 为 `true` 才有。品种图标：`assets/flowers/<品种 id>.webp`，只给花卉页用，物品小卡不用。菜品图标：`assets/dishes/<菜谱 id>.webp` |
 | `tools/` | 校验脚本、本地服务器、Playwright 测试、部件样例页 `parts.html`、测试宿主页 `host.html` |
 
 ## 两类页面
 
-除了首页和关于页，站点只有两类页面。新增内容先判断它属于哪一类。
+除了首页和关于页，站点只有两类页面。新增内容先判断它属于哪一类。两类按阅读频率分开：数据库页反复查，常驻在导航里；攻略页看懂了就很少再看，收进“攻略”菜单。要反复用的工具（如布局器）单独成页，不塞进攻略页。
 
 | | 数据库页 | 攻略页 |
 |---|---|---|
 | 讲什么 | 游戏里有什么：一条一条的数据 | 一项通用机制：规则和推荐布局 |
-| 现有 | 菜谱 `recipes.html`、花卉图鉴 `flowers.html`、星海 `starsea.html`、染发 `dye.html` | 花卉杂交 `breeding.html`、果王 `crops.html` |
+| 现有 | 菜谱 `recipes.html`、花卉图鉴 `flowers.html`、星海 `starsea.html`、染发 `dye.html` | 花卉杂交 `breeding.html`、果王培育 `crops.html`；配套工具：奇异作物布局器 `layout.html` |
 | 内容从哪来 | 数据文件，页面按数据画（每个品种自己的系谱图、每道菜自己的配方） | `data/guides.json`，手写的整理稿 |
-| 统一的样子 | 页头 `.db-top`：标题 + 本页搜索框（`.db-find`），搜索结果另起一行（`.db-hits`）；要按条件筛时，筛选面板（`.db-filter`）也另起一行放在页头里；下面是分类切换和条目 | `js/guide.js` 的模板：标题；左边“规则”（打勾清单 `.check`，一条一句）；右边“布局”（一份图例 + 几个 `.plot` 网格）；可选的相关页面链接 |
-| 不放什么 | 机制说明、种植布局（给一个去对应攻略页的链接） | 和具体条目挂钩的内容：布局里只用代号（亲本 A、亲本 B、子代；目标作物、别的作物） |
+| 统一的样子 | 页头 `.db-top`：标题 + 本页搜索框（`.db-find`），搜索结果另起一行（`.db-hits`）；要按条件筛时，筛选面板（`.db-filter`）也另起一行放在页头里；下面是分类切换和条目 | 单页攻略（花卉杂交，`js/guide.js`）：标题；左边“规则”（打勾清单 `.check`，一条一句）；右边“布局”（一份图例 + 几个 `.plot` 网格）；可选的相关页面链接。分章攻略（果王培育，`js/crops.js`）：标题，下面是章节标签（一次显示一章），一份图例写一次，每章左边规则、右边插图 |
+| 不放什么 | 机制说明、种植布局（给一个去对应攻略页的链接） | 单页攻略不和具体条目挂钩：布局里只用代号（亲本 A、亲本 B、子代；目标作物、别的作物）。分章攻略的插图用真实作物图片，只用来示意 |
 
 - 个别页面可以在统一的样子之外自定义：星海页的地图是自己画的，页头仍用 `.db-top`。
-- 要加一篇攻略：在 `data/guides.json` 加一条，照 `breeding.html` 建一个页面（`<main class="page" id="main" data-guide="<攻略 id>">`），在 `js/site.js` 的 `NAV` 里加一项。全站搜索自动收录它的标题和 `keywords`。
+- 要加一篇攻略：
+  - 在 `data/guides.json` 加一条。两种写法见 `data/README.md`：有 `sections` 的是分章攻略，没有的是单页攻略。
+  - 照 `breeding.html`（单页）或 `crops.html`（分章）建一个页面：`<main class="page" id="main" data-guide="<攻略 id>">`。
+  - 在 `js/site.js` 的 `GUIDES` 里加一项（图标先在 `js/icons.js` 登记）。数据库页加在 `NAV`。
+  - 全站搜索自动收录它的标题和 `keywords`；分章攻略每章另收一条。
+  - 首页 `index.html` 的板块入口也要加一个。
+- **导航**：
+  - 主导航 5 项：4 个数据库页（菜谱、花卉、星海、染发）常驻，加一个“攻略”按钮。
+  - “攻略”按钮点开菜单，里面是 3 个页面：花卉杂交、果王培育、奇异作物布局器。在这 3 个页面上，按钮有 `aria-current="true"`，菜单里对应项有 `aria-current="page"`。
+  - 菜单的开合：鼠标悬停（开启延时 150ms、关闭延时 300ms，朝菜单斜着移过去时不收起）、点击、触屏、键盘都行；Esc 收起，焦点回到按钮。手机竖屏时导航在屏幕底部，菜单从导航上方展开。
+  - “关于”不在导航里，在每页的页脚（`site.js` 注入）。
 
 ## 写一个页面
 
-页面骨架（八个页面都是这样）：
+页面骨架（九个页面都是这样）：
 
 ```html
 <!doctype html>
@@ -154,12 +168,12 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 
 | 接口 | 说明 |
 |---|---|
-| `loadData(名字)` | 读 `data/<名字>.json`，返回 Promise。同一个文件整页只请求一次。名字：`recipes` `items` `flowers` `flower-guides` `crops` `guides` `starsea` `dye` `names` `sources`（`sources`、`crops` 现在没有页面加载；`flower-guides` 只有花卉图鉴页的“用途”表用）。每页只加载自己要用的文件。读失败时页面上写一句提示（见上）；可有可无的数据用 `loadData(名字, { quiet: true })`，读失败时不写提示，由调用的地方自己处理（物品小卡的“染发”一栏这样读 `dye`） |
+| `loadData(名字)` | 读 `data/<名字>.json`，返回 Promise。同一个文件整页只请求一次。名字：`recipes` `items` `flowers` `flower-guides` `crops` `guides` `starsea` `dye` `names` `sources`（`sources` 现在没有页面加载，`crops` 只有布局器读；`flower-guides` 只有花卉图鉴页的“用途”表用）。每页只加载自己要用的文件。读失败时页面上写一句提示（见上）；可有可无的数据用 `loadData(名字, { quiet: true })`，读失败时不写提示，由调用的地方自己处理（物品小卡的“染发”一栏这样读 `dye`） |
 | `QUALITIES` | 品质从低到高：`['普通', '蓝', '紫', '金']` |
 | `qualityNeed(品质)` | 槽位品质要求的短写法：`至少紫色`；最高一档写 `需金色`。菜谱页的槽位和小卡“能做的菜”都用它 |
 | `itemLink(id, 文字?)` | 物品链接的 HTML：`<a class="lnk" href="#item=…" data-item="…">`。点了弹物品小卡。文字不给时显示 id |
 | `openItem(id)` / `closeItem()` | 用代码打开、关闭物品小卡 |
-| `icon(名字)` | 图标 HTML（Lucide 内联 SVG）。现有：`search` `arrow` `pin` `x` `pot` `box` `check` `flower` `sprout` `map` `grid` `info` `funnel` `down` `palette`。要新图标，在 `js/icons.js` 的 `PATHS` 里加一行 |
+| `icon(名字)` | 图标 HTML（Lucide 内联 SVG）。现有：`search` `arrow` `pin` `x` `pot` `box` `check` `flower` `sprout` `map` `grid` `info` `funnel` `down` `palette` `book` `layout`。要新图标，在 `js/icons.js` 的 `PATHS` 里加一行 |
 | `esc(文字)` | HTML 转义。数据里的文字拼进 `innerHTML` 之前都要转义 |
 | `getParam(名字)` | 读当前网址的查询参数，已解码；没有时返回 `null`。网址被截坏（如 `?q=%E7%AC`，解码后含 U+FFFD）时也返回 `null`，当成没有这个参数 |
 | `pageHref(页面, 参数)` | 拼跳转网址：`pageHref('starsea', { region: 'H83', island: 11 })` → `starsea.html?region=H83&island=11`。参数会正确编码 |
@@ -210,7 +224,7 @@ import { loadData, itemLink, icon, esc, getParam, pageHref } from './site.js';
 | 物品 | 全部物品和食材大类，认别名 | 直接弹物品小卡 | 类别 · 品质；大类写“食材大类”，花写“花色” |
 | 星海 | 星海区、星屿，认别名（星屿改名前的旧名在星屿的 `aliases` 和 `names.json` 里，如搜“望洋之屿”得到“夜岸屿”） | `starsea.html?region=` 或 `?region=&island=` | “星海区”或“星屿 · 区名” |
 | 染发 | 染发页一条（另认“发色”“鲜花染发”等）；10 种发色各一条，另认“染粉色”“粉色头发”这类写法。花名不收进这一组（搜花名看花卉组、物品组） | `dye.html`；发色是 `dye.html?hair=<发色>` | 发色写“发色”；染发页不写 |
-| 攻略 | 每篇攻略一条：标题，另认 `guides.json` 里的 `keywords`（如“退化”“丰硕”） | 攻略所在的页面（`breeding.html`、`crops.html`） | 不写 |
+| 攻略 | 每篇攻略一条：标题，另认 `guides.json` 里的 `keywords`（如“退化”）；分章的攻略每章再一条（标题是章名，如“丰硕”）；另有“奇异作物布局器”一条，认“布局器”“奇异”“布局” | 攻略所在的页面（`breeding.html`、`crops.html`、`layout.html`）；章的条目是 `crops.html?section=<章名>` | 章的条目写攻略名，别的不写 |
 
 同名的东西（如花色“紫罗兰”和花卉品种“紫罗兰”）靠次要文字分清。
 
@@ -253,7 +267,8 @@ registerSearchSource({
 | `flowers.html?species=月季` | 只定位到品种：显示这个品种的全部系谱。两个参数都不给时显示全部品种 |
 | `flowers.html?flower=黑绒月季` | 值是花色全名、花色别名或品种名对应的物品 id（如 `黑绒月季`、`香槟雏菊`、`黑绒紫罗兰`、`月季`、`紫罗兰（品种）`），由花卉图鉴页解析成品种和花色。物品小卡用它 |
 | `flowers.html?section=…` | 旧链接：花卉攻略原来在花卉页里，按节定位。现在一律转到 `breeding.html` |
-| `crops.html?section=…` | 旧链接：果王攻略原来分节。现在整篇一屏，参数不起作用，页面照常打开 |
+| `crops.html?section=丰硕` | 果王培育页定位到一章：`丰硕`、`奇异`、`果王`。认不出的值（含旧链接里的值）照常打开，显示第一章。点标签时网址跟着变 |
+| `layout.html?crops=番茄,玉米,茄子,胡萝卜&length=10&width=6` | 布局器还原选择和长宽：`crops` 是作物 id（逗号隔开，按点选的先后），`length`、`width` 是长和宽（1 到 99 的整数）。不认识的作物、重复的作物、不合法的长宽都忽略，长宽回到默认的 6。默认值不写进网址 |
 | `starsea.html?region=H83` | 星海页切到某个区（星海区 id） |
 | `starsea.html?region=H83&island=11` | 切到区并高亮星屿。`island` 是区内编号 `no`，不是星屿名。星屿改名时编号不变，旧网址照旧定位到同一座岛 |
 | `starsea.html?item=竹笋` | 星海页按特产搜索（物品 id；名称和别名也认，物品的 `aliases` 和 `names.json` 都算，如 `?item=漂流流星` 得到旅行漂流星）。没给 `region` 时切到第一个产出它的区；只有一个星屿产出时直接高亮它 |
@@ -391,10 +406,11 @@ registerSearchSource({
 | `.db-filter` | 数据库页的筛选面板，放在 `.db-top` 里另起一行：`.flt-bar`（“筛选”开关 `.flt-tog`、命中数 `.flt-count`、清空 `.flt-clear`）；`.flt` 是两列网格，左边条件名 `.flt-k`，右边下拉框（`.search.flt-sel` 包一个 `select`）或 `.chips`；品质色点 `.qd[data-q]` |
 | `.slots` | 食材打勾清单 |
 | `.check` | 规则打勾清单（攻略页）：`li` 里放 `icon('check')` 和一句话，关键词用 `<b class="hl">` |
-| `.plots` > `.plot` > `.cell` | 种植网格（攻略页的布局图）：`--cols` 给列数；格子底色 `.s-mark` `.s-plain` `.s-fill` `.s-note` `.s-ghost`，空格 `.cell.empty`；图例用 `.legend` |
+| `.plots` > `.plot` > `.cell` | 种植网格（攻略页的布局图）：`--cols` 给列数；格子底色 `.s-mark` `.s-plain` `.s-fill`，空格 `.cell.empty`；图例用 `.legend` |
+| `.cp-plot` > `.cp-cell` | 作物种植网格（`css/crop-plot.css`，由 `js/crop-plot.js` 的 `plotHtml` 画）：格子里是作物图片；`.k-big`（丰硕，角标 +）、`.k-odd`（奇异，角标 *）淡紫底，`.k-king`（果王，五角星）金色底、占 2×2，`.k-sprout` 是幼苗图标。`.fluid` 是布局器用的：格子随宽度缩小，缩到 28px 不再缩 |
 | `.steps` `.n` `.eq` `.fl` `.dot` | 编号步骤、配方（亲本 + 亲本 → 产出）；花色圆点用 `style="--c:#颜色"` |
 | `.rows` `.rows.wrap` | 一行一条的列表；`.wrap` 横排换行 |
 | `.table-wrap` > `.table` | 表格；太宽时只在表格内横向滚动 |
 | `.search` | 输入框外观（白底、蓝黑边） |
 
-手机竖屏（宽度小于 600px）时导航固定在屏幕底部（7 列），`body` 已留出底部空间。宽 840～1023px（横屏手机）和 600～699px（窄的横屏手机，如 640×360；窄平板）的屏幕上，导航的图标放到文字上面，每项窄下来：前一段站名、7 项导航和搜索框排一行，后一段站名和导航一行、搜索框一行，顶栏不比导航 6 项时高。宽不到 360px 时底部导航去掉左右内边距，7 项每项仍有 44px 宽。
+手机竖屏（宽度小于 600px）时导航固定在屏幕底部（5 列），`body` 已留出底部空间，页脚也不被盖住；“攻略”菜单从导航上方展开，靠右。宽 600～839px 时，站名和导航一行、搜索框一行；更宽时三者一行。

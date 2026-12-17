@@ -44,7 +44,7 @@ function render() {
   const bad = [];
   for (const [key, name] of [['length', '长'], ['width', '宽']]) {
     const err = state[key] == null ? `填 1 到 ${MAX_SIDE} 的整数` : '';
-    $(`#ly-${key}`).toggleAttribute('aria-invalid', !!err);
+    if (err) $(`#ly-${key}`).setAttribute('aria-invalid', 'true'); else $(`#ly-${key}`).removeAttribute('aria-invalid');
     $(`#ly-${key}-err`).textContent = err;
     if (err) bad.push(`${name}：${err}`);
   }

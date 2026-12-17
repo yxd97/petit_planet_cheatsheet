@@ -206,14 +206,11 @@ img{display:block;max-width:100%}
 .cell{display:grid;place-items:center;width:var(--cs);height:var(--cs);border-radius:8px;border:1.5px solid var(--ink);font-size:14px;font-weight:600;white-space:nowrap;background:var(--white)}
 .cell.s-mark{background:var(--mark)}
 .cell.s-fill{background:var(--fill)}
-.cell.s-note{background:var(--note);border-style:dashed}
-.cell.s-ghost{background:transparent;border-color:var(--sub);color:var(--sub);font-weight:500}
 .cell.empty{border:1.5px dashed var(--dot);background:transparent}
 .cell.empty::after{content:"";width:6px;height:6px;border-radius:8px;background:var(--sub)} /* 圆角大于边长的一半，画出来就是圆点 */
 .legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
 .legend li{display:flex;align-items:center;gap:8px}
 .legend .cell{--cs:32px;flex:none;min-width:var(--cs);width:auto;padding:0 4px}
-.legend .cell + .cell{margin-left:-4px}
 .legend .cell.empty::after{width:4px;height:4px}
 @media (max-width:599px){
   .plot{--cs:36px}

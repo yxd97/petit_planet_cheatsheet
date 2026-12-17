@@ -13,6 +13,9 @@ const guides = read('guides');
 const names = read('names');
 const dye = read('dye');
 
+const CROP = guides.find((g) => g.page === 'crops');
+const CHAPTERS = CROP.sections.map((s) => s.id); // 丰硕、奇异、果王：每章一条
+const LAYOUTER = '奇异作物布局器';
 const HOST = 'tools/host.html';
 const SEARCH_DATA = ['dye.json', 'flowers.json', 'guides.json', 'items.json', 'names.json', 'recipes.json', 'starsea.json'];
 const PER_GROUP = 5;
@@ -25,7 +28,7 @@ const hit = (page, g, title) => group(page, g).locator('.res', { has: page.locat
 
 const allTitles = new Set([
   ...recipes.map((r) => r.name), ...items.map((i) => i.name), ...flowers.flatMap((s) => [s.name, ...s.colors.map((c) => c.name)]),
-  ...regions.flatMap((r) => [r.name, ...r.islands.map((i) => i.name)]), '染发', ...dye.hair_colors, ...guides.map((g) => g.title),
+  ...regions.flatMap((r) => [r.name, ...r.islands.map((i) => i.name)]), '染发', ...dye.hair_colors, ...guides.map((g) => g.title), ...CHAPTERS, LAYOUTER,
 ]);
 // 各组的标题（登记顺序），用来推“完全相同的那组排在最前”
 const GROUP_TITLES = [
@@ -34,7 +37,7 @@ const GROUP_TITLES = [
   ['物品', items.map((i) => i.name)],
   ['星海', regions.flatMap((r) => [r.name, ...r.islands.map((i) => i.name)])],
   ['染发', ['染发', ...dye.hair_colors]],
-  ['攻略', guides.map((g) => g.title)],
+  ['攻略', [...guides.map((g) => g.title), ...CHAPTERS, LAYOUTER]],
 ];
 const firstGroup = (q) => GROUP_TITLES.find(([, ts]) => ts.includes(q))[0];
 /** 名字不是别的东西名字的一部分：搜它只会完全命中，便于断言。 */
@@ -46,7 +49,7 @@ const GROUP = items.find((it) => it.kind === '大类' && alone(it.name));
 const [SPECIES, COLOR] = flowers.flatMap((s) => s.colors.map((c) => [s, c])).find(([, c]) => c.quality === '紫' && alone(c.name));
 const [REGION, ISLAND] = regions.flatMap((r) => r.islands.map((is) => [r, is])).find(([, is]) => alone(is.name));
 const GUIDE = guides.find((g) => g.page === 'breeding');
-const CROP = guides.find((g) => g.page === 'crops');
+
 const ISLAND_ALIAS = names.find((n) => n.type === '星屿' && n.aliases.length);
 const SAME_NAME = items.filter((it) => it.name === '紫罗兰');
 
@@ -81,6 +84,8 @@ test('六组都搜得到，链接指向对应页面的网址参数', async ({ pa
     ['染发', '染发', 'dye.html'],
     ['攻略', GUIDE.title, 'breeding.html'],
     ['攻略', CROP.title, 'crops.html'],
+    ['攻略', '丰硕', `crops.html?section=${encodeURIComponent('丰硕')}`],
+    ['攻略', LAYOUTER, 'layout.html'],
   ];
   for (const [g, q, href] of cases) {
     await box(page).fill(q);
@@ -97,48 +102,56 @@ test('六组都搜得到，链接指向对应页面的网址参数', async ({ pa
   expect(errors).toEqual([]);
 });
 
-// ---------- “攻略”组：一篇攻略一条 ----------
+// ---------- “攻略”组：每篇一条，分章的每章一条，再加布局器 ----------
 
-test('攻略组：一篇攻略一条，标题来自 guides.json，链接到攻略页', async ({ page }) => {
+test('攻略组：每篇攻略一条链到攻略页，每章一条链到对应章，布局器一条；条目只有分章的那几条带次要文字', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(HOST);
-  // 两篇的标题里都有“攻略”
-  for (const g of guides) expect(g.title).toContain('攻略');
-  await box(page).fill('攻略');
-  const res = group(page, '攻略').locator('.res');
-  await expect(res).toHaveCount(guides.length);
-  // 组里的先后按全站搜索的排序规则（同档时标题短的在前），这里只看有哪几条
   for (const g of guides) {
+    await box(page).fill(g.title);
     const a = hit(page, '攻略', g.title);
     await expect(a, g.title).toHaveCount(1);
-    // 组名已经是“攻略”，条目不再带次要文字
-    await expect(a.locator('.lab')).toHaveCount(0);
     await expect(a).toHaveText(g.title);
     await expect(a).toHaveAttribute('href', `${g.page}.html`);
   }
-  await expect(group(page, '攻略').locator('.more')).toHaveCount(0);
-  for (const a of await res.all()) await expectHitArea(a);
+  // 每章一条：标题是章名，次要文字是攻略名（章名“果王”和攻略“果王培育”同时出现时，分得清哪条是哪条）
+  for (const id of CHAPTERS) {
+    await box(page).fill(id);
+    const a = hit(page, '攻略', id);
+    await expect(a, id).toHaveCount(1);
+    await expect(a.locator('.lab')).toHaveText(CROP.title);
+    await expect(a).toHaveAttribute('href', `crops.html?section=${encodeURIComponent(id)}`);
+    await expectHitArea(a);
+  }
+  await box(page).fill('布局器');
+  const lay = hit(page, '攻略', LAYOUTER);
+  await expect(lay).toHaveCount(1);
+  await expect(lay.locator('.lab')).toHaveCount(0);
+  await expect(lay).toHaveAttribute('href', 'layout.html');
   expect(errors).toEqual([]);
 });
 
-test('攻略组：keywords 里的词也搜得到', async ({ page }) => {
+test('攻略组：搜“丰硕”只到丰硕章，搜“奇异”到奇异章和布局器，搜“果王培育”到整篇；keywords 里的词也搜得到整篇', async ({ page }) => {
   await page.goto(HOST);
+  const titles = async () => (await group(page, '攻略').locator('.res .t').allTextContents()).sort();
+  await box(page).fill('丰硕');
+  // 章名不再算整篇的关键词：整篇那条不出
+  expect(await titles()).toEqual(['丰硕']);
+  await box(page).fill('奇异');
+  expect(await titles()).toEqual(['奇异', LAYOUTER].sort());
+  await box(page).fill('果王培育');
+  expect(await titles()).toEqual(['果王培育']);
+  // 不是章名的关键词
   for (const g of guides) {
     expect(g.keywords.length, `${g.title} 有关键词`).toBeGreaterThan(0);
-    for (const k of g.keywords) {
+    for (const k of g.keywords.filter((k) => !CHAPTERS.includes(k))) {
       await box(page).fill(k);
       const a = hit(page, '攻略', g.title);
       await expect(a, `${g.title}：${k}`).toHaveCount(1);
       await expect(a).toHaveAttribute('href', `${g.page}.html`);
-      // 这个词在哪几篇的标题或关键词里，攻略组就正好出哪几篇
-      const want = guides.filter((x) => [x.title, ...x.keywords].some((s) => s.includes(k))).map((x) => x.title);
-      await expect(group(page, '攻略').locator('.res'), k).toHaveCount(want.length);
-      expect((await group(page, '攻略').locator('.res .t').allTextContents()).sort(), k).toEqual([...want].sort());
     }
   }
-  // 交代里举的两个例子
   expect(GUIDE.keywords).toContain('退化');
-  expect(CROP.keywords).toContain('丰硕');
   // 关键词只搜得到攻略，不显示在结果里
   await box(page).fill('退化');
   await expect(hit(page, '攻略', GUIDE.title).locator('.t')).toHaveText(GUIDE.title);

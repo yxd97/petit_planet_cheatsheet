@@ -59,5 +59,38 @@
   { "id": "紫罗兰", "name": "紫罗兰", "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "island": "礁石屿", "note": "限定：三色", "source": { "refs": "exploration/new/H83.jpg" } }], "source": { "wiki": "https://wiki.biligame.com/xbgd/紫罗兰" } },
   { "id": "风铃草", "name": "风铃草", "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H84", "island": "雪泉屿", "note": "限定：三色", "source": { "refs": "exploration/new/H84.jpg" } }], "source": { "wiki": "https://wiki.biligame.com/xbgd/风铃草" } },
   { "id": "雏菊", "name": "雏菊", "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "note": "区概览“花卉”一栏列出，没写具体星屿；待确认：和别的资料对不上（示例）" }], "source": { "wiki": "https://wiki.biligame.com/xbgd/星屿产出" } },
-  { "id": "小丽花", "name": "小丽花", "aliases": ["黄小丽"], "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "island": "海滨屿", "source": { "refs": "exploration/new/H83.jpg" } }], "source": { "wiki": "https://wiki.biligame.com/xbgd/小丽花" } }
+  { "id": "小丽花", "name": "小丽花", "aliases": ["黄小丽"], "kind": "物品", "category": "花", "groups": [], "obtain": [{ "type": "星屿产出", "region": "H83", "island": "海滨屿", "source": { "refs": "exploration/new/H83.jpg" } }], "source": { "wiki": "https://wiki.biligame.com/xbgd/小丽花" } },
+  {
+    "id": "丰硕番茄",
+    "name": "丰硕番茄",
+    "kind": "物品",
+    "category": "作物",
+    "quality": "紫",
+    "groups": ["番茄", "蔬菜"],
+    "obtain": [{ "type": "种植", "note": "见果王培育" }],
+    "has_icon": true,
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/番茄" }
+  },
+  {
+    "id": "奇异番茄",
+    "name": "奇异番茄",
+    "kind": "物品",
+    "category": "作物",
+    "quality": "紫",
+    "groups": ["番茄", "蔬菜"],
+    "obtain": [{ "type": "种植", "note": "见果王培育" }],
+    "has_icon": true,
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/番茄" }
+  },
+  {
+    "id": "梦幻果王番茄",
+    "name": "梦幻果王番茄",
+    "kind": "物品",
+    "category": "作物",
+    "quality": "金",
+    "groups": ["番茄", "蔬菜"],
+    "obtain": [{ "type": "种植", "note": "见果王培育" }],
+    "has_icon": true,
+    "source": { "wiki": "https://wiki.biligame.com/xbgd/番茄" }
+  }
 ]
