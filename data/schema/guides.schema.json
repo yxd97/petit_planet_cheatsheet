@@ -2,157 +2,360 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://xbgd.invalid/schema/guides.schema.json",
   "title": "攻略 guides.json",
-  "description": "攻略页的内容：一篇攻略讲一项通用机制，由规则（一条一句）和几个推荐布局组成。手写的整理稿，不由数据管线生成；原始材料在 flower-guides.json 和 crops.json。",
+  "description": "攻略页的内容。手写的整理稿，不由数据管线生成；原始材料在 flower-guides.json 和 crops.json。一篇攻略有两种写法：写了 sections 的是分章攻略（果王培育，格子里放真实作物图片），没写的是单页攻略（花卉杂交，规则加几个代号布局）。",
   "type": "array",
   "items": {
-    "type": "object",
-    "required": [
-      "id",
-      "page",
-      "title",
-      "rules",
-      "legend",
-      "layouts"
-    ],
-    "additionalProperties": false,
-    "properties": {
-      "id": {
-        "$ref": "common.schema.json#/$defs/id"
-      },
-      "page": {
-        "description": "这篇攻略所在的页面：文件名去掉 .html。",
-        "type": "string",
-        "pattern": "^[a-z-]+$"
-      },
-      "title": {
-        "$ref": "common.schema.json#/$defs/name"
-      },
-      "keywords": {
-        "description": "全站搜索认这些词。",
-        "$ref": "common.schema.json#/$defs/aliases"
-      },
-      "rules": {
-        "description": "规则：key 是划马克笔的关键词，text 是后半句，两段连起来是一句话。",
-        "type": "array",
-        "minItems": 1,
-        "items": {
-          "type": "object",
-          "required": [
-            "key",
-            "text"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "key": {
-              "type": "string",
-              "minLength": 1
-            },
-            "text": {
-              "type": "string"
+    "if": {
+      "required": [
+        "sections"
+      ]
+    },
+    "then": {
+      "$ref": "#/$defs/chaptered"
+    },
+    "else": {
+      "$ref": "#/$defs/single"
+    }
+  },
+  "$defs": {
+    "page": {
+      "description": "页面：文件名去掉 .html。",
+      "type": "string",
+      "pattern": "^[a-z-]+$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "single": {
+      "description": "单页攻略：左边规则，右边一份图例加几个推荐布局，格子里只写代号。",
+      "type": "object",
+      "required": [
+        "id",
+        "page",
+        "title",
+        "rules",
+        "legend",
+        "layouts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "page": {
+          "description": "这篇攻略所在的页面。",
+          "$ref": "#/$defs/page"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "keywords": {
+          "description": "全站搜索认这些词。",
+          "$ref": "common.schema.json#/$defs/aliases"
+        },
+        "rules": {
+          "description": "规则：key 是划马克笔的关键词，text 是后半句，两段连起来是一句话。",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "$ref": "#/$defs/text"
+              },
+              "text": {
+                "type": "string"
+              }
             }
           }
-        }
-      },
-      "legend": {
-        "description": "布局图的图例，整篇只写一次。key 是格子里的代号；style 决定格子的底色。",
-        "type": "array",
-        "minItems": 1,
-        "items": {
-          "type": "object",
-          "required": [
-            "key",
-            "text",
-            "style"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "key": {
-              "type": "string",
-              "minLength": 1
-            },
-            "text": {
-              "type": "string",
-              "minLength": 1
-            },
-            "style": {
-              "enum": [
-                "mark",
-                "plain",
-                "fill",
-                "note",
-                "ghost"
-              ]
+        },
+        "legend": {
+          "description": "布局图的图例，整篇只写一次。key 是格子里的代号；style 决定格子的底色。",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "text",
+              "style"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "$ref": "#/$defs/text"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              },
+              "style": {
+                "enum": [
+                  "mark",
+                  "plain",
+                  "fill"
+                ]
+              }
             }
           }
-        }
-      },
-      "empty": {
-        "description": "空格（cells 里的 null）的含义。布局里有空格时必须写。",
-        "type": "string",
-        "minLength": 1
-      },
-      "layouts": {
-        "type": "array",
-        "minItems": 1,
-        "items": {
-          "type": "object",
-          "required": [
-            "title",
-            "cells"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "title": {
-              "type": "string",
-              "minLength": 1
-            },
-            "count": {
-              "description": "标题后面的小字：要几株、什么形状。",
-              "type": "string",
-              "minLength": 1
-            },
-            "cells": {
-              "description": "按行排的格子：图例里的代号，或 null（空格）。每行一样长。",
-              "type": "array",
-              "minItems": 1,
-              "items": {
+        },
+        "empty": {
+          "description": "空格（cells 里的 null）的含义。布局里有空格时必须写。",
+          "$ref": "#/$defs/text"
+        },
+        "layouts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "cells"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/text"
+              },
+              "count": {
+                "description": "标题后面的小字：要几株、什么形状。",
+                "$ref": "#/$defs/text"
+              },
+              "cells": {
+                "description": "按行排的格子：图例里的代号，或 null（空格）。每行一样长。",
                 "type": "array",
                 "minItems": 1,
                 "items": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "note": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "links": {
+          "description": "去相关数据库页的链接。",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        }
+      }
+    },
+    "chaptered": {
+      "description": "分章攻略：标题下是章节标签，一次只显示一章；每章左边规则，右边插图“种下 → 可能长出”。格子里写物品 id，页面画成真实作物图片。",
+      "type": "object",
+      "required": [
+        "id",
+        "page",
+        "title",
+        "legend",
+        "legend_note",
+        "sections"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "page": {
+          "description": "这篇攻略所在的页面。",
+          "$ref": "#/$defs/page"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "keywords": {
+          "description": "全站搜索认这些词。章名不用写进来，搜索另给每章一条。",
+          "$ref": "common.schema.json#/$defs/aliases"
+        },
+        "legend": {
+          "description": "插图的图例，三章共用，只写一次。cell 是一格（写法同插图的格子），text 是它的意思。",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "cell",
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "cell": {
+                "$ref": "#/$defs/text"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "legend_note": {
+          "description": "图例下面的一句话。",
+          "$ref": "#/$defs/text"
+        },
+        "sections": {
+          "description": "章：id 是章名，也是标签上的字和网址参数 section 的值。",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "rules",
+              "figures"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "rules": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/rule"
+                }
+              },
+              "figures": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/figure"
                 }
               }
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1
             }
           }
         }
-      },
-      "links": {
-        "description": "去相关数据库页的链接。",
-        "type": "array",
-        "items": {
+      }
+    },
+    "rule": {
+      "description": "一条规则：一句话（**…** 标出压马克笔的关键词），可带一个链接、几条小项（小项的写法相同）。",
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "link": {
+          "$ref": "#/$defs/link"
+        },
+        "sub": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        }
+      }
+    },
+    "figure": {
+      "description": "一张插图：左边 plant（种下），右边 grow（可能长出），两块地一样大。格子写物品 id；“<作物>幼苗”画成幼苗图标；梦幻果王占 2×2，四格写同一个 id。写 auto 时不写 plant、grow：种下的那块用布局器的算法铺，可能长出的每格都是奇异。",
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "plant",
+            "grow"
+          ]
+        },
+        {
+          "required": [
+            "auto"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "plant": {
+          "$ref": "#/$defs/cells"
+        },
+        "grow": {
+          "$ref": "#/$defs/cells"
+        },
+        "auto": {
           "type": "object",
           "required": [
-            "text",
-            "page"
+            "crops",
+            "length",
+            "width"
           ],
           "additionalProperties": false,
           "properties": {
-            "text": {
-              "type": "string",
-              "minLength": 1
+            "crops": {
+              "description": "作物，至少 4 种（少于 4 种必有同种相邻）。",
+              "type": "array",
+              "minItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/text"
+              }
             },
-            "page": {
-              "type": "string",
-              "pattern": "^[a-z-]+$"
+            "length": {
+              "description": "横向格数（列）。",
+              "$ref": "#/$defs/side"
+            },
+            "width": {
+              "description": "纵向格数（行）。",
+              "$ref": "#/$defs/side"
             }
           }
+        }
+      }
+    },
+    "cells": {
+      "description": "按行排的格子，每格一个物品 id。每行一样长。",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "side": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "text",
+        "page"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "page": {
+          "$ref": "#/$defs/page"
         }
       }
     }

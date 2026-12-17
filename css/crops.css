@@ -20,9 +20,8 @@
 .cg-rule .go{margin-top:4px}
 /* 小项：圆点开头 */
 .cg-sub{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.cg-sub > li{position:relative;padding-left:16px}
+.cg-sub > li{position:relative;padding-left:16px;display:flex;flex-direction:column;align-items:flex-start}
 .cg-sub > li::before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:8px;background:var(--sub)}
-.cg-sub .cg-rule,.cg-sub > li{display:flex;flex-direction:column;align-items:flex-start}
 
 /* 插图：种下 → 可能长出。放不下一行时，“可能长出”折到下一行，箭头跟着它 */
 .cg-figs{display:flex;flex-direction:column;gap:40px;min-width:0}

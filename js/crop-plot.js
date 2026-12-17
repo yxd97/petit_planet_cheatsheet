@@ -16,7 +16,7 @@ const MARKS = {
 };
 
 /** 一格是什么： plain（普通）、big（丰硕）、odd（奇异）、king（果王）、sprout（幼苗）。 */
-export function kindOf(id) {
+function kindOf(id) {
   if (id.startsWith('梦幻果王')) return 'king';
   if (id.startsWith('丰硕')) return 'big';
   if (id.startsWith('奇异')) return 'odd';
@@ -25,7 +25,7 @@ export function kindOf(id) {
 }
 
 export const cropImg = (id) => `<img src="assets/items/${encodeURIComponent(id)}.webp" alt="" decoding="async">`;
-export const markHtml = (kind) => (MARKS[kind] ? `<i class="cp-mark">${MARKS[kind]}</i>` : '');
+const markHtml = (kind) => (MARKS[kind] ? `<i class="cp-mark">${MARKS[kind]}</i>` : '');
 
 /** 一格的 HTML。style 用来给果王块定位。 */
 export function cellHtml(id, style = '') {
@@ -34,13 +34,15 @@ export function cellHtml(id, style = '') {
   return `<span class="cp-cell k-${kind}"${style ? ` style="${style}"` : ''}>${body}${markHtml(kind)}</span>`;
 }
 
-/** 给读屏软件念的：一行一行念出每格是什么。 */
-export const rowsText = (cells) => cells.map((r, i) => `第 ${i + 1} 行 ${r.join('、')}`).join('；');
+/** 给读屏软件念的：一行一句，念出这一行每格是什么。 */
+export const rowLines = (cells) => cells.map((r, i) => `第 ${i + 1} 行 ${r.join('、')}`);
 
 /**
  * 一块地。cells 是行的数组，每行是物品 id 的数组。
  * 果王占 2×2：同一个果王 id 在四格里各写一次，画成一块（只在左上角那格画，按网格位置放），其余格子按顺序自动排。
- * label 是这块地的名字（如“种下”），和格子内容一起念给读屏软件。cls 可另加类名（布局器用 fluid）。
+ * label 是这块地的名字（如“种下”），和格子内容一起念给读屏软件。
+ * 不给 label 时整块对读屏软件隐藏，由调用方另写按行念的文字（布局器的地可以很大，不宜写成一个 aria-label）。
+ * cls 可另加类名（布局器用 fluid）。
  */
 export function plotHtml(cells, { label = '', cls = '' } = {}) {
   const cols = cells[0].length;
@@ -50,6 +52,8 @@ export function plotHtml(cells, { label = '', cls = '' } = {}) {
     if (cells[r - 1]?.[c] === id || row[c - 1] === id) return; // 不是左上角
     html.push(cellHtml(id, `grid-area:${r + 1}/${c + 1}/span 2/span 2`));
   }));
-  const aria = `${label ? `${label}：` : ''}${cells.length} 行 ${cols} 列。${rowsText(cells)}`;
-  return `<div class="cp-plot${cls ? ` ${cls}` : ''}" style="--cols:${cols}" role="img" aria-label="${esc(aria)}">${html.join('')}</div>`;
+  const a11y = label
+    ? `role="img" aria-label="${esc(`${label}：${cells.length} 行 ${cols} 列。${rowLines(cells).join('；')}`)}"`
+    : 'aria-hidden="true"';
+  return `<div class="cp-plot${cls ? ` ${cls}` : ''}" style="--cols:${cols}" ${a11y}>${html.join('')}</div>`;
 }

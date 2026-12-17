@@ -15,9 +15,12 @@
 .ly-num:has(input[aria-invalid]){border-style:dashed}
 
 #ly-msg{font-weight:500}
-#ly-msg:empty{margin-top:-24px} /* 没有提示时不多占一份间距；不用 display:none，读屏才听得到后来写进去的提示 */
-/* 地很宽时：格子缩到 28px 不再缩，在这个范围里左右滑动，页面本身不横向滚动 */
-.ly-wrap{overflow-x:auto;min-width:0}
+#ly-msg:empty{display:none} /* 读屏软件听的是 #ly-say，这里只给眼睛看 */
+/* 地很宽时：格子缩到 28px 不再缩，在这个范围里左右滑动，页面本身不横向滚动。
+   哪一边还有没看到的格子，哪一边的边线变成虚线（js/layout.js 切换 more-l、more-r）；边线一直占位，切换时图不跳 */
+.ly-wrap{overflow-x:auto;min-width:0;border:0 dashed transparent;border-width:0 1.5px}
+.ly-wrap.more-l{border-left-color:var(--ink)}
+.ly-wrap.more-r{border-right-color:var(--ink)}
 .ly-wrap:empty{display:none}
 .ly-counts{display:flex;flex-wrap:wrap;gap:8px 32px}
 .ly-counts li{display:flex;align-items:center;gap:8px}

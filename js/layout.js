@@ -1,9 +1,10 @@
 // 奇异作物布局器：点作物图片选种类、填地的长宽，选够 4 种就出图（没有“生成”按钮，改了马上重画）。
 // 算法在 js/crop-layout.js（纯函数），画格子在 js/crop-plot.js。
 // 作物名单取 data/crops.json “作物图鉴”一节的 related_items。选择和长宽写进网址参数（?crops=番茄,玉米&length=10&width=6）。
+// 读屏：图本身对读屏软件隐藏，旁边另写一行一句的文字；提示和出图结果写进一个只给读屏软件的 role="status"，不重念整块地。
 
 import { loadData, esc, getParam, pageHref } from './site.js';
-import { plotHtml, cropImg } from './crop-plot.js';
+import { plotHtml, cropImg, rowLines } from './crop-plot.js';
 import { plantLayout, readSide, readQuery, queryParams, MIN_KINDS, MAX_SIDE } from './crop-layout.js';
 
 const main = document.getElementById('main');
@@ -28,8 +29,9 @@ main.innerHTML = `<h1><span class="hl">奇异作物布局器</span></h1>
 </section>
 <section class="sec" aria-labelledby="ly-h-out">
   <h2 id="ly-h-out">布局</h2>
-  <p id="ly-msg" role="status"></p>
-  <div class="ly-wrap" id="ly-plot"></div>
+  <p class="vh" id="ly-say" role="status"></p>
+  <p id="ly-msg" aria-hidden="true"></p>
+  <div class="ly-wrap" id="ly-plot" role="group"></div>
   <ul class="ly-counts" id="ly-counts"></ul>
 </section>`;
 
@@ -39,10 +41,12 @@ const chips = [...main.querySelectorAll('[data-crop]')];
 function render() {
   for (const b of chips) b.setAttribute('aria-pressed', String(state.kinds.includes(b.dataset.crop)));
   $('#ly-n').textContent = `已选 ${state.kinds.length} 种`;
-  for (const key of ['length', 'width']) {
-    const bad = state[key] == null;
-    $(`#ly-${key}`).toggleAttribute('aria-invalid', bad);
-    $(`#ly-${key}-err`).textContent = bad ? `填 1 到 ${MAX_SIDE} 的整数` : '';
+  const bad = [];
+  for (const [key, name] of [['length', '长'], ['width', '宽']]) {
+    const err = state[key] == null ? `填 1 到 ${MAX_SIDE} 的整数` : '';
+    $(`#ly-${key}`).toggleAttribute('aria-invalid', !!err);
+    $(`#ly-${key}-err`).textContent = err;
+    if (err) bad.push(`${name}：${err}`);
   }
   history.replaceState(history.state, '', pageHref('layout', queryParams(state)) + location.hash);
 
@@ -51,11 +55,25 @@ function render() {
     ? `至少选 ${MIN_KINDS} 种：任意 2×2 的四格都互相挨着。`
     : res?.missing.length ? `没种进去：${res.missing.join('、')}。把地加大，或少选几种。` : '';
   $('#ly-msg').textContent = msg;
-  $('#ly-plot').innerHTML = res ? plotHtml(res.cells, { label: '布局', cls: 'fluid' }) : '';
-  $('#ly-plot').tabIndex = res ? 0 : -1; // 地很宽时要在图里左右滑动，键盘也要能滚
+  const size = res ? `布局图 ${state.width} 行 ${state.length} 列` : '';
+  $('#ly-say').textContent = [...bad, msg, res ? `${size}，${state.kinds.length} 种作物。` : ''].filter(Boolean).join(' ');
+  const plot = $('#ly-plot');
+  plot.innerHTML = res ? `${plotHtml(res.cells, { cls: 'fluid' })}<ol class="vh">${rowLines(res.cells).map((t) => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
+  plot.tabIndex = res ? 0 : -1; // 地很宽时要在图里左右滑动，键盘也要能滚
+  if (res) plot.setAttribute('aria-label', size); else plot.removeAttribute('aria-label');
+  edges();
   $('#ly-counts').innerHTML = res ? res.counts.map((c) =>
     `<li><span class="ly-ic">${cropImg(c.kind)}</span><span>${esc(c.kind)}</span><span class="lab">${c.n} 株</span></li>`).join('') : '';
 }
+
+// 图的左边、右边还有没看到的格子时，那一边画虚线
+function edges() {
+  const w = $('#ly-plot');
+  w.classList.toggle('more-l', w.scrollLeft > 1);
+  w.classList.toggle('more-r', w.scrollLeft + w.clientWidth < w.scrollWidth - 1);
+}
+$('#ly-plot').addEventListener('scroll', edges, { passive: true });
+new ResizeObserver(edges).observe($('#ly-plot'));
 
 $('.ly-pick').addEventListener('click', (e) => {
   const k = e.target.closest('[data-crop]')?.dataset.crop;

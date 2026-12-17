@@ -16,7 +16,10 @@
    物品获取途径的区和星屿 → starsea.json；花卉配方的亲本和产出 → 同一品种的花色；
    星海：区概览的待确认条目 → 同一栏的条目；星门通向的区、限时区的入口区 → starsea.json；
    同一区里推荐顺序、漂流星编号不重复；有推荐顺序的星屿 recommended 为 true；
-   攻略（guides.json）布局格子里的代号 → 同一篇的图例，每行一样长，有空格时必须写空格的含义。
+   攻略（guides.json）：页面和链接指向的 .html 存在。单页攻略（花卉杂交）：布局格子里的代号 → 同一篇的图例，
+   每行一样长，有空格时必须写空格的含义。分章攻略（果王培育）：章名不重复；图例和插图的格子 → 有图标的物品
+   （“<作物>幼苗”只要作物存在），每行一样长，“种下”和“可能长出”一样大；auto 插图的作物和它的奇异形态都有图标。
+   crops.json 的“作物图鉴”（奇异作物布局器的名单）里的作物都有图标。
    染发（dye.json）：用到的花色 → flowers.json 的花色全名；见 check_dye。
    一种作物是菜谱槽位的大类时，它的每个形态（类别为作物、id 以作物 id 结尾）的 groups 都要包含它。
    写了 cook_warning（不能做菜）的物品不能在任何食材大类里，也不能是菜谱槽位的可选食材。
@@ -99,11 +102,21 @@ def dup_ids(where, ids, rep):
 def check_refs(d, rep, notes):
     items = d.get("items")
     item_ids = {x["id"] for x in items} if items is not None else None
+    icon_ids = {x["id"]: x.get("has_icon") for x in items} if items is not None else None
     regions = d.get("starsea")
 
     def need_item(where, ref):
         if item_ids is not None and ref is not None and ref not in item_ids:
             rep.err(where, f"物品 id 不存在：{ref}")
+
+    def need_icon(where, ref):
+        """物品存在，且有图标（has_icon；图标文件在不在由 --check-assets 查）。"""
+        if item_ids is None:
+            return
+        if ref not in item_ids:
+            rep.err(where, f"物品 id 不存在：{ref}")
+        elif not icon_ids.get(ref):
+            rep.err(where, f"物品没有图标（has_icon 不是 true）：{ref}")
 
     if item_ids is None:
         notes.append("缺少 items.json，跳过“指向物品”的引用检查")
@@ -212,22 +225,82 @@ def check_refs(d, rep, notes):
                 for it in s.get("related_items", []):
                     need_item(f"{g}.json（id={s['id']}）", it)
 
+    if "crops" in d and icon_ids is not None:
+        # 奇异作物布局器的作物名单：格子里画作物图片，每种都要有图标（物品存在已在上面查过）
+        for s in d["crops"]:
+            if s["id"] == "作物图鉴":
+                for it in s.get("related_items", []):
+                    if it in icon_ids and not icon_ids[it]:
+                        rep.err("crops.json（id=作物图鉴）", f"物品没有图标（has_icon 不是 true）：{it}")
+
     if "guides" in d:
-        dup_ids("guides.json", [g["id"] for g in d["guides"]], rep)
-        for g in d["guides"]:
-            w = f"guides.json（id={g['id']}）"
-            keys = [e["key"] for e in g["legend"]]
-            dup_ids(f"{w}.legend", keys, rep)
-            for l in g["layouts"]:
-                lw = f"{w}布局“{l['title']}”"
-                if len({len(row) for row in l["cells"]}) > 1:
-                    rep.err(lw, "各行的格子数不一样")
-                for c in {c for row in l["cells"] for c in row}:
-                    if c is None:
-                        if "empty" not in g:
-                            rep.err(lw, "有空格，但这篇攻略没有写 empty（空格的含义）")
-                    elif c not in keys:
-                        rep.err(lw, f"格子里的代号不在图例里：{c}")
+        check_guides(d["guides"], need_item, need_icon, rep)
+
+
+def check_guides(guides, need_item, need_icon, rep):
+    """攻略：页面和链接指向的 .html 存在。单页攻略（花卉杂交）查代号布局；分章攻略（果王培育）查章名和插图。"""
+    def need_page(where, page):
+        if not (SITE / f"{page}.html").is_file():
+            rep.err(where, f"页面不存在：{page}.html")
+
+    def need_cell(where, c):
+        # “<作物>幼苗”画成幼苗图标，只要作物存在；别的格子画物品图片
+        if c.endswith("幼苗"):
+            need_item(where, c.removesuffix("幼苗"))
+        else:
+            need_icon(where, c)
+
+    def check_rule(where, r):
+        if "link" in r:
+            need_page(f"{where} 的链接", r["link"]["page"])
+        for s in r.get("sub", []):
+            check_rule(where, s)
+
+    def same_rows(where, cells):
+        if len({len(row) for row in cells}) > 1:
+            rep.err(where, "各行的格子数不一样")
+
+    dup_ids("guides.json", [g["id"] for g in guides], rep)
+    for g in guides:
+        w = f"guides.json（id={g['id']}）"
+        need_page(w, g["page"])
+        for l in g.get("links", []):
+            need_page(f"{w}.links", l["page"])
+
+        if "sections" in g:
+            for e in g["legend"]:
+                need_cell(f"{w}.legend", e["cell"])
+            dup_ids(f"{w}.sections", [s["id"] for s in g["sections"]], rep)
+            for s in g["sections"]:
+                sw = f"{w}章“{s['id']}”"
+                for n, r in enumerate(s["rules"], 1):
+                    check_rule(f"{sw}规则 {n}", r)
+                for f in s["figures"]:
+                    fw = f"{sw}插图“{f['title']}”"
+                    if "auto" in f:
+                        for c in f["auto"]["crops"]:
+                            need_icon(fw, c)
+                            need_icon(fw, f"奇异{c}")  # 可能长出的那块每格都是奇异
+                        continue
+                    for side in ("plant", "grow"):
+                        same_rows(f"{fw}.{side}", f[side])
+                        for c in {c for row in f[side] for c in row}:
+                            need_cell(f"{fw}.{side}", c)
+                    if [len(r) for r in f["plant"]] != [len(r) for r in f["grow"]]:
+                        rep.err(fw, "“种下”和“可能长出”两块地不一样大")
+            continue
+
+        keys = [e["key"] for e in g["legend"]]
+        dup_ids(f"{w}.legend", keys, rep)
+        for l in g["layouts"]:
+            lw = f"{w}布局“{l['title']}”"
+            same_rows(lw, l["cells"])
+            for c in {c for row in l["cells"] for c in row}:
+                if c is None:
+                    if "empty" not in g:
+                        rep.err(lw, "有空格，但这篇攻略没有写 empty（空格的含义）")
+                elif c not in keys:
+                    rep.err(lw, f"格子里的代号不在图例里：{c}")
 
 
 def check_prices(d, rep):

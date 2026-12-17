@@ -1,6 +1,7 @@
 // 攻略页的统一模板：一篇攻略讲一项通用机制，左边是规则（打勾清单，一条一句），右边是几个推荐布局（图例只写一次）。
 // 攻略不和具体条目挂钩：布局里只有代号，不画具体的花或作物，也不列物品。
-// 花卉杂交（breeding.html）和果王（crops.html）共用；哪一篇由 <main data-guide="…"> 指定。内容在 data/guides.json。
+// 花卉杂交（breeding.html）用它；哪一篇由 <main data-guide="…"> 指定。内容在 data/guides.json。
+// 果王培育分章、配作物图，另有模板 js/crops.js。
 
 import { loadData, icon, esc, pageHref } from './site.js';
 
@@ -10,14 +11,8 @@ const guide = (await loadData('guides')).find((g) => g.id === main.dataset.guide
 const styleOf = new Map(guide.legend.map((e) => [e.key, e.style]));
 const cell = (k) => (k == null ? '<span class="cell empty"></span>' : `<span class="cell s-${styleOf.get(k)}">${esc(k)}</span>`);
 
-// 图例：说明相同的代号并成一条（如 B、C、D 都是“别的作物”）
 function legendHtml() {
-  const groups = [];
-  for (const e of guide.legend) {
-    const g = groups.find((x) => x.text === e.text && x.style === e.style);
-    if (g) g.keys.push(e.key); else groups.push({ ...e, keys: [e.key] });
-  }
-  const rows = groups.map((g) => `<li>${g.keys.map(cell).join('')}<span>${esc(g.text)}</span></li>`);
+  const rows = guide.legend.map((e) => `<li>${cell(e.key)}<span>${esc(e.text)}</span></li>`);
   if (guide.empty) rows.push(`<li>${cell(null)}<span>${esc(guide.empty)}</span></li>`);
   return `<ul class="legend">${rows.join('')}</ul>`;
 }
