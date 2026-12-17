@@ -39,7 +39,7 @@ const TITLES = new Set([...recipes.map((r) => r.name), ...items.map((it) => it.n
 // 食材：竹笋（有获取途径）
 const FOOD = itemById.get('竹笋') ?? items.find((it) => it.category === '作物' && it.obtain.length);
 
-test('首页搜菜名 → 点结果 → 看到配方（2 下以内）', async ({ page }) => {
+test('首页搜菜名 → 点结果 → 看到配方（2 下以内）', { tag: '@四种屏幕' }, async ({ page }) => {
   const errors = watchErrors(page);
   const c = counter();
   await page.goto('index.html');
@@ -55,7 +55,7 @@ test('首页搜菜名 → 点结果 → 看到配方（2 下以内）', async ({
   expect(errors).toEqual([]);
 });
 
-test('首页搜花色 → 点结果 → 看到它的系谱树（2 下以内）', async ({ page }) => {
+test('首页搜花色 → 点结果 → 看到它的系谱树（2 下以内）', { tag: '@四种屏幕' }, async ({ page }) => {
   const errors = watchErrors(page);
   const c = counter();
   await page.goto('index.html');
@@ -84,7 +84,7 @@ test('首页搜花色 → 点结果 → 看到它的系谱树（2 下以内）',
   expect(errors).toEqual([]);
 });
 
-test('首页搜食材 → 点结果 → 物品小卡里看到获取途径（2 下以内）', async ({ page }) => {
+test('首页搜食材 → 点结果 → 物品小卡里看到获取途径（2 下以内）', { tag: '@四种屏幕' }, async ({ page }) => {
   const errors = watchErrors(page);
   const c = counter();
   await page.goto('index.html');
@@ -97,7 +97,7 @@ test('首页搜食材 → 点结果 → 物品小卡里看到获取途径（2 �
   expect(errors).toEqual([]);
 });
 
-test('菜谱页点食材 → 物品小卡 → 点星屿 → 星海页高亮那个星屿，不用手动换页', async ({ page }) => {
+test('菜谱页点食材 → 物品小卡 → 点星屿 → 星海页高亮那个星屿，不用手动换页', { tag: '@四种屏幕' }, async ({ page }) => {
   const errors = watchErrors(page);
   // 数据里第一道：某个槽位的食材（或大类）有星屿产出
   const islandOf = (id) => itemById.get(id)?.obtain.find((o) => o.island);
@@ -119,7 +119,7 @@ test('菜谱页点食材 → 物品小卡 → 点星屿 → 星海页高亮那�
   expect(errors).toEqual([]);
 });
 
-test('首页点示例问题 → 点结果 → 看到答案（2 下以内）', async ({ page }) => {
+test('首页点示例问题 → 点结果 → 看到答案（2 下以内）', { tag: '@四种屏幕' }, async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('index.html');
   const asks = page.locator('.home-ask [data-q]');

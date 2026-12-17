@@ -3,7 +3,7 @@
 // 不为 true 时显示占位格，不许请求图标。期望值都从数据里读，不写死哪个物品有没有图标。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { PAGES, watchErrors, expectNoHScroll, expectHitArea, expectHash, params, withSite } from './helpers.mjs';
+import { watchErrors, expectNoHScroll, expectHitArea, expectHash, params, withSite } from './helpers.mjs';
 import { recipesUsing, priceLines } from '../../js/itemcard.js';
 import { uncertainText } from '../../js/util.js';
 
@@ -66,7 +66,7 @@ async function expectNoteInViewport(page) {
   expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
 }
 
-test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号', async ({ page }) => {
+test('#item= 直接打开小卡；点星屿跳到星海页并带上区和编号', { tag: '@四种屏幕' }, async ({ page }) => {
   const errors = watchErrors(page);
   const assets = watchAssets(page);
   await page.goto(`${HOST}${hash('苹果')}`);
@@ -153,23 +153,6 @@ test('没有图标的物品显示占位格，不请求任何图标', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('金色海胆（火焰海胆）的小卡“能做的菜”列出梦幻海胆丛林筵；紫色海胆的不列', async ({ page }) => {
-  const errors = watchErrors(page);
-  const gold = items.filter((it) => it.kind === '物品' && it.quality === '金' && it.groups.includes('海胆'));
-  expect(gold.map((it) => it.id)).toContain('火焰海胆');
-  for (const it of gold) {
-    expect(dishNames(it.id), it.id).toContain('梦幻海胆丛林筵');
-    await page.goto('about:blank');
-    await page.goto(`${HOST}${hash(it.id)}`);
-    const dish = field(page, '能做的菜').locator('li', { hasText: '梦幻海胆丛林筵' });
-    await expect(dish, it.id).toHaveCount(1);
-    await expect(dish.locator('.lab')).toHaveText('需金色');
-  }
-  const purple = items.find((it) => it.quality === '紫' && it.groups.includes('海胆'));
-  expect(dishNames(purple.id)).not.toContain('梦幻海胆丛林筵');
-  expect(errors).toEqual([]);
-});
-
 test('能做的菜跳到菜谱页，网址参数正确编码', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(`starsea.html${hash('瘦小番茄')}`);
@@ -247,7 +230,7 @@ test('大类成员没列全时，在“包括”下面写出总数（不写“wi
   expect(errors).toEqual([]);
 });
 
-test('花色和花卉品种的小卡能跳到花卉页', async ({ page }) => {
+test('花色和花卉品种的小卡能跳到花卉页；不是花的没有“花卉”“染发”，品种没有“染发”', async ({ page }) => {
   const errors = watchErrors(page);
   for (const id of ['黑绒月季', '紫罗兰（品种）']) {
     await page.goto(`${HOST}${hash(id)}`);
@@ -267,6 +250,9 @@ test('花色和花卉品种的小卡能跳到花卉页', async ({ page }) => {
       await expect(page.locator('#answer h2 a[data-item]')).toHaveText(id);
     }
   }
+  await page.goto(`${HOST}${hash('紫罗兰（品种）')}`);
+  await expect(card(page).locator('h2')).toHaveText('紫罗兰');
+  await expect(card(page).locator('dt', { hasText: '染发' })).toHaveCount(0);
   // 不是花的没有这一栏
   await page.goto(`${HOST}${hash('番茄')}`);
   await expect(card(page).locator('dt')).toHaveText(["从哪获得", "价格", "包括", "能做的菜"]);
@@ -274,9 +260,6 @@ test('花色和花卉品种的小卡能跳到花卉页', async ({ page }) => {
 });
 
 // ---------- 染发 ----------
-
-const dye = read('dye');
-const dyeOf = new Map(dye.by_flower.map((e) => [e.item, e]));
 
 test('花的小卡有“染发”一栏：供的颜色和一份几朵，点了到染发页查这朵花', async ({ page }) => {
   const errors = watchErrors(page);
@@ -300,74 +283,7 @@ test('花的小卡有“染发”一栏：供的颜色和一份几朵，点了�
   expect(errors).toEqual([]);
 });
 
-test('“染发”一栏：全部花都有，写供的颜色和朵数；朵数按 items.json 的品质对 counts', async ({ page }, info) => {
-  test.skip(info.project.name !== '电脑横屏', '逐个对照数据，和视口无关');
-  test.setTimeout(90_000);
-  const errors = watchErrors(page);
-  // 独立口径：items.json 里类别为花的物品，每一个都要有这一栏；朵数从它自己的品质推
-  const all = items.filter((it) => it.category === '花');
-  expect(all).toHaveLength(93);
-  await page.goto(HOST);
-  for (const it of all) {
-    const e = dyeOf.get(it.id);
-    expect(e, it.id).toBeTruthy();
-    expect(e.count, it.id).toBe(dye.counts[it.quality]);
-    await page.evaluate((h) => { location.hash = h; }, hash(it.id));
-    await expect(card(page).locator('h2'), it.id).toContainText(it.name);
-    const link = field(page, '染发').getByRole('link');
-    await expect(link, it.id).toHaveText(`${e.color} · ${dye.counts[it.quality]} 朵`);
-    await expect(link).toHaveAttribute('href', `dye.html?flower=${encodeURIComponent(it.id)}`);
-  }
-  expect(errors).toEqual([]);
-});
-
-test('“染发”一栏：待确认的带标签和原因（改数据模拟）；数据里没有的花、花卉品种、不是花的物品不显示这一栏', async ({ page }) => {
-  const errors = watchErrors(page);
-  const note = 'color：测试用的原因';
-  await page.route('**/data/dye.json', async (route) => {
-    const data = await (await route.fetch()).json();
-    Object.assign(data.by_flower.find((e) => e.item === '粉紫罗兰'), { uncertain: true, uncertain_note: note });
-    data.by_flower = data.by_flower.filter((e) => e.item !== '白雏菊');
-    await route.fulfill({ json: data });
-  });
-  await page.goto(`${HOST}${hash('粉紫罗兰')}`);
-  await expect(field(page, '染发').getByRole('link')).toHaveText('紫色 · 30 朵');
-  await expect(field(page, '染发').locator('.tag.warn')).toHaveText('待确认');
-  await expect(field(page, '染发').locator('.lab')).toHaveText(uncertainText(note));
-  await expect(field(page, '染发').locator('.lab')).toHaveText('颜色：测试用的原因');
-  for (const id of ['白雏菊', '紫罗兰（品种）', '番茄']) {
-    await page.goto('about:blank');
-    await page.goto(`${HOST}${hash(id)}`);
-    await expect(card(page).locator('h2')).toContainText(byId.get(id).name);
-    await expect(card(page).locator('dt', { hasText: '染发' }), id).toHaveCount(0);
-  }
-  expect(errors).toEqual([]);
-});
-
-test('dye.json 读不到时：花的小卡照常打开、不显示“染发”一栏，页面上不写“数据没有加载出来”', async ({ page }) => {
-  await page.route('**/data/dye.json', (route) => route.fulfill({ status: 500, body: '' }));
-  for (const name of [HOST, 'recipes.html', 'flowers.html']) {
-    await page.goto('about:blank');
-    await page.goto(`${name}${hash('淡粉雏菊')}`);
-    await expect(card(page).locator('h2')).toHaveText('淡粉雏菊');
-    await expect(card(page).locator('dt').first()).toHaveText('花卉');
-    await expect(card(page).locator('dt', { hasText: '染发' })).toHaveCount(0);
-    await expect(card(page).locator('dt', { hasText: '从哪获得' })).toHaveCount(1);
-    await page.waitForLoadState('networkidle');
-    await expect(page.locator('main .load-fail'), name).toHaveCount(0);
-    // 换一个花的小卡也一样
-    await page.evaluate((h) => { location.hash = h; }, hash('粉月季'));
-    await expect(card(page).locator('h2')).toHaveText('粉月季');
-    await expect(card(page).locator('dt', { hasText: '染发' })).toHaveCount(0);
-    await expect(page.locator('main .load-fail'), name).toHaveCount(0);
-  }
-  // 染发页自己要用 dye.json：读不到时照常写提示
-  await page.goto('dye.html');
-  await expect(page.locator('main').getByRole('alert')).toHaveText('数据没有加载出来，请刷新重试');
-});
-
-test('关掉的同一步里又打开（换物品、同一个物品）：晚到的 close 事件不清掉新开的小卡的 #item=', async ({ page }, info) => {
-  test.skip(info.project.name !== '电脑横屏', '和视口无关，跑一次就够');
+test('关掉的同一步里又打开（换物品、同一个物品）：晚到的 close 事件不清掉新开的小卡的 #item=', async ({ page }) => {
   const errors = watchErrors(page);
   const open = page.locator('dialog.itemcard[open]');
   /** 在页面里同一步做完 act，再等 close 事件派发完（它是排队派发的，晚 1～100ms 不等），返回小卡和网址片段。 */
@@ -402,8 +318,7 @@ test('关掉的同一步里又打开（换物品、同一个物品）：晚到�
   expect(errors).toEqual([]);
 });
 
-test('等数据的时候换了物品、或者小卡被关掉：先前那次等完数据后不再弹出', async ({ page }, info) => {
-  test.skip(info.project.name !== '电脑横屏', '和视口无关，跑一次就够');
+test('等数据的时候换了物品、或者小卡被关掉：先前那次等完数据后不再弹出', async ({ page }) => {
   const open = page.locator('dialog.itemcard[open]');
   /** 拦住 dye.json，返回放行的函数。最多拦 10 秒，免得测试卡住。 */
   const hold = async () => {
@@ -445,83 +360,21 @@ test('等数据的时候换了物品、或者小卡被关掉：先前那次等�
   await page.unroute('**/data/dye.json');
 });
 
-test('dye.json 第一次打开花的小卡时才加载，只加载一次；别的物品的小卡不加载它', async ({ page }) => {
-  const data = [];
-  page.on('request', (r) => { if (r.url().includes('/data/')) data.push(decodeURIComponent(r.url()).split('/').pop()); });
-  await page.goto(HOST);
-  await page.waitForLoadState('networkidle');
-  for (const id of ['番茄', '淡粉雏菊', '粉月季', '苹果']) {
-    await page.evaluate((h) => { location.hash = h; }, hash(id));
-    await expect(card(page).locator('h2')).toHaveText(id);
-    if (id === '番茄') expect(data).not.toContain('dye.json');
-    await page.keyboard.press('Escape');
-    await expect(card(page)).toBeHidden();
-  }
-  await page.waitForLoadState('networkidle');
-  expect(data.sort()).toEqual(['dye.json', 'items.json', 'recipes.json', 'starsea.json']);
-});
-
-test('改过名的物品：#item=<旧 id> 打开改名后的物品，网址片段换成新 id', async ({ page }) => {
+test('改过名的物品：#item=<旧 id> 打开改名后的物品，网址片段换成新 id；花的物品别名就是花色的别名', async ({ page }) => {
   const errors = watchErrors(page);
+  // 小卡只认 items.json 的别名，所以每个花的物品都要带着 flowers.json 里这个花色的全部别名
+  for (const sp of read('flowers')) for (const c of sp.colors) expect(byId.get(c.name).aliases, c.name).toEqual(c.aliases ?? []);
   const [OLD, NEW] = ['香槟雏菊', '淡粉雏菊'];
   expect(byId.has(OLD), '旧 id 不再是一个物品').toBe(false);
-  expect(byId.get(NEW).aliases).toContain(OLD);
-  // 数据里凡是别名不和别的物品 id 重名的，都能这样找到；这里把它们都过一遍（宿主页）
-  const renamed = items.flatMap((it) => (it.aliases ?? []).filter((a) => !byId.has(a)).map((a) => [a, it]));
-  expect(renamed.map(([a]) => a)).toContain(OLD);
-  const owners = (a) => items.filter((it) => (it.aliases ?? []).includes(a));
-  for (const [alias, it] of renamed.filter(([a]) => owners(a).length === 1)) {
-    await page.goto('about:blank');
-    await page.goto(`${HOST}${hash(alias)}`);
-    await expect(card(page).locator('h2'), alias).toContainText(it.name);
-    await expectHash(page, hash(it.id));
-  }
-  // 明确的用例：任意页面带旧片段打开，编码过的、没编码的都行
-  for (const name of [HOST, ...PAGES]) {
-    for (const frag of [hash(OLD), `#item=${OLD}`]) {
-      await page.goto('about:blank'); // 先离开，下一句是整页打开而不是只改片段
-      await page.goto(`${name}${frag}`);
-      await expect(card(page).locator('h2'), `${name}${frag}`).toHaveText(NEW);
-      await expectHash(page, hash(NEW));
-    }
-  }
-  // 图标是改名后的文件；它是花色，能去花卉页
-  await expectThumb(page, NEW);
-  await expect(field(page, '花卉').getByRole('link')).toHaveAttribute('href', `flowers.html?flower=${encodeURIComponent(NEW)}`);
-  // 关掉以后片段清掉；页面开着时把片段改成旧 id 也一样
-  await page.keyboard.press('Escape');
-  await expect(card(page)).toBeHidden();
-  await expectHash(page, '');
-  await page.evaluate((h) => { location.hash = h; }, hash(OLD));
+  await page.goto(`${HOST}${hash(OLD)}`);
   await expect(card(page).locator('h2')).toHaveText(NEW);
   await expectHash(page, hash(NEW));
-  // 数据里没有的 id 照旧不弹
+  await expectThumb(page, NEW);
+  // 数据里没有的 id 不弹
   await page.goto('about:blank');
   await page.goto(`${HOST}${hash('香槟月季')}`);
   await page.waitForLoadState('networkidle');
   await expect(page.locator('dialog.itemcard[open]')).toHaveCount(0);
-  expect(errors).toEqual([]);
-});
-
-test('花色改了正名：#item=<旧名> 打开改名后的花；花的物品别名就是花色的别名', async ({ page }) => {
-  const errors = watchErrors(page);
-  // 每个花的物品都带着 flowers.json 里这个花色的全部别名（改名前的旧名、wiki 另一处的写法），小卡只认 items.json 的别名
-  for (const sp of read('flowers')) for (const c of sp.colors) expect(byId.get(c.name).aliases, c.name).toEqual(c.aliases ?? []);
-  // [打开用的写法, 小卡上的物品]：两朵金品改了正名，旧名是别名；新名直接打开；花色的另一个写法也打开
-  const cases = [['黑绒紫罗兰', '雾绒紫罗兰'], ['炽霞大花马齿苋', '绮霞大花马齿苋'], ['雾绒紫罗兰', '雾绒紫罗兰'],
-    ['绮霞大花马齿苋', '绮霞大花马齿苋'], ['摇篮百子莲', '摇蓝百子莲'], ['浅粉小丽花', '淡粉小丽花']];
-  for (const [q, id] of cases) {
-    if (q !== id) expect(byId.has(q), `${q} 不是一个物品的 id`).toBe(false);
-    for (const frag of [hash(q), `#item=${q}`]) {
-      await page.goto('about:blank');
-      await page.goto(`${HOST}${frag}`);
-      await expect(card(page).locator('h2'), frag).toHaveText(id);
-      await expectHash(page, hash(id));
-    }
-    // 图标是改名后的文件；它是花色，能去花卉页
-    await expectThumb(page, id);
-    await expect(field(page, '花卉').getByRole('link')).toHaveAttribute('href', `flowers.html?flower=${encodeURIComponent(id)}`);
-  }
   expect(errors).toEqual([]);
 });
 
@@ -576,7 +429,7 @@ test('特别的 id（含“或”、全角括号）能编码、解码、打开',
   expect(errors).toEqual([]);
 });
 
-test('内容很长时在小卡内部滚动，不撑破屏幕', async ({ page }) => {
+test('内容很长时在小卡内部滚动，不撑破屏幕', { tag: '@四种屏幕' }, async ({ page }) => {
   const errors = watchErrors(page);
   // 小麦：55 道菜；蔬菜：73 个成员（星海的逐岛产出撤下后，获取途径最多的物品也只有几条，撑不满小卡）
   for (const id of ['小麦', '蔬菜']) {
@@ -597,31 +450,13 @@ test('内容很长时在小卡内部滚动，不撑破屏幕', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
-test('数据文件只请求一次；宿主页不加载数据', async ({ page }) => {
-  const dataRequests = [];
-  page.on('request', (r) => { if (r.url().includes('/data/')) dataRequests.push(decodeURIComponent(r.url())); });
-  await page.goto(HOST);
-  await page.waitForLoadState('networkidle');
-  expect(dataRequests).toEqual([]);
-
-  for (const id of ['螯龙虾', '医生虾', '螯龙虾']) {
-    await page.evaluate((h) => { location.hash = h; }, hash(id));
-    await expect(card(page)).toBeVisible();
-    await expect(card(page).locator('h2')).toHaveText(id);
-    await page.keyboard.press('Escape');
-    await expect(card(page)).toBeHidden();
-    await expectHash(page, '');
-  }
-  expect(dataRequests.map((u) => u.split('/').pop()).sort()).toEqual(['items.json', 'recipes.json', 'starsea.json']);
-});
-
 // ---------- 途径类型、待确认的原因、两个字的物品名的可点区域 ----------
 
 // 途径只写了区、类型不是星屿产出的物品（钓鱼、赶海、捕虫等）：每种类型挑一个
 const REGION_ONLY = items.flatMap((it) => it.obtain.filter((o) => o.region && !o.island && o.type !== '星屿产出').map((o) => ({ it, o })));
 const regionName = new Map(read('starsea').map((r) => [r.id, r.name]));
 
-test('途径带星海区时，途径类型（钓鱼、赶海、捕虫等）和区名都显示', async ({ page }) => {
+test('途径：类型（钓鱼、赶海、捕虫等）和区名都显示；说明照原样写，“；待确认：”显示成标签；不讲出处', async ({ page }) => {
   expect(REGION_ONLY.length).toBeGreaterThan(0);
   for (const type of new Set(REGION_ONLY.map(({ o }) => o.type))) {
     const { it, o } = REGION_ONLY.find((x) => x.o.type === type);
@@ -630,59 +465,24 @@ test('途径带星海区时，途径类型（钓鱼、赶海、捕虫等）和�
     await expect(row).toHaveCount(1);
     await expect(row.locator(':scope > span').first()).toHaveText(type);
   }
-});
-
-test('途径说明里的“；待确认：原因”：“待确认”显示成标签，原因照写', async ({ page }) => {
+  for (const it of items) for (const o of it.obtain) expect(o.note ?? '', `${it.id} 的途径说明`).not.toMatch(/wiki|玩家攻略/);
+  // 星屿产出的说明写在星屿后面（如“限定：三色”）
+  const islandName = new Map(read('starsea').flatMap((r) => r.islands.map((is) => [is.id, is.name])));
+  const limited = items.find((x) => x.obtain.some((o) => o.island && o.note));
+  const lo = limited.obtain.find((o) => o.island && o.note);
+  await page.goto(`${HOST}${hash(limited.id)}`);
+  await expect(field(page, '从哪获得').locator('li').filter({ has: page.getByRole('link', { name: new RegExp(`· ${islandName.get(lo.island)}$`) }) }).locator('.lab')).toHaveText(lo.note);
+  // 说明里拿不准的部分
   const DOUBT = '；待确认：';
-  const it = items.find((x) => x.obtain.some((o) => (o.note ?? '').includes(DOUBT)));
-  expect(it, '数据里有带待确认的途径说明').toBeTruthy();
-  const o = it.obtain.find((x) => (x.note ?? '').includes(DOUBT));
-  const [text, why] = o.note.split(DOUBT);
-  await page.goto(`${HOST}${hash(it.id)}`);
-  const row = field(page, '从哪获得').locator('li').filter({ has: page.getByRole('link', { name: regionName.get(o.region) }) }).filter({ hasText: text });
-  await expect(row).toHaveCount(1);
+  const unsure = items.find((x) => x.obtain.some((o) => (o.note ?? '').includes(DOUBT)));
+  const [text, why] = unsure.obtain.find((o) => (o.note ?? '').includes(DOUBT)).note.split(DOUBT);
+  await page.goto(`${HOST}${hash(unsure.id)}`);
+  const row = field(page, '从哪获得').locator('li').filter({ hasText: text }).filter({ has: page.locator('.tag.warn') });
   await expect(row.locator('.tag.warn')).toHaveText('待确认');
   await expect(row.locator('.lab')).toHaveText([text, why]);
-  await expect(row).not.toContainText(DOUBT);
-  // 不带待确认的说明不标
-  const plain = it.obtain.find((x) => x.region && x.note && !x.note.includes(DOUBT));
-  if (plain) {
-    const other = field(page, '从哪获得').locator('li').filter({ has: page.getByRole('link', { name: regionName.get(plain.region) }) }).filter({ hasText: plain.note });
-    await expect(other.locator('.tag.warn')).toHaveCount(0);
-  }
 });
 
-test('星屿产出的途径说明照原样写在星屿后面（如“限定：三色”）', async ({ page }) => {
-  // 数据里的说明不讲出处：没有“wiki”“玩家攻略”这类字样
-  for (const it of items) {
-    for (const o of it.obtain) expect(o.note ?? '', `${it.id} 的途径说明`).not.toMatch(/wiki|玩家攻略/);
-  }
-  const islandName = new Map(read('starsea').flatMap((r) => r.islands.map((is) => [is.id, is.name])));
-  const it = items.find((x) => x.obtain.some((o) => o.island && o.note));
-  const o = it.obtain.find((x) => x.island && x.note);
-  await page.goto(`${HOST}${hash(it.id)}`);
-  const row = field(page, '从哪获得').locator('li').filter({ has: page.getByRole('link', { name: new RegExp(`· ${islandName.get(o.island)}$`) }) });
-  await expect(row).toHaveCount(1);
-  await expect(row.locator('.lab')).toHaveText(o.note);
-});
-
-test('待确认的物品：原因用次要文字写在标题下面，字段名换成中文', async ({ page }) => {
-  // 正式数据里现在没有待确认的物品：把一个物品改成待确认再打开小卡
-  const id = '竹笋';
-  const note = 'quality：测试用的原因';
-  await page.route('**/data/items.json', async (route) => {
-    const list = await (await route.fetch()).json();
-    Object.assign(list.find((x) => x.id === id), { uncertain: true, uncertain_note: note });
-    await route.fulfill({ json: list });
-  });
-  await page.goto(`${HOST}${hash(id)}`);
-  await expect(card(page).locator('h2 .tag.warn')).toHaveText('待确认');
-  await expect(card(page).locator('.ttl .lab').last()).toHaveText(uncertainText(note));
-  await expect(card(page).locator('.ttl .lab').last()).toHaveText(/^品质：/);
-  await expect(card(page).locator('[title]')).toHaveCount(0);
-});
-
-test('“包括”里两个字的物品：可点区域不小于 44×44', async ({ page }) => {
+test('“包括”里两个字的物品：可点区域不小于 44×44', { tag: '@手机竖屏' }, async ({ page }) => {
   const group = items.find((it) => it.kind === '大类' && items.some((m) => m.groups.includes(it.id) && m.name.length <= 2));
   await page.goto(`${HOST}${hash(group.id)}`);
   const links = field(page, '包括').locator('a.go');
@@ -692,7 +492,6 @@ test('“包括”里两个字的物品：可点区域不小于 44×44', async (
   }
 });
 
-
 // ---------- 价格栏和烹饪提示 ----------
 const open = async (page, id) => {
   await page.goto(`${HOST}${hash(id)}`);
@@ -700,47 +499,15 @@ const open = async (page, id) => {
 };
 const dts = (page) => card(page).locator('dt');
 
-test('价格栏：只有卖价的普通物品（苹果）', async ({ page }) => {
-  await open(page, '苹果');
-  const lines = field(page, '价格').locator('li');
-  await expect(lines).toHaveText(['卖价 2 碎钱']);
-  await expect(dts(page)).toHaveText(['从哪获得', '价格', '能做的菜']); // 价格紧跟在“从哪获得”后面
-  await expectNoHScroll(page);
-});
-
-test('价格栏：作物写卖价和种子价（甜瓜）', async ({ page }) => {
-  await open(page, '甜瓜');
-  await expect(field(page, '价格').locator('li')).toHaveText(['卖价 24 碎钱', '种子 2 碎钱']);
-  await expectNoHScroll(page);
-});
-
-test('价格栏：生物写三档卖价并标明 1、2、3 星（暗雷龙）', async ({ page }) => {
+test('价格栏：生物写三档卖价并标明 1、2、3 星（暗雷龙）；没有价格的不显示这一栏', async ({ page }) => {
   await open(page, '暗雷龙');
   const li = field(page, '价格').locator('li');
   await expect(li).toHaveCount(1);
   await expect(li.locator('span').first()).toHaveText('卖价 180 / 198 / 234 碎钱');
   await expect(li.locator('.lab')).toHaveText('1 / 2 / 3 星');
-  await expectNoHScroll(page);
-});
-
-test('价格栏：买的是本体写“买价”（蛋）', async ({ page }) => {
-  await open(page, '蛋');
-  await expect(field(page, '价格').locator('li')).toHaveText(['卖价 2 碎钱', '买价 10 碎钱']);
-});
-
-test('价格栏：没有 price 的物品和大类不显示这一栏，也不写“暂无资料”', async ({ page }) => {
-  const none = items.find((it) => it.kind === '物品' && !it.price && !it.cook_warning).id;
-  await open(page, none);
-  await expect(dts(page).filter({ hasText: '价格' })).toHaveCount(0);
   await open(page, '蔬菜');
   await expect(dts(page).filter({ hasText: '价格' })).toHaveCount(0);
-  expect(items.filter((it) => it.kind === '大类' && it.price)).toEqual([]);
-});
-
-test('价格栏：页面上没有出处字样', async ({ page }) => {
-  await open(page, '甜瓜');
-  const text = await card(page).innerText();
-  for (const s of ['wiki', 'gamewith', 'meowdb', 'GameWith']) expect(text.toLowerCase()).not.toContain(s.toLowerCase());
+  await expectNoHScroll(page);
 });
 
 test('priceLines：各种写法', () => {

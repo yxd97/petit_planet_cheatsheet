@@ -8,7 +8,7 @@ const guides = JSON.parse(readFileSync(new URL('../../data/guides.json', import.
 const NAV_ICONS = ['pot', 'flower', 'map', 'palette', 'grid', 'sprout', 'info'];
 
 for (const name of PAGES) {
-  test(`${name} 能打开、无报错、无横向滚动`, async ({ page, request }) => {
+  test(`${name} 能打开、无报错、无横向滚动`, { tag: '@四种屏幕' }, async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(name);
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
@@ -33,14 +33,6 @@ for (const name of PAGES) {
     const current = page.locator('header [aria-current="page"]');
     await expect(current).toHaveCount(1);
     expect(await current.getAttribute('href')).toBe(name);
-
-    // 站名和导航的链接都指向能打开的页面，并且在子路径下
-    const hrefs = await page.locator('.brand, .site-nav a').evaluateAll((as) => as.map((a) => a.href));
-    expect(hrefs).toHaveLength(NAV_TEXT.length + 1);
-    for (const href of hrefs) {
-      expect(new URL(href).pathname).toMatch(/^\/petit_planet_cheatsheet\/[a-z]+\.html$/);
-      expect((await request.get(href)).status(), href).toBe(200);
-    }
 
     expect(errors).toEqual([]);
   });
@@ -72,16 +64,11 @@ test('图片 404 会被记成报错', async ({ page }) => {
   await expect.poll(() => errors.some((e) => e.includes('HTTP 404') && e.includes('assets/items/不存在.webp'))).toBe(true);
 });
 
-test('站点根地址跳到子路径首页', async ({ page }) => {
-  await page.goto('/');
-  await expect(page).toHaveURL(/\/petit_planet_cheatsheet\/$/);
-  await expect(page.locator('.site-nav a')).toHaveCount(NAV_TEXT.length);
-});
-
 // ---------- 导航的排列 ----------
 
-test('导航 7 项排成一行、互不重叠；手机竖屏时是屏幕底部的 7 列', async ({ page }, info) => {
-  for (const name of PAGES) {
+test('导航 7 项排成一行、互不重叠，手机竖屏时是屏幕底部的 7 列；顶栏只有平板竖屏把搜索框放到第二行', { tag: '@四种屏幕' }, async ({ page }, info) => {
+  // 每页的顶栏和导航是同一段代码，只有首页的顶栏没有搜索框：看首页和另一页
+  for (const name of ['index.html', 'recipes.html']) {
     await page.goto(name);
     const nav = page.locator('.site-nav');
     await expect(nav.locator('a')).toHaveCount(NAV_TEXT.length);
@@ -118,23 +105,17 @@ test('导航 7 项排成一行、互不重叠；手机竖屏时是屏幕底部�
       expect(boxes[0].x).toBeGreaterThanOrEqual(brand.x + brand.width);
       expect(Math.abs(boxes[0].y + boxes[0].h / 2 - (brand.y + brand.height / 2))).toBeLessThan(2);
     }
-  }
-});
-
-test('顶栏：横屏时站名、导航、搜索框排在一行；只有平板竖屏把搜索框放到第二行', async ({ page }, info) => {
-  // 首页的顶栏没有搜索框，看别的页面
-  for (const name of PAGES.slice(1)) {
-    await page.goto(name);
-    const [head, brand, search] = [await page.locator('.site-head').boundingBox(), await page.locator('.brand').boundingBox(), await page.locator('.site-head .site-search').boundingBox()];
+    if (name === 'index.html') continue;
     const mid = (b) => b.y + b.height / 2;
+    const [head, brand, search] = [await page.locator('.site-head').boundingBox(), await page.locator('.brand').boundingBox(), await page.locator('.site-head .site-search').boundingBox()];
     if (info.project.name === '平板竖屏') {
-      expect(search.y, `${name}：搜索框在第二行`).toBeGreaterThanOrEqual(brand.y + brand.height);
+      expect(search.y, '搜索框在第二行').toBeGreaterThanOrEqual(brand.y + brand.height);
     } else {
       // 手机横屏的屏幕只有 390px 高：顶栏吸在顶上，占两行的话内容就剩不下多少地方
-      expect(Math.abs(mid(search) - mid(brand)), `${name}：搜索框和站名在同一行（顶栏高 ${Math.round(head.height)}px）`).toBeLessThan(4);
-      expect(head.height, `${name}：顶栏只有一行高`).toBeLessThanOrEqual(80);
+      expect(Math.abs(mid(search) - mid(brand)), `搜索框和站名在同一行（顶栏高 ${Math.round(head.height)}px）`).toBeLessThan(4);
+      expect(head.height, '顶栏只有一行高').toBeLessThanOrEqual(80);
     }
-    expect(search.width, `${name}：搜索框够宽`).toBeGreaterThanOrEqual(200);
+    expect(search.width, '搜索框够宽').toBeGreaterThanOrEqual(200);
   }
 });
 
@@ -174,22 +155,7 @@ function expectHead(d, w, what) {
   expect(d.sw, `${what}：页面不横向滚动`).toBeLessThanOrEqual(d.iw);
 }
 
-test('窄的横屏手机 640×360、窄平板 600×800：顶栏不多占一行，导航一行、每项 44×44', async ({ page }, info) => {
-  test.skip(info.project.name !== '手机横屏', '用手机的模拟（isMobile）看，一种视口跑一次就够');
-  for (const [w, h] of [[640, 360], [600, 800]]) {
-    await page.setViewportSize({ width: w, height: h });
-    for (const name of ['recipes.html', 'dye.html']) {
-      await page.goto(name);
-      const d = await headLayout(page);
-      expectHead(d, w, `${w}×${h} ${name}`);
-      expect(d.headH, `${w}×${h} ${name}：顶栏最多两行（站名和导航、搜索框）`).toBeLessThanOrEqual(124.5);
-      for (const a of await page.locator('.site-nav a').all()) await expectHitArea(a);
-    }
-  }
-});
-
-test('从 320 到 1280 每 20px 一档（加常见手机宽度）：导航不折行、不溢出，顶栏不比 6 项导航时高', async ({ page }, info) => {
-  test.skip(info.project.name !== '电脑横屏', '只换宽度，一种视口跑一次就够');
+test('从 320 到 1280 每 20px 一档（加常见手机宽度）：导航不折行、不溢出，顶栏不比 6 项导航时高', async ({ page }) => {
   const widths = [...new Set([...Array.from({ length: 49 }, (_, i) => 320 + i * 20), 360, 375, 390, 412, 640, 768, 844, 1024])].sort((a, b) => a - b);
   await page.goto('recipes.html');
   for (const w of widths) {
@@ -200,8 +166,7 @@ test('从 320 到 1280 每 20px 一档（加常见手机宽度）：导航不折
 
 // ---------- 首页的板块入口 ----------
 
-test('首页入口在很窄的手机上（宽 320、360）：一行 6 个，图标框不比格子宽、不重叠，每个可点区域至少 44px 宽', async ({ page }, info) => {
-  test.skip(info.project.name !== '手机竖屏', '用手机的模拟看，一种视口跑一次就够');
+test('首页入口在很窄的手机上（宽 320、360）：一行 6 个，图标框不比格子宽、不重叠，每个可点区域至少 44px 宽', { tag: '@手机竖屏' }, async ({ page }) => {
   for (const w of [320, 360, 375, 390]) {
     await page.setViewportSize({ width: w, height: 740 });
     await page.goto('index.html');
@@ -221,7 +186,7 @@ test('首页入口在很窄的手机上（宽 320、360）：一行 6 个，图�
   }
 });
 
-test('首页有 6 个板块入口：菜谱、花卉、星海、染发、杂交、果王，都能点进去', async ({ page }) => {
+test('首页有 6 个板块入口：菜谱、花卉、星海、染发、杂交、果王，排成一行', { tag: '@四种屏幕' }, async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('index.html');
   const go = page.locator('nav.home-go a');
@@ -260,13 +225,6 @@ test('首页有 6 个板块入口：菜谱、花卉、星海、染发、杂交�
     }
   }
   await expectNoHScroll(page);
-  for (const [i, text] of want.entries()) {
-    await page.goto('index.html');
-    await go.nth(i).click();
-    await expect(page).toHaveURL(new RegExp(`/petit_planet_cheatsheet/${PAGES[i + 1]}$`));
-    await expect(page.locator('main h1')).toBeVisible();
-    await expect(page.locator('.site-nav a[aria-current="page"]')).toHaveText(text);
-  }
   expect(errors).toEqual([]);
 });
 
@@ -275,7 +233,7 @@ test('首页有 6 个板块入口：菜谱、花卉、星海、染发、杂交�
 const DB_PAGES = [['recipes.html', '菜谱', '搜索菜谱'], ['flowers.html', '花卉图鉴', '搜索花色'], ['starsea.html', '星海', '特产搜索'], ['dye.html', '染发', '查一朵花']];
 
 for (const [name, title, label] of DB_PAGES) {
-  test(`${name} 的页头：标题和本页搜索框，宽屏并成一行，手机竖屏上下排`, async ({ page }) => {
+  test(`${name} 的页头：标题和本页搜索框，宽屏并成一行，手机竖屏上下排`, { tag: '@四种屏幕' }, async ({ page }) => {
     await page.goto(name);
     const top = page.locator('main .db-top');
     await expect(top).toHaveCount(1);

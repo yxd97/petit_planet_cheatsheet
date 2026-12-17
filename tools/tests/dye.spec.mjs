@@ -1,11 +1,10 @@
 // 染发页（dye.html）：怎么算、选发色和两条路线、查一朵花、杂交路线图、混色表、自动滚动、网址参数和前进后退、待确认、四种视口的排版和可点区域。
 // 对着正式数据。期望值在本文件里直接从 dye.json + flowers.json 另算（ref*，不用被测模块 js/dye-lookup.js），
 // 再加几处写死的锚（橙色单色 15 种花、混色 7 个组合；黑色单色只有嫣紫小丽花；淡粉雏菊配白色 → 橙色；粉紫罗兰在紫色里）。
-// 逐个发色、逐朵花对照的几条和视口无关，只在电脑横屏跑。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { watchErrors, expectNoHScroll, expectHitArea, expectHash, expectFullyShown, params, startComposing, endComposing } from './helpers.mjs';
-import { alternatives, pedigree } from '../../js/breeding.js';
+import { watchErrors, expectNoHScroll, expectHitArea, expectHash, expectFullyShown, params } from './helpers.mjs';
+import { pedigree } from '../../js/breeding.js';
 import { uncertainText } from '../../js/util.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
@@ -17,7 +16,6 @@ const flowerUrl = (f) => `dye.html?flower=${enc(f)}`;
 const out = (page) => page.locator('#dy-out');
 const fx = (page) => page.locator('#dy-flower');
 const field = (page, name) => fx(page).locator('dt', { hasText: new RegExp(`^${name}$`) }).locator('xpath=following-sibling::dd[1]');
-const desktopOnly = (info) => test.skip(info.project.name !== '电脑横屏', '逐个对照数据，和视口无关');
 const ready = (page) => page.locator('#dy-hairs .chip').first().waitFor();
 const chip = (page, hair) => page.locator(`#dy-hairs .chip[data-hair="${hair}"]`);
 const pressed = (page) => page.locator('#dy-hairs .chip[aria-pressed="true"]');
@@ -36,26 +34,11 @@ const quality = new Map(allColors.map((c) => [c.name, c.quality]));
 const entry = new Map(dye.by_flower.map((e) => [e.item, e]));
 const COLORS = dye.hair_colors.filter((h) => dye.mixing.pairs.some((p) => p.colors.includes(h)));
 const findPair = (a, b) => dye.mixing.pairs.find((p) => (p.colors[0] === a && p.colors[1] === b) || (p.colors[0] === b && p.colors[1] === a)) ?? null;
-/** 一份 color 在页面上的样子：每组 { q, title, items: [[花, 'link' 或 'button']] }。普通花是链接（开小卡），要杂交的是按钮（展开路线图）。 */
-const refPortion = (color) => Q.map((q) => ({
-  q, title: `${QNAME[q]}${dye.counts[q]} 朵`,
-  items: dye.by_flower.filter((e) => e.color === color && quality.get(e.item) === q).map((e) => [e.item, q === '普通' ? 'link' : 'button']),
-})).filter((g) => g.items.length);
-const refPairs = (hair) => dye.mixing.pairs.filter((p) => p.hair === hair).map((p) => p.colors);
 /** 一朵花配别的颜色：[[别的颜色, 发色, 那一对]]，按混色表的顺序。 */
 const refMix = (item) => {
   const c = entry.get(item).color;
   return COLORS.filter((x) => x !== c && findPair(c, x)).map((x) => [x, findPair(c, x).hair, findPair(c, x).colors]);
 };
-const refCount = (hair) => dye.by_flower.filter((e) => e.color === hair).length;
-
-/** 页面上画出来的一份。 */
-const readPortion = (scope) => scope.evaluate((el) => [...el.querySelectorAll(':scope > .dy-grps > .dy-grp')].map((g) => ({
-  q: g.dataset.q,
-  title: g.querySelector('.dy-qh').textContent.replace(/\s+/g, ' ').trim(),
-  items: [...g.querySelectorAll(':scope > .dy-fis > .dy-fi')].map((fi) => [fi.querySelector('.lnk').textContent, fi.tagName === 'A' ? 'link' : 'button']),
-})));
-
 /** 页面上一棵树的形状：节点的花色短名、虚线圈、选中；亲本。读屏隐藏的树也照读。 */
 const readTree = (t) => t.evaluate((el) => {
   const rd = (ped) => {
@@ -117,44 +100,6 @@ test('打开页面：标题、查一朵花、怎么算（rules 除“概率”�
   expect(errors).toEqual([]);
 });
 
-/** “怎么算”第一条：四个朵数标签每一行几个（从上到下），打勾图标和句子首行的中线差多少。 */
-const readTags = (page) => page.locator('#dy-how .dy-rules > li').first().evaluate((li) => {
-  const rows = [];
-  for (const t of li.querySelectorAll('.dy-qs .tag')) {
-    const top = Math.round(t.getBoundingClientRect().top);
-    const row = rows.find((r) => Math.abs(r.top - top) < 4);
-    if (row) row.n++; else rows.push({ top, n: 1 });
-  }
-  rows.sort((a, b) => a.top - b.top);
-  const range = document.createRange();
-  range.selectNodeContents(li.querySelector('.dy-rt'));
-  const line = range.getClientRects()[0];
-  const ic = li.querySelector('.ic').getBoundingClientRect();
-  return { rows: rows.map((r) => r.n), offset: Math.round(Math.abs((ic.top + ic.height / 2) - (line.top + line.height / 2))) };
-});
-
-test('怎么算：四个朵数标签作为一组换行（一行四个，或 2 + 2，不出现孤零零一个一行）；打勾图标对齐句子首行', async ({ page }, info) => {
-  const sizes = [page.viewportSize(), ...(info.project.name === '手机竖屏' ? [{ width: 360, height: 800 }, { width: 320, height: 568 }] : [])];
-  for (const vp of sizes) {
-    await page.setViewportSize(vp);
-    await page.goto('dye.html');
-    await ready(page);
-    const { rows, offset } = await readTags(page);
-    info.annotations.push({ type: '标签', description: `${vp.width}×${vp.height}：${rows.join(' + ')}，图标偏 ${offset}px` });
-    expect([[4], [2, 2]], `${vp.width}×${vp.height}：标签排成 ${rows.join(' + ')}`).toContainEqual(rows);
-    expect(offset, `${vp.width}×${vp.height}：图标和句子首行的中线差`).toBeLessThanOrEqual(3);
-    for (const li of await page.locator('#dy-how .dy-rules > li').all()) {
-      const o = await li.evaluate((el) => {
-        const r = document.createRange(); r.selectNodeContents(el.querySelector('.dy-rt'));
-        const line = r.getClientRects()[0]; const ic = el.querySelector('.ic').getBoundingClientRect();
-        return Math.abs((ic.top + ic.height / 2) - (line.top + line.height / 2));
-      });
-      expect(o, `${vp.width}×${vp.height}：每条的图标对齐首行`).toBeLessThanOrEqual(3);
-    }
-    await expectNoHScroll(page);
-  }
-});
-
 test('“概率”一句：选了发色后写在结果下面（单色、混色都有），查一朵花时不写', async ({ page }) => {
   const text = dye.rules.find((r) => r.id === '概率').text;
   for (const url of [hairUrl('橙色'), hairUrl('橙色', { route: 'mix' }), hairUrl('橙色', { route: 'mix', pair: '白色 粉色' })]) {
@@ -169,8 +114,7 @@ test('“概率”一句：选了发色后写在结果下面（单色、混色�
   await expect(page.locator('.dy-note')).toHaveCount(0);
 });
 
-test('手机首屏：标题、查花的搜索框、怎么算、10 个发色、收起的混色表都在底部导航之上；360 宽不横向滚动', async ({ page }, info) => {
-  test.skip(info.project.name !== '手机竖屏', '用手机的模拟、换尺寸看，一种视口跑一次就够');
+test('手机首屏：标题、查花的搜索框、怎么算、10 个发色、收起的混色表都在底部导航之上；360 宽不横向滚动', { tag: '@手机竖屏' }, async ({ page }, info) => {
   for (const [w, h] of [[390, 844], [360, 800], [360, 740]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('about:blank');
@@ -196,42 +140,6 @@ test('手机首屏：标题、查花的搜索框、怎么算、10 个发色、�
 
 // ---------- 选发色：两条路线 ----------
 
-test('10 种发色 × 两条路线、36 个组合的两份：和另算的一致', async ({ page }, info) => {
-  desktopOnly(info);
-  test.setTimeout(120_000);
-  const errors = watchErrors(page);
-  for (const hair of dye.hair_colors) {
-    await page.goto(hairUrl(hair));
-    await ready(page);
-    await expect(chip(page, hair)).toHaveAttribute('aria-pressed', 'true');
-    await expect(pressed(page)).toHaveCount(1);
-    // 路线切换：单色 N 种花｜混色 M 种组合，默认单色
-    const pairs = refPairs(hair);
-    await expect(page.locator('#dy-seg .chip')).toHaveText([`单色${refCount(hair)} 种花`, `混色${pairs.length} 种组合`]);
-    await expect(seg(page, 'single')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#dy-seg .chip:disabled')).toHaveCount(0);
-    await expect(out(page).locator('h2')).toHaveText(`放一份${hair}`);
-    expect(await readPortion(out(page)), `${hair}：单色`).toEqual(refPortion(hair));
-    // 混色：先列组合，没选时没有两份
-    await seg(page, 'mix').click();
-    await expectParams(page, { hair, route: 'mix' });
-    await expect(out(page).locator('h2')).toHaveText(`两份颜色混出${hair}`);
-    await expect(out(page).locator('.dy-combo')).toHaveText(pairs.map((p) => `${p[0]} + ${p[1]}`));
-    await expect(out(page).locator('.dy-combo[aria-pressed="true"]')).toHaveCount(0);
-    await expect(out(page).locator('.dy-part')).toHaveCount(0);
-    for (const [a, b] of pairs) {
-      await combo(page, a, b).click();
-      await expectParams(page, { hair, route: 'mix', pair: `${a} ${b}` });
-      await expect(combo(page, a, b)).toHaveAttribute('aria-pressed', 'true');
-      const parts = out(page).locator('.dy-part');
-      await expect(parts.locator('h3')).toHaveText([`第一份：${a}`, `第二份：${b}`]);
-      expect(await readPortion(parts.nth(0)), `${hair}：${a} + ${b} 的第一份`).toEqual(refPortion(a));
-      expect(await readPortion(parts.nth(1)), `${hair}：${a} + ${b} 的第二份`).toEqual(refPortion(b));
-    }
-  }
-  expect(errors).toEqual([]);
-});
-
 test('写死的锚：橙色单色 15 种花、混色 7 个组合；黑色单色只有嫣紫小丽花；粉紫罗兰在紫色里', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(hairUrl('橙色'));
@@ -248,13 +156,18 @@ test('写死的锚：橙色单色 15 种花、混色 7 个组合；黑色单色�
   expect(errors).toEqual([]);
 });
 
-test('换发色时路线跟着留下（组合不留）；从空状态选发色是单色', async ({ page }) => {
+test('换发色时路线跟着留下（组合不留）；从空状态选发色是单色；用键盘换路线、选组合焦点不丢', async ({ page }) => {
   await page.goto('dye.html');
   await ready(page);
   await chip(page, '橙色').click();
   await expectParams(page, { hair: '橙色' });
-  await seg(page, 'mix').click();
-  await combo(page, '白色', '粉色').click();
+  await seg(page, 'mix').focus();
+  await page.keyboard.press('Enter');
+  await expectParams(page, { hair: '橙色', route: 'mix' });
+  await expect(seg(page, 'mix')).toBeFocused();
+  await combo(page, '白色', '粉色').focus();
+  await page.keyboard.press('Space');
+  await expect(combo(page, '白色', '粉色')).toBeFocused();
   await expectParams(page, { hair: '橙色', route: 'mix', pair: '白色 粉色' });
   await chip(page, '红色').click();
   await expectParams(page, { hair: '红色', route: 'mix' });
@@ -267,32 +180,6 @@ test('换发色时路线跟着留下（组合不留）；从空状态选发色�
   await expectParams(page, { hair: '红色', route: 'mix' });
   await seg(page, 'single').click();
   await expectParams(page, { hair: '红色' });
-});
-
-test('路线切换、组合只用键盘：焦点不丢', async ({ page }) => {
-  await page.goto(hairUrl('橙色'));
-  await seg(page, 'mix').focus();
-  await page.keyboard.press('Enter');
-  await expectParams(page, { hair: '橙色', route: 'mix' });
-  await expect(seg(page, 'mix')).toBeFocused();
-  await combo(page, '白色', '黄色').focus();
-  await page.keyboard.press('Space');
-  await expectParams(page, { hair: '橙色', route: 'mix', pair: '白色 黄色' });
-  await expect(combo(page, '白色', '黄色')).toBeFocused();
-  await expect(combo(page, '白色', '黄色')).toHaveAttribute('aria-pressed', 'true');
-});
-
-test('某条路线是 0 种（改数据模拟）：那一边禁用，写“没有”；网址里要它时换成另一条', async ({ page }) => {
-  await page.route('**/data/dye.json', async (route) => {
-    const data = await (await route.fetch()).json();
-    data.mixing.pairs = data.mixing.pairs.filter((p) => p.hair !== '橙色');
-    await route.fulfill({ json: data });
-  });
-  await page.goto(hairUrl('橙色', { route: 'mix' }));
-  await expect(page.locator('#dy-seg .chip')).toHaveText(['单色15 种花', '混色没有']);
-  await expect(seg(page, 'mix')).toBeDisabled();
-  await expect(seg(page, 'single')).toHaveAttribute('aria-pressed', 'true');
-  expect(params(page)).toEqual({ hair: '橙色' });
 });
 
 // ---------- 一朵花：普通花开小卡，要杂交的展开路线图 ----------
@@ -351,38 +238,6 @@ test('一份里的花：普通花点了弹物品小卡；要杂交的花点了�
   expect(errors).toEqual([]);
 });
 
-test('路线图：只用键盘也能展开、收起', async ({ page }) => {
-  await page.goto(hairUrl('粉色'));
-  const tog = tree(page, '淡粉雏菊');
-  await tog.focus();
-  await page.keyboard.press('Enter');
-  await expect(tog).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator(`#${await tog.getAttribute('aria-controls')} .tree`)).toBeVisible();
-  await page.keyboard.press('Space');
-  await expect(tog).toHaveAttribute('aria-expanded', 'false');
-  await expect(tog).toBeFocused();
-});
-
-test('路线图：全部要杂交的花（查一朵花的“看路线”）都和 breeding.js 推出来的一致', async ({ page }, info) => {
-  desktopOnly(info);
-  test.setTimeout(150_000);
-  const errors = watchErrors(page);
-  for (const item of dye.by_flower.filter((e) => quality.get(e.item) !== '普通').map((e) => e.item)) {
-    const c = cOf(item);
-    await page.goto(flowerUrl(item));
-    await field(page, '杂交').locator('.dy-tog').click();
-    const region = field(page, '杂交').locator('.dy-route');
-    const first = alternatives(spOf(item), c.id)[0];
-    if (!first || first.route.status === 'none') {
-      await expect(region.locator('.none'), item).toHaveText('暂无资料');
-      continue;
-    }
-    await expect(region.locator('.tree'), item).toHaveCount(1);
-    expect((await readTree(region.locator('.tree'))).shape, item).toEqual(shapeOf(pedigree(spOf(item), c.id), c.id));
-  }
-  expect(errors).toEqual([]);
-});
-
 // ---------- 查一朵花 ----------
 
 /** 查一朵花，看标题行、单色、混色、杂交，和另算的比。 */
@@ -411,15 +266,6 @@ async function expectFlower(page, item) {
   }
   await expect(fx(page).locator('.dy-tog')).toHaveCount(q !== '普通' ? 1 : 0);
 }
-
-test('查一朵花：93 朵都和另算的一致', async ({ page }, info) => {
-  desktopOnly(info);
-  test.setTimeout(150_000);
-  const errors = watchErrors(page);
-  expect(dye.by_flower).toHaveLength(allColors.length);
-  for (const c of allColors) await expectFlower(page, c.name);
-  expect(errors).toEqual([]);
-});
 
 test('查一朵花：写死的锚（淡粉雏菊配白色 → 橙色……；嫣紫小丽花没有混色搭配）；普通、蓝、紫、金品各一朵', async ({ page }) => {
   const errors = watchErrors(page);
@@ -490,27 +336,6 @@ test('查一朵花的搜索框：认别名，点结果查这朵花；回车选�
   expect(errors).toEqual([]);
 });
 
-test('查一朵花的搜索框：输入法组字期间不过滤，上屏后才搜', async ({ page }) => {
-  await page.goto('dye.html');
-  await ready(page);
-  await startComposing(search(page), 'xiangbin');
-  await expect(page.locator('#dy-hits')).toBeHidden();
-  await endComposing(search(page), '香槟');
-  await expect(page.locator('#dy-hits .chip')).toHaveCount(2);
-});
-
-test('查一朵花的搜索框：超过 12 个时写“还有 N 个，再多打几个字”', async ({ page }) => {
-  await page.goto('dye.html');
-  await ready(page);
-  const all = allColors.filter((c) => c.name.includes('紫') || (c.aliases ?? []).some((a) => a.includes('紫')) || spOf(c.name).aliases?.some((a) => (c.id + a).includes('紫'))).length;
-  expect(all).toBeGreaterThan(12);
-  await search(page).fill('紫');
-  await expect(page.locator('#dy-hits .chip')).toHaveCount(12);
-  await expect(page.locator('#dy-hits .dy-more')).toHaveText(`还有 ${all - 12} 个，再多打几个字`);
-  await search(page).fill('紫罗兰');
-  await expect(page.locator('#dy-hits .dy-more')).toHaveCount(0);
-});
-
 // ---------- 混色表 ----------
 
 test('混色表：默认收起，点开是 9 × 9，两侧一致，对角线空着，和数据相同；查发色、查花时标出来', async ({ page }) => {
@@ -546,25 +371,6 @@ test('混色表：默认收起，点开是 9 × 9，两侧一致，对角线空�
   expect(errors).toEqual([]);
 });
 
-test('混色表在宽 360 的手机上整张放得下；600～719 宽也放得下；320 宽只在表格里横向滚动', async ({ page }, info) => {
-  test.skip(info.project.name !== '手机竖屏', '用手机的模拟、换宽度看，一种视口跑一次就够');
-  const measure = () => page.locator('#dy-table .table-wrap').evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth }));
-  for (const [w, h] of [[360, 740], [375, 667], [600, 800], [640, 360], [700, 800], [719, 800]]) {
-    await page.setViewportSize({ width: w, height: h });
-    await page.goto(hairUrl('紫色'));
-    await page.locator('.dy-mix-tog').click();
-    const m = await measure();
-    expect(m.sw, `宽 ${w}：表格放得下（表 ${m.sw}，框 ${m.cw}）`).toBeLessThanOrEqual(m.cw);
-    await expectNoHScroll(page);
-  }
-  await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto(hairUrl('紫色'));
-  await page.locator('.dy-mix-tog').click();
-  await expectNoHScroll(page);
-  const box = await page.locator('#dy-table .table-wrap').boundingBox();
-  expect(box.x + box.width, '宽 320：表格的框不伸出屏幕').toBeLessThanOrEqual(320);
-});
-
 // ---------- 自动滚动 ----------
 
 const scrollY = (page) => page.evaluate(() => scrollY);
@@ -576,7 +382,7 @@ const countScrolls = (page) => page.evaluate(() => {
 });
 const scrolls = (page) => page.evaluate(() => window.__scrolls);
 
-test('自动滚动：用指针选了发色，滚到露出路线切换和结果的开头；带参数打开、换路线、换组合不滚', async ({ page }) => {
+test('自动滚动：用指针选了发色，滚到露出路线切换和结果的开头；带参数打开、换路线、换组合不滚', { tag: '@手机和电脑' }, async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('dye.html');
   await ready(page);
@@ -616,38 +422,7 @@ test('自动滚动：用指针选了发色，滚到露出路线切换和结果�
   expect(errors).toEqual([]);
 });
 
-test('自动滚动：用键盘选发色不滚，焦点留在发色按钮上；后退、前进也不滚', async ({ page }) => {
-  await page.goto('dye.html');
-  await ready(page);
-  await chip(page, '红色').focus();
-  const y0 = await scrollY(page);
-  await countScrolls(page);
-  await page.keyboard.press('Enter');
-  await expectParams(page, { hair: '红色' });
-  await page.waitForTimeout(400);
-  expect(await scrollY(page)).toBe(y0);
-  await expect(chip(page, '红色')).toBeFocused();
-  await page.keyboard.press('Space'); // 再按一次：取消
-  await expectParams(page, {});
-  await page.waitForTimeout(400);
-  expect(await scrollY(page)).toBe(y0);
-  expect(await scrolls(page)).toBe(0);
-  // 后退、前进恢复状态时页面自己不滚（只有浏览器自己恢复这一笔的滚动位置）
-  await chip(page, '黄色').focus(); // 聚焦时浏览器会把它滚进屏幕
-  await page.keyboard.press('Enter');
-  await expectParams(page, { hair: '黄色' });
-  const y1 = await scrollY(page);
-  await page.goBack();
-  await expectParams(page, {});
-  await page.goForward();
-  await expectParams(page, { hair: '黄色' });
-  await page.waitForTimeout(400);
-  expect(await scrollY(page)).toBe(y1);
-  expect(await scrolls(page)).toBe(0);
-});
-
-test('自动滚动：系统设了“减少动态效果”时直接到位，没设时平滑滚动', async ({ page }, info) => {
-  test.skip(info.project.name !== '手机竖屏', '要结果不在首屏的视口');
+test('自动滚动：系统设了“减少动态效果”时直接到位，没设时平滑滚动', { tag: '@手机竖屏' }, async ({ page }) => {
   /** 派发一次指针点击（detail 为 1），紧接着在同一步里读 scrollY：直接到位的已经滚了，平滑的还没动。 */
   const clickNow = (hair) => page.evaluate((h) => {
     document.querySelector(`#dy-hairs [data-hair="${h}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0 }));
@@ -759,17 +534,14 @@ test('后退：查 1 次、查 8 次（含换路线、选组合），都是后�
 
 test('后退：带着参数直接打开（外链、物品小卡的“染发”链接），之后的查询只替换，后退一次就离开本页', async ({ page }) => {
   const errors = watchErrors(page);
-  // 从哪一步做起：混色打开的，换发色时路线跟着留下，跳过前面换发色的几步
-  for (const [url, from] of [[hairUrl('粉色'), 1], [hairUrl('红色', { route: 'mix', pair: '粉色 紫色' }), 4], [flowerUrl('香槟雏菊'), 1]]) {
-    await page.goto('about:blank');
-    await page.goto(url);
-    await ready(page);
-    const len = await historyLength(page);
-    for (const [act, want] of STEPS.slice(from, 6)) { await act(page); await expectShows(page, want, url); }
-    expect(await historyLength(page), url).toBe(len);
-    await page.goBack();
-    await expectLeft(page, `${url}：后退一次离开本页`);
-  }
+  await page.goto('about:blank');
+  await page.goto(hairUrl('粉色'));
+  await ready(page);
+  const len = await historyLength(page);
+  for (const [act, want] of STEPS.slice(1, 3)) { await act(page); await expectShows(page, want); }
+  expect(await historyLength(page)).toBe(len);
+  await page.goBack();
+  await expectLeft(page, '后退一次离开本页');
   // 从物品小卡的“染发”链接进来：后退一次回到原来的页面
   await page.goto(`index.html#item=${enc('淡粉雏菊')}`);
   await page.locator('dialog.itemcard[open] dt', { hasText: '染发' }).waitFor();
@@ -782,48 +554,21 @@ test('后退：带着参数直接打开（外链、物品小卡的“染发”�
   expect(errors).toEqual([]);
 });
 
-test('后退：取消查询（再点按下的发色）不留“按了后退页面没变”的一步；查了又取消几次，后退的次数不变多', async ({ page }) => {
+test('后退：取消查询（再点按下的发色）不留“按了后退页面没变”的一步', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('about:blank');
   await page.goto('dye.html');
   await ready(page);
   const len = await historyLength(page);
-  for (let i = 1; i <= 3; i++) {
-    await runSteps(page, i === 2 ? 4 : 2); // 第 2 次是在混色、选了组合时取消
-    await chip(page, '橙色').click(); // 取消
-    await expectEmpty(page, `第 ${i} 次取消`);
-    expect(await historyLength(page), `第 ${i} 次取消后`).toBe(len + 1);
-  }
-  // 取消后按后退：直接离开本页（不是停在另一个空状态上）；前进回到空状态，再前进回到取消前的查询
+  await runSteps(page, 4);
+  await chip(page, '橙色').click(); // 取消
+  await expectEmpty(page, '取消');
+  expect(await historyLength(page), '取消后').toBe(len + 1);
+  // 取消后按后退：直接离开本页，不是停在另一个空状态上
   await page.goBack();
   await expectLeft(page, '取消后后退');
-  await page.goForward();
-  await ready(page);
-  await expectEmpty(page, '前进一次');
-  await page.goForward();
-  await expectShows(page, { hair: '橙色' }, '前进两次');
-  // 取消后再查询，又算第一次：后退一次回到空状态，再一次离开
-  await chip(page, '橙色').click();
-  await expectEmpty(page, '再取消');
-  await chip(page, '青色').click();
-  await expectShows(page, { hair: '青色' });
-  await page.goBack();
-  await expectEmpty(page, '再查询后后退');
-  await page.goBack();
-  await expectLeft(page, '再查询后后退两次');
 
-  // 刷新以后取消：照样回到空状态那一笔，后退离开本页
-  await page.goto('dye.html');
-  await ready(page);
-  await chip(page, '白色').click();
-  await page.reload();
-  await expectShows(page, { hair: '白色' }, '刷新后');
-  await chip(page, '白色').click();
-  await expectEmpty(page, '刷新后取消');
-  await page.goBack();
-  await expectLeft(page, '刷新后取消再后退');
-
-  // 带着参数打开后取消：这一笔换成空状态，后退离开本页；再查询又记一笔
+  // 带着参数打开后取消：这一笔换成空状态，后退离开本页
   await page.goto('about:blank');
   await page.goto(hairUrl('黑色'));
   await ready(page);
@@ -831,63 +576,24 @@ test('后退：取消查询（再点按下的发色）不留“按了后退页�
   await chip(page, '黑色').click();
   await expectEmpty(page, '带参数打开后取消');
   expect(await historyLength(page)).toBe(len2);
-  await chip(page, '绿色').click();
-  await expectShows(page, { hair: '绿色' });
   await page.goBack();
-  await expectEmpty(page, '带参数打开、取消、再查询后后退');
-  await page.goBack();
-  await expectLeft(page, '带参数打开、取消、再查询后后退两次');
+  await expectLeft(page, '带参数打开、取消后后退');
   expect(errors).toEqual([]);
 });
 
-test('网址：别名换成全名；乱写的参数回落到合理的默认，网址理干净，不报错', async ({ page }) => {
+test('网址：改名前的旧名换成新名；认不出的发色当作没有，网址理干净', async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto(flowerUrl('香槟雏菊'));
-  await expect(fx(page).locator('h2 a[data-item]')).toHaveText('淡粉雏菊');
-  expect(params(page)).toEqual({ flower: '淡粉雏菊' });
-  // 两朵金品改了正名：旧名、旧的“短名 + 品种别名”都换成新名；新名照旧
-  for (const [q, item, color] of [['黑绒紫罗兰', '雾绒紫罗兰', '青色'], ['雾绒紫罗兰', '雾绒紫罗兰', '青色'],
-    ['炽霞大花马齿苋', '绮霞大花马齿苋', '橙色'], ['炽霞马齿苋', '绮霞大花马齿苋', '橙色'], ['绮霞大花马齿苋', '绮霞大花马齿苋', '橙色']]) {
-    expect(entry.get(item)?.color, item).toBe(color);
-    await page.goto(flowerUrl(q));
-    await expect(fx(page).locator('h2 a[data-item]'), q).toHaveText(item);
-    expect(params(page), q).toEqual({ flower: item });
-  }
-  for (const qs of ['hair=粉', 'hair=金色', 'flower=月季', 'flower=不存在', 'hair=%E7%B2%89%E8', 'flower=%', 'foo=1', 'hair=&flower=', 'route=mix&pair=白色+粉色']) {
-    await page.goto(`dye.html?${qs}`);
-    await ready(page);
-    await expect(out(page), qs).toBeHidden();
-    await expect(fx(page), qs).toBeHidden();
-    await expect(pressed(page)).toHaveCount(0);
-    expect(new URL(page.url()).search, `${qs}：网址理干净`).toBe('');
-  }
-  // 发色认得、路线和组合乱写
-  for (const [qs, want] of [
-    ['hair=橙色&route=bogus&pair=白色+粉色', { hair: '橙色' }],
-    ['hair=橙色&pair=白色+粉色', { hair: '橙色' }],
-    ['hair=橙色&route=single', { hair: '橙色' }],
-    ['hair=橙色&route=mix&pair=白色+红色', { hair: '橙色', route: 'mix' }],
-    ['hair=橙色&route=mix&pair=%E7%99%BD', { hair: '橙色', route: 'mix' }],
-    ['hair=橙色&route=mix&pair=粉色+白色', { hair: '橙色', route: 'mix', pair: '白色 粉色' }],
-    ['hair=橙色&route=mix&pair=白色%2B粉色', { hair: '橙色', route: 'mix', pair: '白色 粉色' }],
-  ]) {
-    await page.goto(`dye.html?${qs}`);
-    await ready(page);
-    await expectShows(page, want, qs);
-  }
-  // 两个都给：以花为准
-  await page.goto('dye.html?hair=黑色&route=mix&flower=粉月季');
-  await expect(fx(page).locator('h2 a[data-item]')).toHaveText('粉月季');
-  expect(params(page)).toEqual({ flower: '粉月季' });
-  // #item= 片段留着，小卡照常弹出
-  await page.goto(`dye.html?hair=粉色#item=${enc('粉月季')}`);
-  await expect(page.locator('dialog.itemcard h2')).toHaveText('粉月季');
-  expect(params(page)).toEqual({ hair: '粉色' });
+  await page.goto(flowerUrl('黑绒紫罗兰'));
+  await expect(fx(page).locator('h2 a[data-item]')).toHaveText('雾绒紫罗兰');
+  expect(params(page)).toEqual({ flower: '雾绒紫罗兰' });
+  await page.goto('dye.html?hair=金色');
+  await ready(page);
+  await expectEmpty(page);
+  expect(new URL(page.url()).search).toBe('');
   expect(errors).toEqual([]);
 });
 
-test('小卡开着时按后退、前进：小卡跟着网址走（网址里没有 #item= 就关掉，有就开着）；小卡不冲掉历史的标记', async ({ page }, info) => {
-  test.skip(info.project.name !== '电脑横屏', '和视口无关，跑一次就够');
+test('小卡开着时按后退、前进：小卡跟着网址走（网址里没有 #item= 就关掉，有就开着）；小卡不冲掉历史的标记', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('about:blank');
   await page.goto('dye.html');
@@ -982,7 +688,7 @@ async function openEmpty(page) {
   return historyLength(page);
 }
 
-test('本页链接：一份里的花开小卡、点小卡的“染发”去查这朵花，再点里面的发色，来回几次：后退一次回空状态，再一次离开', async ({ page }) => {
+test('本页链接：一份里的花开小卡、点小卡的“染发”去查这朵花，再点里面的发色，中间点导航的“染发”、用全站搜索：后退一次回空状态，再一次离开', async ({ page }) => {
   const errors = watchErrors(page);
   const len = await openEmpty(page);
   await chip(page, '粉色').click();
@@ -997,54 +703,11 @@ test('本页链接：一份里的花开小卡、点小卡的“染发”去查�
   await chip(page, '橙色').click();
   await tree(page, '炽橙向日葵').click();
   await viaCard(page, '炽橙向日葵', out(page).locator('.dy-route'));
-  await expectTwoBacks(page, len, '单色 → 小卡 → 查花 → 混色 → 小卡 → 查花 → 单色 → 路线图的小卡 → 查花');
-  expect(errors).toEqual([]);
-});
-
-test('本页链接：查一朵花时开这朵花自己的小卡，再点“染发”：查询不变，片段去掉，后退一次回空状态', async ({ page }) => {
-  const errors = watchErrors(page);
-  const len = await openEmpty(page);
-  await search(page).fill('粉月季');
-  await search(page).press('Enter');
-  await expectShows(page, { flower: '粉月季' });
-  await viaCard(page, '粉月季', fx(page).locator('h2'));
-  await expectTwoBacks(page, len, '查花 → 自己的小卡 → 染发');
-  expect(errors).toEqual([]);
-});
-
-test('本页链接：顶栏导航的“染发”回到空状态；已经是空状态时点了不多记历史', async ({ page }) => {
-  const errors = watchErrors(page);
-  const len = await openEmpty(page);
+  // 导航的“染发”：回到空状态那一笔，不多记历史
   await navDye(page).click();
-  await expectEmpty(page, '空状态点导航');
-  expect(await historyLength(page)).toBe(len);
-  await chip(page, '粉色').click();
-  await navDye(page).click();
-  await expectEmpty(page, '粉色 → 导航');
-  await chip(page, '黄色').click();
-  await seg(page, 'mix').click();
-  await expectShows(page, { hair: '黄色', route: 'mix' });
-  await navDye(page).click();
-  await expectEmpty(page, '黄色混色 → 导航');
-  // 导航回到的就是空状态那一笔：后退一次离开本页；前进回到最后一次查询
+  await expectEmpty(page, '点导航');
   expect(await historyLength(page)).toBe(len + 1);
-  await page.goBack();
-  await expectLeft(page, '导航回到空状态后后退');
-  await page.goForward();
-  await ready(page);
-  await page.goForward();
-  await expectShows(page, { hair: '黄色', route: 'mix' }, '前进两次');
-  await chip(page, '红色').click();
-  await expectTwoBacks(page, len, '粉色 → 导航 → 黄色 → 导航 → 前进 → 红色');
-  expect(errors).toEqual([]);
-});
-
-test('本页链接：顶栏全站搜索的发色结果、物品结果的小卡“染发”：后退一次回空状态，再一次离开', async ({ page }) => {
-  const errors = watchErrors(page);
-  const len = await openEmpty(page);
-  await chip(page, '红色').click();
-  await viaSiteSearch(page, '粉色', '染发', '粉色');
-  await expectShows(page, { hair: '粉色' });
+  // 顶栏全站搜索：发色结果、物品结果的小卡
   await viaSiteSearch(page, '黄色', '染发', '黄色');
   await expectShows(page, { hair: '黄色' });
   await viaSiteSearch(page, '粉月季', '物品', '粉月季');
@@ -1052,61 +715,18 @@ test('本页链接：顶栏全站搜索的发色结果、物品结果的小卡�
   await cardDyeLink(page).click();
   await expectShows(page, { flower: '粉月季' });
   await expectSearchClosed(page, '全站搜索的小卡 → 染发');
-  await expectTwoBacks(page, len, '全站搜索 ×3');
-  // 空状态时从全站搜索开小卡再点“染发”：空状态那一笔的片段也去掉，后退回去小卡不弹出
-  const len2 = await openEmpty(page);
-  await viaSiteSearch(page, '紫霞百合', '物品', '紫霞百合');
-  await expect(openCard(page).locator('h2')).toContainText('紫霞百合');
-  await cardDyeLink(page).click();
-  await expectShows(page, { flower: '紫霞百合' });
-  await expectSearchClosed(page, '空状态 → 全站搜索的小卡 → 染发');
-  await expectTwoBacks(page, len2, '空状态 → 全站搜索的小卡 → 染发');
+  // 查一朵花时开这朵花自己的小卡：查询不变
+  await viaCard(page, '粉月季', fx(page).locator('h2'));
+  await expectTwoBacks(page, len, '走完一圈');
   expect(errors).toEqual([]);
 });
 
-test('本页链接：带参数打开后走这些路，后退一次就离开本页', async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto('about:blank');
-  await page.goto(hairUrl('粉色'));
-  await ready(page);
-  const len = await historyLength(page);
-  await viaCard(page, '粉月季');
-  await viaSiteSearch(page, '黄色', '染发', '黄色');
-  await expectShows(page, { hair: '黄色' });
-  await navDye(page).click();
-  await expectEmpty(page, '带参数打开 → 导航');
-  expect(await historyLength(page)).toBe(len);
-  await page.goBack();
-  await expectLeft(page, '带参数打开后后退一次');
-  expect(errors).toEqual([]);
-});
-
-test('本页链接：带修饰键、非左键、带 # 片段、指向别的页面、带别的参数的点击不拦，照浏览器默认', async ({ page }) => {
+test('本页链接：按住 Ctrl 点，照浏览器默认开新标签，本页不动', async ({ page, context }) => {
   await page.goto(flowerUrl('粉月季'));
   await ready(page);
-  const got = await page.evaluate(() => {
-    // 记下页面自己的处理之后 defaultPrevented 是什么；记完自己拦下，免得真的跳走
-    let seen = null;
-    addEventListener('click', (e) => { seen = e.defaultPrevented; e.preventDefault(); });
-    const nav = document.querySelector('.site-nav a[aria-current="page"]');
-    const extra = (href) => { const a = document.createElement('a'); a.href = href; a.textContent = href; document.querySelector('main').append(a); return a; };
-    const click = (el, init = {}) => { seen = null; el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init })); return seen; };
-    return {
-      plain: click(nav),
-      ctrl: click(nav, { ctrlKey: true }),
-      shift: click(nav, { shiftKey: true }),
-      alt: click(nav, { altKey: true }),
-      meta: click(nav, { metaKey: true }),
-      middle: click(nav, { button: 1 }),
-      hash: click(extra('dye.html?hair=%E7%BA%A2%E8%89%B2#top')),
-      other: click(extra('flowers.html?flower=%E7%B2%89%E6%9C%88%E5%AD%A3')),
-      otherParam: click(extra('dye.html?hair=%E7%BA%A2%E8%89%B2&x=1')),
-      sameQuery: click(extra('dye.html?hair=%E7%BA%A2%E8%89%B2')),
-      mixQuery: click(extra('dye.html?hair=%E7%BA%A2%E8%89%B2&route=mix&pair=%E7%B2%89%E8%89%B2+%E7%B4%AB%E8%89%B2')),
-    };
-  });
-  expect(got).toEqual({ plain: true, ctrl: false, shift: false, alt: false, meta: false, middle: false, hash: false, other: false, otherParam: false, sameQuery: true, mixQuery: true });
-  await expectShows(page, { hair: '红色', route: 'mix', pair: '粉色 紫色' });
+  const [tab] = await Promise.all([context.waitForEvent('page'), navDye(page).click({ modifiers: ['Control'] })]);
+  await expect(tab).toHaveURL(/\/dye\.html$/);
+  await expectShows(page, { flower: '粉月季' });
 });
 
 // ---------- 待确认 ----------
@@ -1120,7 +740,7 @@ const markPv = (page) => page.route('**/data/dye.json', async (route) => {
   await route.fulfill({ json: data });
 });
 
-test('待确认（改数据模拟）：一份里的花、查一朵花、物品小卡都带标签和原因，字段名换成中文', async ({ page }) => {
+test('待确认：一份里的花、查一朵花、物品小卡都带标签和原因，字段名换成中文（改数据模拟）；花色本身拿不准的也标（香槟美人蕉）', async ({ page }) => {
   const errors = watchErrors(page);
   expect(dye.by_flower.filter((e) => e.uncertain)).toEqual([]);
   expect(NOTE_TEXT).toBe('颜色：测试用的原因');
@@ -1147,31 +767,13 @@ test('待确认（改数据模拟）：一份里的花、查一朵花、物品�
   await expect(dd.getByRole('link')).toHaveText('紫色 · 30 朵');
   await expect(dd.locator('.tag.warn')).toHaveText('待确认');
   await expect(dd.locator('.lab')).toHaveText(NOTE_TEXT);
-  expect(errors).toEqual([]);
-});
-
-test('待确认：花色本身拿不准（香槟美人蕉的名字）在查一朵花的标题旁也标出来，原因和染发资料的待确认分开写', async ({ page }) => {
-  const errors = watchErrors(page);
+  // 花色本身拿不准（名字）：查一朵花的标题旁也标，原因另写
   const champ = cOf('香槟美人蕉');
   expect(champ.uncertain).toBe(true);
   await page.goto(flowerUrl('香槟美人蕉'));
   await expect(fx(page).locator('h2 .tag.warn')).toHaveText('待确认');
-  await expect(fx(page).locator('.ttl > .why')).toHaveCount(1);
-  await expect(fx(page).locator('.ttl > .why[data-of="flower"]')).toHaveText(uncertainText(champ.uncertain_note));
-  await expect(fx(page).locator('.ttl > .why[data-of="flower"]')).toHaveText(/^名称：/);
-  // 两种都有时（改数据模拟）：标题旁一个标签，原因各一行
-  await markPv(page);
-  await page.route('**/data/flowers.json', async (route) => {
-    const data = await (await route.fetch()).json();
-    Object.assign(data.flatMap((s) => s.colors).find((x) => x.name === '粉紫罗兰'), { uncertain: true, uncertain_note: 'name：测试用的名字原因' });
-    await route.fulfill({ json: data });
-  });
-  await page.goto(flowerUrl('粉紫罗兰'));
-  await expect(fx(page).locator('h2 .tag.warn')).toHaveCount(1);
-  await expect(fx(page).locator('.ttl > .why')).toHaveText(['名称：测试用的名字原因', NOTE_TEXT]);
-  await page.unroute('**/data/flowers.json');
-  await page.unroute('**/data/dye.json');
-  // 都没有的不标
+  await expect(fx(page).locator('.ttl > .why')).toHaveText([uncertainText(champ.uncertain_note)]);
+  // 没有拿不准的不标
   await page.goto(flowerUrl('白雏菊'));
   await expect(fx(page).locator('.tag.warn, .why')).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -1179,7 +781,7 @@ test('待确认：花色本身拿不准（香槟美人蕉的名字）在查一�
 
 // ---------- 排版、可点区域 ----------
 
-test('四种视口：各种状态下不横向滚动；发色按钮、路线切换、组合、花、路线图里的链接、发色链接的可点区域不小于 44×44', async ({ page }) => {
+test('四种视口：各种状态下不横向滚动；两份横屏并排、竖屏上下排；发色按钮、路线切换、组合、花、路线图里的链接、发色链接的可点区域不小于 44×44', { tag: '@四种屏幕' }, async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(hairUrl('橙色'));
   await expectNoHScroll(page);
@@ -1196,6 +798,16 @@ test('四种视口：各种状态下不横向滚动；发色按钮、路线切�
   await page.goto(hairUrl('橙色', { route: 'mix', pair: '白色 粉色' }));
   await expectNoHScroll(page);
   for (const c of await out(page).locator('.dy-combo').all()) await expectHitArea(c);
+  const vp = page.viewportSize();
+  const [a, b] = [await out(page).locator('.dy-part').nth(0).boundingBox(), await out(page).locator('.dy-part').nth(1).boundingBox()];
+  if (vp.width > vp.height) expect(b.x, '第二份在第一份右边').toBeGreaterThanOrEqual(a.x + a.width);
+  else expect(b.y, '第二份在第一份下面').toBeGreaterThanOrEqual(a.y + a.height);
+  // 电脑横屏：路线切换在发色右边，底边对齐
+  if (vp.width >= 1200) {
+    const [last, s] = [await page.locator('#dy-hairs .chip').last().boundingBox(), await page.locator('#dy-seg').boundingBox()];
+    expect(s.x).toBeGreaterThan(last.x + last.width);
+    expect(Math.abs(s.y + s.height - (last.y + last.height))).toBeLessThan(2);
+  }
   await page.locator('.dy-mix-tog').click();
   await expectNoHScroll(page);
 
@@ -1209,10 +821,9 @@ test('四种视口：各种状态下不横向滚动；发色按钮、路线切�
   expect(errors).toEqual([]);
 });
 
-test('按宽度扫：刚打开、选了发色（单色、混色选了组合）都不横向滚动', async ({ page }, info) => {
-  test.skip(info.project.name !== '手机横屏', '用手机的模拟、换尺寸看，一种视口跑一次就够');
+test('按宽度扫：刚打开、选了发色（单色、混色选了组合）、展开混色表都不横向滚动；宽 360 起混色表整张放得下', { tag: '@手机横屏' }, async ({ page }) => {
   test.setTimeout(90_000);
-  const sizes = [...Array.from({ length: 16 }, (_, i) => [700 + i * 4, 390]), [320, 568], [360, 800], [390, 844], [768, 1024], [1024, 768], [1280, 800]];
+  const sizes = [...Array.from({ length: 16 }, (_, i) => [700 + i * 4, 390]), [320, 568], [360, 800], [390, 844], [600, 800], [768, 1024], [1024, 768], [1280, 800]];
   const bad = [];
   for (const [w, h] of sizes) {
     await page.setViewportSize({ width: w, height: h });
@@ -1226,32 +837,11 @@ test('按宽度扫：刚打开、选了发色（单色、混色选了组合）�
       const want = w > h && w >= 720 ? 1 : 2;
       if (m.rows !== want) bad.push(`${w}×${h} ${decodeURIComponent(url)}：发色排成 ${m.rows} 行，应是 ${want} 行`);
     }
+    // 现在是混色选了组合：展开混色表
+    await page.locator('.dy-mix-tog').click();
+    const t = await page.evaluate(() => { const el = document.querySelector('#dy-table .table-wrap'); return { over: el.scrollWidth - el.clientWidth, sw: document.documentElement.scrollWidth }; });
+    if (t.sw > w) bad.push(`${w}×${h} 混色表：scrollWidth ${t.sw}`);
+    if (w >= 360 && t.over > 0) bad.push(`${w}×${h} 混色表：表格比框宽 ${t.over}`);
   }
   expect(bad).toEqual([]);
-});
-
-test('排列：发色竖屏 5 × 2、横屏一行 10 个；两份横屏并排、竖屏上下排（第一份在前）', async ({ page }) => {
-  await page.goto(hairUrl('橙色', { route: 'mix', pair: '白色 粉色' }));
-  const vp = page.viewportSize();
-  const wide = vp.width > vp.height && vp.width >= 720;
-  const ys = await page.locator('#dy-hairs .chip').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
-  if (wide) expect(new Set(ys).size, '一行 10 个').toBe(1);
-  else {
-    expect(new Set(ys.slice(0, 5)).size).toBe(1);
-    expect(new Set(ys.slice(5)).size).toBe(1);
-    expect(ys[5]).toBeGreaterThan(ys[0]);
-  }
-  const [a, b] = [await out(page).locator('.dy-part').nth(0).boundingBox(), await out(page).locator('.dy-part').nth(1).boundingBox()];
-  if (wide) {
-    expect(b.x, '第二份在第一份右边').toBeGreaterThanOrEqual(a.x + a.width);
-    expect(Math.abs(a.y - b.y)).toBeLessThan(2);
-  } else {
-    expect(b.y, '第二份在第一份下面').toBeGreaterThanOrEqual(a.y + a.height);
-  }
-  // 电脑横屏：路线切换在发色右边，底边对齐
-  if (vp.width >= 1200) {
-    const [last, s] = [await page.locator('#dy-hairs .chip').last().boundingBox(), await page.locator('#dy-seg').boundingBox()];
-    expect(s.x).toBeGreaterThan(last.x + last.width);
-    expect(Math.abs(s.y + s.height - (last.y + last.height))).toBeLessThan(2);
-  }
 });

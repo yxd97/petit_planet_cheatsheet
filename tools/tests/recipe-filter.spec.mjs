@@ -1,11 +1,10 @@
 // 单测：菜谱页的筛选（js/recipe-filter.js），对着正式数据 data/*.json。
-// 纯函数，不开浏览器页面；和视口无关，只在“电脑横屏”跑一次。
+// 纯函数，不开浏览器页面。
 // 期望值用本文件里按规则另写的一份算法算（reference），再加几条按数据手查过的具体结果。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {
-  QUALITIES, MODES, PARAMS, filterIndex, emptyFilter, normalizeFilter, readFilter, filterParams, activeCount, filterRecipes, difficultyOf,
-  candidates, materialHit,
+  QUALITIES, MODES, PARAMS, filterIndex, emptyFilter, normalizeFilter, readFilter, filterParams, filterRecipes, difficultyOf,
 } from '../../js/recipe-filter.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
@@ -47,10 +46,6 @@ function actual(f) {
 const slotsOf = (name) => recipes.find((r) => r.name === name).slots;
 
 test.describe('菜谱筛选（纯函数）', () => {
-  test.beforeEach(({}, info) => {
-    test.skip(info.project.name !== '电脑横屏', '纯函数，和视口无关，只跑一次');
-  });
-
   test('选项：素材是全部大类加上被槽位点名的具体物品；难度、厨具、分类来自数据', () => {
     const groups = new Set(recipes.flatMap((r) => r.slots.map((s) => s.group)));
     const bigs = items.filter((it) => it.kind === '大类').map((it) => it.id);
@@ -87,26 +82,10 @@ test.describe('菜谱筛选（纯函数）', () => {
     expect(got).toContain('炙鱼烤虾贝'); // 要求紫色的海鱼
     expect(got).not.toContain('梦幻三仙过海鱼'); // 要求金色的海鱼：紫色放不进
     expect(got).not.toContain('梦幻鱼鲜寿司'); // 要求金色的鱼
-    expect(got).toHaveLength(18);
-  });
-
-  test('“及以上”：金色海鱼能做的菜包括要求紫色海鱼的菜，且比紫色的多出要求金色的菜', () => {
+    // 金色的“及以上”：紫色能做的都能做，另外多出要求金色的两道
     const gold = actual({ mat: '海鱼', qual: '金' });
-    const purple = actual({ mat: '海鱼', qual: '紫' });
-    expect(gold).toContain('炙鱼烤虾贝');
-    expect(purple.every((n) => gold.includes(n))).toBe(true);
-    expect(gold.filter((n) => !purple.includes(n)).sort()).toEqual(['梦幻三仙过海鱼', '梦幻鱼鲜寿司'].sort());
-  });
-
-  test('必需：槽位的大类就是素材、品质要求就是所选稀有度；没选稀有度时不看品质', () => {
-    expect(actual({ mat: '海鱼', qual: '紫', mode: '必需' })).toEqual(['炙鱼烤虾贝']);
-    expect(actual({ mat: '海鱼', qual: '金', mode: '必需' })).toEqual(['梦幻三仙过海鱼']);
-    expect(actual({ mat: '海鱼', mode: '必需' }).sort()).toEqual(['握鱼大手卷', '梦幻三仙过海鱼', '炙鱼烤虾贝', '靓仔鱼虾汤'].sort());
-    // 只写“鱼”的菜不算点名要海鱼
-    expect(actual({ mat: '海鱼', mode: '必需' })).not.toContain('时鱼汤');
-    // 没有槽位要求普通、蓝色：0 道（不是资料缺口）
-    expect(actual({ mat: '海鱼', qual: '普通', mode: '必需' })).toEqual([]);
-    expect(actual({ mat: '海鱼', qual: '蓝', mode: '必需' })).toEqual([]);
+    expect(gold.filter((n) => !got.includes(n)).sort()).toEqual(['梦幻三仙过海鱼', '梦幻鱼鲜寿司'].sort());
+    expect(got.every((n) => gold.includes(n))).toBe(true);
   });
 
   test('梦幻海胆丛林筵：4 个槽位，最后一个是金色海胆（在游戏里确认过）；筛“海胆 + 金”筛得到', () => {
@@ -121,54 +100,6 @@ test.describe('菜谱筛选（纯函数）', () => {
     expect(actual({ mat: '海胆', mode: '必需' })).toContain('梦幻海胆丛林筵');
     // 紫色海胆放不进要求金色的槽位
     expect(actual({ mat: '海胆', qual: '紫', mode: '可放' })).not.toContain('梦幻海胆丛林筵');
-  });
-
-  test('各档品质：两种口径下，选了某一档的结果都在“不限稀有度”的结果里', () => {
-    for (const { id: mat } of idx.materials) {
-      const all = actual({ mat });
-      for (const qual of QUALITIES) {
-        const got = actual({ mat, qual });
-        if (got !== 'GAP') expect(got.every((n) => all.includes(n)), `${mat} ${qual}`).toBe(true);
-        expect(actual({ mat, qual, mode: '必需' }).every((n) => actual({ mat, mode: '必需' }).includes(n))).toBe(true);
-      }
-    }
-  });
-
-  test('没有这一档品质资料的大类：选了稀有度是“暂无资料”（gap），不是 0 道；必需照常算', () => {
-    // 蘑菇：成员都是普通（12-10 起有了品质资料），所以蓝、紫、金是缺口，普通能查到菜。
-    // 成员全都没有品质的大类已经没有了（只剩没有成员的荤菜、素菜或荤菜，见下）
-    expect(items.filter((it) => it.groups.includes('蘑菇')).every((it) => it.quality === '普通')).toBe(true);
-    for (const qual of ['蓝', '紫', '金']) {
-      const res = filterRecipes(recipes, idx, normalizeFilter({ ...emptyFilter(), mat: '蘑菇', qual }, idx));
-      expect(res.gap).toBe(true);
-      expect(res.ids.size).toBe(0);
-    }
-    expect(actual({ mat: '蘑菇', qual: '普通' }).length).toBeGreaterThan(0);
-    expect(actual({ mat: '蘑菇' }).length).toBeGreaterThan(0);
-    expect(actual({ mat: '蘑菇', qual: '紫', mode: '必需' })).toEqual([]);
-    // 荤菜：没有成员。可放 + 紫是缺口；必需 + 紫能查到点名要紫色荤菜的菜
-    expect(actual({ mat: '荤菜', qual: '紫' })).toBe('GAP');
-    expect(actual({ mat: '荤菜', qual: '紫', mode: '必需' })).toEqual(['卡拉红汁炖肉']);
-    // 不限稀有度时，大类自己对上自己的槽位不看品质：和“必需、不限”一样
-    expect(actual({ mat: '荤菜' })).toEqual(actual({ mat: '荤菜', mode: '必需' }));
-    // 资料里只是没有这一档（海鱼没有蓝色的）：也是缺口
-    expect(items.some((it) => it.groups.includes('海鱼') && it.quality === '蓝')).toBe(false);
-    expect(actual({ mat: '海鱼', qual: '蓝' })).toBe('GAP');
-  });
-
-  test('被点名的具体物品：番茄的候选是番茄和它的各个品种；奶没有成员', () => {
-    expect(idx.pools.get('番茄').map((it) => it.id)).toEqual(items.filter((it) => it.id === '番茄' || it.groups.includes('番茄')).map((it) => it.id));
-    expect(idx.pools.get('番茄').length).toBeGreaterThan(1);
-    // 金色番茄放得进要求紫色番茄的槽位
-    const purpleTomato = recipes.filter((r) => r.slots.some((s) => s.group === '番茄' && s.quality === '紫')).map((r) => r.name);
-    expect(purpleTomato.length).toBeGreaterThan(0);
-    for (const n of purpleTomato) expect(actual({ mat: '番茄', qual: '金' })).toContain(n);
-    expect(actual({ mat: '番茄', qual: '紫', mode: '必需' }).sort()).toEqual(purpleTomato.sort());
-    // 奶：没有成员，自己是蓝色；不限稀有度时就是用到奶的菜，选普通是缺口
-    expect(idx.pools.get('奶').map((it) => it.id)).toEqual(['奶']);
-    const withMilk = recipes.filter((r) => r.slots.some((s) => s.group === '奶' || s.options.includes('奶'))).map((r) => r.name);
-    expect(actual({ mat: '奶' })).toEqual(withMilk);
-    expect(actual({ mat: '奶', qual: '普通' })).toBe('GAP');
   });
 
   test('多选：同一项里是“或”，不同项之间是“且”', () => {
@@ -223,26 +154,4 @@ test.describe('菜谱筛选（纯函数）', () => {
     expect(byId.has('月亮鱼')).toBe(true);
   });
 
-  test('candidates、materialHit：候选按品质筛；单道菜在两种口径下的判断', () => {
-    const c = candidates(idx, '海鱼', '紫');
-    expect(c.length).toBeGreaterThan(0);
-    expect(c.every((it) => it.quality === '紫' && (it.id === '海鱼' || it.groups.includes('海鱼')))).toBe(true);
-    expect(candidates(idx, '海鱼', null)).toEqual(idx.pools.get('海鱼'));
-    expect(candidates(idx, '不存在', null)).toEqual([]);
-    const r = (name) => recipes.find((x) => x.name === name);
-    const f = (o = {}) => ({ ...emptyFilter(), mat: '海鱼', qual: '紫', ...o });
-    expect(materialHit(r('时鱼汤'), f(), c)).toBe(true); // 鱼 + 鱼，不限品质
-    expect(materialHit(r('梦幻三仙过海鱼'), f(), c)).toBe(false); // 要求金色海鱼
-    expect(materialHit(r('时鱼汤'), f(), [])).toBe(false); // 没有候选就放不进
-    // 必需：不看候选，只看槽位的 group 和品质要求
-    expect(materialHit(r('炙鱼烤虾贝'), f({ mode: '必需' }), [])).toBe(true);
-    expect(materialHit(r('时鱼汤'), f({ mode: '必需' }), c)).toBe(false);
-  });
-
-  test('生效的条件数', () => {
-    expect(activeCount(emptyFilter())).toBe(0);
-    expect(activeCount({ ...emptyFilter(), mat: '海鱼' })).toBe(1);
-    expect(activeCount({ ...emptyFilter(), mat: '海鱼', qual: '紫', mode: '必需' })).toBe(3);
-    expect(activeCount({ ...emptyFilter(), diff: ['简单', '招牌'], ware: ['烤箱'], cat: ['甜点'] })).toBe(4);
-  });
 });

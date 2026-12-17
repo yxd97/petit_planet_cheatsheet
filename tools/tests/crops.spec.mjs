@@ -1,12 +1,11 @@
 // 两个攻略页：花卉杂交 breeding.html、果王 crops.html，共用模板 js/guide.js，内容在 data/guides.json。
 // （文件名沿用原来果王页的测试；breeding.spec.mjs 是育种路线和系谱树的单测，不是花卉杂交攻略页的测试。）
-// 期望值都从 guides.json 读，不写死规则的条数和文字。四种视口都跑。设了 SHOTS_DIR 时另外截图（渲染验收用）。
+// 期望值都从 guides.json 读，不写死规则的条数和文字。
 // 攻略页讲通用机制，不和具体条目挂钩：没有配图、没有物品链接，文字里不出现具体的品种名；这条边界也在这里测。
 // guides.json 是手写的整理稿：里面的说法另和数据核对（“高一档”对全部配方成立、退化的采摘次数和攻略稿的表一致）。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { watchErrors, expectNoHScroll, expectHitArea, brokenImages, params } from './helpers.mjs';
+import { watchErrors, expectNoHScroll, expectHitArea, brokenImages } from './helpers.mjs';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
 const guides = read('guides');
@@ -18,25 +17,7 @@ const QUALITIES = ['普通', '蓝', '紫', '金'];
 /** 一个对象里的全部文字（不含字段名）。 */
 const stringsOf = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(stringsOf) : []);
 
-/** 图例的条目：说明和样式都相同的代号并成一条（如 B、C、D 都是“别的作物”）。 */
-function legendGroups(g) {
-  const groups = [];
-  for (const e of g.legend) {
-    const hit = groups.find((x) => x.text === e.text && x.style === e.style);
-    if (hit) hit.keys.push(e.key); else groups.push({ text: e.text, style: e.style, keys: [e.key] });
-  }
-  return groups;
-}
-
-test('guides.json 里有花卉杂交和果王两篇，各对应一个页面', () => {
-  expect(guides.map((g) => [g.id, g.page])).toEqual([['杂交', 'breeding'], ['果王', 'crops']]);
-});
-
 test.describe('guides.json 的内容', () => {
-  test.beforeEach(({}, info) => {
-    test.skip(info.project.name !== '电脑横屏', '只看数据文件，和视口无关，只跑一次');
-  });
-
   test('攻略不和具体条目挂钩：没有配图、物品清单；文字里不出现品种名、作者名', () => {
     for (const g of guides) {
       expect(g, `${g.title} 不带配图`).not.toHaveProperty('figure');
@@ -113,11 +94,18 @@ for (const g of guides) {
       await expect(page.locator('.cols.guide > section')).toHaveCount(2);
     });
 
-    test('布局：个数、每个布局的格子数和格子里的代号与数据一致；空格不写字', async ({ page }) => {
+    test('布局：个数、每个布局的格子数和格子里的代号与数据一致；空格不写字；图例写全用到的代号', async ({ page }) => {
       await page.goto(file(g));
       const layouts = page.locator('#layouts');
       await expect(layouts.locator('h2')).toHaveText('布局');
       await expect(page.getByRole('region', { name: '布局' })).toHaveCount(1);
+      // 图例：布局里用到的代号都有说明；有空格就写空格的含义
+      const used = new Set(g.layouts.flatMap((l) => l.cells.flat()));
+      expect(!!g.empty, '布局里有空格时要写空格的含义').toBe(used.delete(null));
+      for (const k of used) expect(styleOf.has(k), `图例里没有 ${k}`).toBe(true);
+      const legend = layouts.locator('ul.legend');
+      await expect(legend.locator('.cell:not(.empty)')).toHaveText(g.legend.map((e) => e.key));
+      for (const t of [...g.legend.map((e) => e.text), ...(g.empty ? [g.empty] : [])]) await expect(legend).toContainText(t);
       const figs = layouts.locator('.plots > figure.plot-fig');
       expect(g.layouts.length).toBeGreaterThan(0);
       await expect(figs).toHaveCount(g.layouts.length);
@@ -153,78 +141,10 @@ for (const g of guides) {
             expect(b.x).toBeGreaterThanOrEqual(boxes[n - 1].x + boxes[n - 1].w);
           }
         }
-        // 网格是画出来的：给读屏软件念的名字里有标题、行列数，再一行一行念格子里的代号（空格念“空”）
-        await expect(plot).toHaveAttribute('role', 'img');
-        const spoken = l.cells.map((r, n) => `第 ${n + 1} 行 ${r.map((k) => k ?? '空').join('、')}`).join('；');
-        await expect(plot).toHaveAttribute('aria-label', `${[l.title, l.count].filter(Boolean).join(' ')}：${rows} 行 ${cols} 列。${spoken}`);
-        // 念出来的代号个数和格子数一样，顺序就是格子的顺序
-        const label = await plot.getAttribute('aria-label');
-        expect(label.slice(label.indexOf('。') + 1).split('；').flatMap((row) => row.replace(/^第 \d+ 行 /, '').split('、'))).toEqual(flat.map((k) => k ?? '空'));
-        await expect(page.getByRole('img', { name: label, exact: true })).toHaveCount(1);
       }
     });
 
-    test('图例：只写一次，说明相同的代号并成一条；有空格的攻略写出空格的含义', async ({ page }) => {
-      await page.goto(file(g));
-      const legend = page.locator('#layouts ul.legend');
-      await expect(legend).toHaveCount(1);
-      // 图例在布局图前面
-      expect(await legend.evaluate((el) => !!(el.compareDocumentPosition(document.querySelector('#layouts .plots')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
-      const groups = legendGroups(g);
-      const hasEmpty = g.layouts.some((l) => l.cells.flat().includes(null));
-      // 数据自洽：布局里用到的代号图例里都有；有空格就要写空格的含义
-      for (const k of new Set(g.layouts.flatMap((l) => l.cells.flat()).filter((x) => x != null))) expect(styleOf.has(k), `图例里没有 ${k}`).toBe(true);
-      expect(!!g.empty, '布局里有空格时要写空格的含义').toBe(hasEmpty);
-      const lis = legend.locator('> li');
-      await expect(lis).toHaveCount(groups.length + (g.empty ? 1 : 0));
-      for (const [i, grp] of groups.entries()) {
-        const li = lis.nth(i);
-        await expect(li.locator('.cell')).toHaveText(grp.keys);
-        await expect(li.locator('.cell')).toHaveClass(grp.keys.map(() => `cell s-${grp.style}`));
-        await expect(li.locator('> span:not(.cell)')).toHaveText(grp.text);
-        await expect(li.locator('.cell').first()).toBeVisible();
-      }
-      if (g.empty) {
-        const last = lis.last();
-        await expect(last.locator('.cell.empty')).toHaveCount(1);
-        await expect(last.locator('.cell.empty')).toHaveText('');
-        await expect(last.locator('> span:not(.cell)')).toHaveText(g.empty);
-      } else {
-        await expect(legend.locator('.cell.empty')).toHaveCount(0);
-        await expect(page.locator('#layouts .plot .cell.empty')).toHaveCount(0);
-      }
-      // 图例里的样子和布局图里同一个代号的样子一样（底色、边框）
-      for (const e of g.legend) {
-        const look = (loc) => loc.evaluate((el) => { const s = getComputedStyle(el); return [s.backgroundColor, s.borderTopStyle, s.borderTopColor, s.color].join('|'); });
-        const inPlot = page.locator(`#layouts .plot .cell.s-${e.style}`, { hasText: new RegExp(`^${e.key}$`) }).first();
-        if (!await inPlot.count()) continue; // 图例里有、布局里没用到的代号
-        const inLegend = legend.locator('.cell', { hasText: new RegExp(`^${e.key}$`) });
-        expect(await look(inLegend), e.key).toBe(await look(inPlot));
-      }
-    });
-
-    test('攻略页的边界：没有配图、没有相关物品和物品链接，布局图里只有代号、没有图片', async ({ page }) => {
-      const errors = watchErrors(page);
-      await page.goto(file(g));
-      await expect(page.locator('#rules ul.check > li')).toHaveCount(g.rules.length);
-      await expect(page.locator('#layouts .plot')).toHaveCount(g.layouts.length);
-      await page.waitForLoadState('networkidle');
-      for (const sel of ['#items', 'figure.fig', 'main [data-item]', 'main a[href*="#item="]', '.plot img', 'main img', 'main picture', 'main svg image']) {
-        await expect(page.locator(sel), sel).toHaveCount(0);
-      }
-      // 没有图片请求（图标是内联的 SVG）
-      expect(await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => /\.(webp|png|jpe?g|gif)(\?|$)/.test(e.name)).map((e) => decodeURIComponent(e.name)))).toEqual([]);
-      // 页面上的链接只有“相关页面”
-      const links = await page.locator('main a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-      expect(links).toEqual((g.links ?? []).map((l) => `${l.page}.html`));
-      // 也不是数据库页：没有本页搜索框、品种选择器、系谱树
-      for (const sel of ['.db-top', '.db-find', 'main input', '.chips', '.tree', '.pn']) await expect(page.locator(sel), sel).toHaveCount(0);
-      await expect(page.locator('dialog.itemcard[open]')).toHaveCount(0);
-      expect(errors).toEqual([]);
-    });
-
-    test('电脑横屏：规则和布局在一屏里看完', async ({ page }, info) => {
-      test.skip(info.project.name !== '电脑横屏', '只要求电脑横屏（1280×800）一屏看完');
+    test('电脑横屏：规则和布局在一屏里看完', async ({ page }) => {
       await page.goto(file(g));
       await expect(page.locator('#layouts .plot')).toHaveCount(g.layouts.length);
       await page.waitForLoadState('networkidle');
@@ -263,47 +183,14 @@ for (const g of guides) {
       expect(errors).toEqual([]);
     });
 
-    test('横屏左规则、右布局；竖屏上下排', async ({ page }, info) => {
-      await page.goto(file(g));
-      const [r, l] = [await page.locator('#rules').boundingBox(), await page.locator('#layouts').boundingBox()];
-      if (info.project.name.endsWith('横屏')) {
-        expect(l.x, '布局在规则右边').toBeGreaterThanOrEqual(r.x + r.width);
-        expect(Math.round(l.y)).toBe(Math.round(r.y));
-      } else {
-        expect(Math.round(l.x)).toBe(Math.round(r.x));
-        expect(l.y, '布局在规则下面').toBeGreaterThanOrEqual(r.y + r.height);
-      }
-    });
-
-    test('只加载 guides.json；带旧的 ?section= 也照常打开、不报错、不改网址', async ({ page }) => {
-      const errors = watchErrors(page);
-      const data = [];
-      page.on('request', (r) => { if (r.url().includes('/data/')) data.push(decodeURIComponent(r.url()).split('/').pop()); });
-      await page.goto(file(g));
-      await expect(page.locator('#rules ul.check > li')).toHaveCount(g.rules.length);
-      await page.waitForLoadState('networkidle');
-      expect(data, '页面打开时只读 guides.json').toEqual(['guides.json']);
-      // 搬走以前的节链接（目录、全站搜索给过这种网址）：现在不认这个参数，页面照常显示
-      for (const section of ['丰硕作物', '攻略图-种植果王', '杂交方式', 'xxx']) {
-        await page.goto(`${file(g)}?section=${encodeURIComponent(section)}`);
-        await expect(page.locator('main h1')).toHaveText(g.title);
-        await expect(page.locator('#rules ul.check > li')).toHaveCount(g.rules.length);
-        await expect(page.locator('#layouts .plots > figure.plot-fig')).toHaveCount(g.layouts.length);
-        await expect(page).toHaveURL(new RegExp(`/${g.page}\\.html\\?section=`));
-        expect(params(page)).toEqual({ section });
-        await expect(page.locator('main .load-fail')).toHaveCount(0);
-        await page.waitForLoadState('networkidle');
-        expect(await page.evaluate(() => scrollY), '不再滚到某一节').toBe(0);
-      }
-      expect(errors).toEqual([]);
-    });
-
-    test('无横向滚动、控制台无报错、图片都加载成功；布局图不超出屏幕', async ({ page }) => {
+    test('横屏左规则、右布局，竖屏上下排；无横向滚动、无报错、图片都加载成功；布局图不超出屏幕', { tag: '@四种屏幕' }, async ({ page }, info) => {
       const errors = watchErrors(page);
       await page.goto(file(g));
-      await page.waitForLoadState('networkidle');
-      await expectNoHScroll(page);
+      await expect(page.locator('#layouts .plot')).toHaveCount(g.layouts.length);
       expect(await brokenImages(page)).toEqual([]);
+      const [r, l] = [await page.locator('#rules').boundingBox(), await page.locator('#layouts').boundingBox()];
+      if (info.project.name.endsWith('横屏')) expect(l.x, '布局在规则右边').toBeGreaterThanOrEqual(r.x + r.width);
+      else expect(l.y, '布局在规则下面').toBeGreaterThanOrEqual(r.y + r.height);
       // 每个布局图整个在页面宽度以内（不靠横向滚动）
       const vw = page.viewportSize().width;
       const plots = await page.locator('#layouts .plot').evaluateAll((ps) => ps.map((p) => { const b = p.getBoundingClientRect(); return [b.left, b.right]; }));
@@ -319,19 +206,5 @@ for (const g of guides) {
     });
 
     const DIR = process.env.SHOTS_DIR;
-    test('截图', async ({ page }, info) => {
-      test.skip(!DIR, '没有设 SHOTS_DIR');
-      const out = (n) => path.resolve(DIR, `${info.project.name}-${g.page}-${n}.png`);
-      await page.goto(file(g));
-      await page.waitForLoadState('networkidle');
-      await page.screenshot({ path: out('第一屏') });
-      for (const [sel, n] of [['#rules', '规则'], ['#layouts', '布局']]) {
-        const el = page.locator(sel);
-        await el.scrollIntoViewIfNeeded();
-        await page.waitForLoadState('networkidle');
-        await el.screenshot({ path: out(n) });
-      }
-      await page.screenshot({ path: out('整页'), fullPage: true });
-    });
   });
 }

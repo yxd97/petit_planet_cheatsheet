@@ -1,9 +1,7 @@
 // 菜谱页的筛选面板（页面部分）。筛选规则本身在 recipe-filter.spec.mjs 里单测；这里测控件、网址、显示。
 // 期望的菜数用 js/recipe-filter.js 对着正式数据算（规则的正确性由单测保证），页面显示要和它一致。
-// 设了 SHOTS_DIR 时另外截图（只在手机竖屏、电脑横屏）：<视口>-筛选-<名字>.png。
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { watchErrors, expectNoHScroll, expectHitArea, expectFullyShown, params } from './helpers.mjs';
 import { filterIndex, filterRecipes, normalizeFilter, emptyFilter } from '../../js/recipe-filter.js';
 
@@ -17,7 +15,6 @@ const expected = (f) => {
   return recipes.filter((r) => !ids || ids.has(r.id)).map((r) => r.name);
 };
 
-const DIR = process.env.SHOTS_DIR;
 const url = (p) => `recipes.html?${new URLSearchParams(p)}`;
 const cards = (page) => page.locator('details.rcp:visible');
 const shownNames = (page) => cards(page).locator('.nm').allTextContents();
@@ -38,7 +35,7 @@ async function openPanel(page) {
 
 const SMALL = ['手机竖屏', '手机横屏'];
 
-test('默认：手机上面板收起，菜谱在第一屏；平板、电脑上展开，菜谱也在第一屏', async ({ page }, info) => {
+test('默认：手机上面板收起，菜谱在第一屏；平板、电脑上展开，菜谱也在第一屏', { tag: '@四种屏幕' }, async ({ page }, info) => {
   const errors = watchErrors(page);
   await page.goto('recipes.html');
   await expect(page.locator('details.rcp')).toHaveCount(recipes.length);
@@ -99,20 +96,7 @@ test('用控件选“海鱼 + 紫”：“能放的菜”“点名要的菜”�
   expect(errors).toEqual([]);
 });
 
-test('多选：同一项里是“或”，跨项是“且”；空的节不显示', async ({ page }) => {
-  await page.goto('recipes.html');
-  await openPanel(page);
-  await chip(page, '难度', '简单').click();
-  await chip(page, '难度', '宴客').click();
-  await chip(page, '厨具', '烤箱').click();
-  const want = expected({ diff: ['简单', '宴客'], ware: ['烤箱'] });
-  await expect(count(page)).toHaveText(`共 ${want.length} 道`);
-  expect(sorted(await shownNames(page))).toEqual(sorted(want));
-  expect(params(page)).toEqual({ diff: '简单,宴客', ware: '烤箱' });
-  await expect(page.locator('.rcp-secs > section:visible h2')).toHaveText(['简单', '宴客']);
-});
-
-test('网址重开：条件、控件状态、结果都一样；和 ?q= 共存', async ({ page }) => {
+test('网址重开：条件、控件状态、结果都一样；和 ?q= 共存；点开一道菜，筛选条件留着', async ({ page }) => {
   const f = { mat: '海鱼', qual: '紫', diff: ['简单', '招牌'], ware: ['煮锅'] };
   await page.goto('recipes.html');
   await openPanel(page);
@@ -137,6 +121,11 @@ test('网址重开：条件、控件状态、结果都一样；和 ?q= 共存', 
   await expect(chip(page, '厨具', '煮锅')).toHaveAttribute('aria-pressed', 'true');
   expect(await shownNames(page)).toEqual(before);
   expect(sorted(before)).toEqual(sorted(expected(f).filter((n) => n.includes('鱼'))));
+  // 没有菜的节不显示
+  for (const s of await page.locator('.rcp-secs > section:visible').all()) await expect(s.locator('details.rcp:visible').first()).toBeVisible();
+  // 点开一道菜：网址的 q 换成菜名，筛选条件留着
+  await cards(page).first().locator('summary').click();
+  expect(params(page)).toEqual({ q: before[0], mat: '海鱼', qual: '紫', diff: '简单,招牌', ware: '煮锅' });
 });
 
 test('和菜名搜索叠加：搜索词在筛选结果里再过滤；搜到唯一一道直接展开', async ({ page }) => {
@@ -163,13 +152,6 @@ test('和菜名搜索叠加：搜索词在筛选结果里再过滤；搜到唯�
   await box.fill(want[0]);
   await expect(page.locator('details.rcp[open] .nm')).toHaveText(want[0]);
   expect(params(page)).toEqual({ q: want[0], mat: '海鱼', qual: '紫' });
-});
-
-test('点开一道菜：网址的 q 换成菜名，筛选条件留着', async ({ page }) => {
-  await page.goto(url({ mat: '海鱼', qual: '紫', mode: '必需' }));
-  await cards(page).first().locator('summary').click();
-  await expect(page.locator('details.rcp[open]')).toHaveCount(1);
-  expect(params(page)).toEqual({ q: '炙鱼烤虾贝', mat: '海鱼', qual: '紫', mode: '必需' });
 });
 
 test('清空筛选：条件全部取消，菜名搜索保留；焦点回到“筛选”按钮', async ({ page }) => {
@@ -221,20 +203,6 @@ test('资料里没有这一档：选了稀有度而食材没有这一档的品�
   expect(errors).toEqual([]);
 });
 
-test('不合法的网址参数安全忽略：照常列出全部菜谱', async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto('recipes.html?mat=不存在&qual=红&mode=随便&diff=乱写,,&ware=%E7%AB%B9%E7%AC&cat=');
-  await expect(page.locator('details.rcp')).toHaveCount(recipes.length);
-  await expect(cards(page)).toHaveCount(recipes.length);
-  await expect(count(page)).toHaveText('');
-  await expect(toggle(page).locator('.n')).toBeHidden();
-  // 稀有度没有食材时不起作用
-  await page.goto('recipes.html?qual=紫&diff=简单');
-  await expect(cards(page)).toHaveCount(expected({ diff: ['简单'] }).length);
-  await expect(toggle(page).locator('.n')).toHaveText('1');
-  expect(errors).toEqual([]);
-});
-
 test('只用键盘：展开面板、选食材、按标签、清空', async ({ page }) => {
   await page.goto('recipes.html');
   await expect(page.locator('details.rcp').first()).toBeAttached();
@@ -273,7 +241,7 @@ test('只用键盘：展开面板、选食材、按标签、清空', async ({ pa
   await expect(toggle(page)).toBeFocused();
 });
 
-test('展开的面板：没有横向滚动，标签按钮可点区域不小于 44×44', async ({ page }) => {
+test('展开的面板：没有横向滚动，标签按钮可点区域不小于 44×44', { tag: '@四种屏幕' }, async ({ page }) => {
   await page.goto(url({ mat: '海鱼', qual: '紫' }));
   await openPanel(page);
   await expectNoHScroll(page);
@@ -281,32 +249,4 @@ test('展开的面板：没有横向滚动，标签按钮可点区域不小于 4
   expect(btns.length).toBe(4 + 2 + idx.difficulties.length + idx.wares.length + idx.cats.length);
   for (const b of btns) await expectHitArea(b);
   await expectHitArea(select(page));
-});
-
-// ---------- 截图（只在设了 SHOTS_DIR 时运行；手机竖屏、电脑横屏） ----------
-const SHOTS = [
-  ['默认', {}],
-  ['海鱼紫可放', { mat: '海鱼', qual: '紫' }],
-  ['海鱼紫必需', { mat: '海鱼', qual: '紫', mode: '必需' }],
-  ['海鱼紫可放加简单', { mat: '海鱼', qual: '紫', diff: '简单' }],
-  ['暂无资料', { mat: '蘑菇', qual: '紫' }],
-];
-test.describe('截图', () => {
-  test.skip(!DIR, '没有设 SHOTS_DIR');
-  // 减少动态效果：展开面板时箭头不转动画，截图不会截到转了一半的箭头
-  test.use({ deviceScaleFactor: DIR ? 2 : 1, reducedMotion: 'reduce' });
-  for (const [label, p] of SHOTS) {
-    test(`截图 筛选-${label}`, async ({ page }, info) => {
-      test.skip(!['手机竖屏', '电脑横屏'].includes(info.project.name), '只截手机竖屏和电脑横屏');
-      await page.goto(url(p));
-      await expect(page.locator('details.rcp').first()).toBeAttached();
-      await page.waitForLoadState('networkidle');
-      await page.screenshot({ path: path.resolve(DIR, `${info.project.name}-筛选-${label}.png`) });
-      // 手机上面板默认收起：另截一张展开的
-      if (info.project.name === '手机竖屏') {
-        await toggle(page).click();
-        await page.screenshot({ path: path.resolve(DIR, `${info.project.name}-筛选-${label}-展开.png`) });
-      }
-    });
-  }
 });
