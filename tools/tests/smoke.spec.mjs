@@ -263,12 +263,22 @@ function expectHead(d, w, what) {
   expect(d.sw, `${what}：页面不横向滚动`).toBeLessThanOrEqual(d.iw);
 }
 
-test('从 320 到 1280 每 20px 一档（加常见手机宽度）：导航不折行、不溢出，顶栏不超过上限', async ({ page }) => {
-  const widths = [...new Set([...Array.from({ length: 49 }, (_, i) => 320 + i * 20), 360, 375, 390, 412, 640, 768, 844, 1024])].sort((a, b) => a - b);
+test('从 320 到 1280 每 20px 一档（加常见手机宽度和断点两边）：导航不折行、不溢出，顶栏不超过上限；打开“攻略”菜单后菜单完整在屏幕内，页面不变宽', async ({ page }) => {
+  const widths = [...new Set([...Array.from({ length: 49 }, (_, i) => 320 + i * 20), 360, 375, 390, 412, 599, 610, 625, 626, 640, 699, 768, 839, 844, 1023, 1024])].sort((a, b) => a - b);
   await page.goto('recipes.html');
+  const btn = page.getByRole('button', { name: '攻略' });
+  const menu = page.locator('#nav-menu');
   for (const w of widths) {
     await page.setViewportSize({ width: w, height: 800 });
     expectHead(await headLayout(page), w, `宽 ${w}`);
+    await btn.click();
+    await expect(menu).toBeVisible();
+    const m = await menu.boundingBox();
+    expect(m.x, `宽 ${w}：菜单不伸出屏幕左边`).toBeGreaterThanOrEqual(-0.5);
+    expect(m.x + m.width, `宽 ${w}：菜单不伸出屏幕右边`).toBeLessThanOrEqual(w + 0.5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `宽 ${w}：打开菜单后页面不横向滚动`).toBeLessThanOrEqual(w);
+    await btn.click();
+    await expect(menu).toBeHidden();
   }
 });
 

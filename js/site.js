@@ -88,10 +88,12 @@ function initGuideMenu(box) {
     e.preventDefault();
     items[(to + items.length) % items.length].focus();
   });
-  box.addEventListener('keydown', (e) => {
+  // 挂在 document 上：悬停打开、焦点在别处时 Esc 也收起；焦点原本在导航里才送回按钮
+  document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !isOpen()) return;
+    const inside = box.contains(document.activeElement);
     set(false);
-    btn.focus();
+    if (inside) btn.focus();
   });
   box.addEventListener('focusout', (e) => {
     if (e.relatedTarget && !box.contains(e.relatedTarget)) set(false);

@@ -100,13 +100,13 @@ registerSearchSource({
   group: '攻略',
   load: async () => {
     // 一篇攻略一条；keywords 里的词也搜得到（如“退化”）。
-    // 分章的攻略每章再加一条，直接打开那一章（如搜“丰硕”到 crops.html?section=丰硕）；章名不再算整篇那条的关键词，免得两条都出
+    // 分章的攻略每章再加一条，直接打开那一章（如搜“丰硕”到 crops.html?section=丰硕）
     const guides = await loadData('guides');
     return [
       ...guides.flatMap((g) => {
         const ids = (g.sections ?? []).map((s) => s.id);
         return [
-          { title: g.title, keys: (g.keywords ?? []).filter((k) => !ids.includes(k)), href: pageHref(g.page) },
+          { title: g.title, keys: g.keywords ?? [], href: pageHref(g.page) },
           ...ids.map((id) => ({ title: id, sub: g.title, href: pageHref(g.page, { section: id }) })),
         ];
       }),

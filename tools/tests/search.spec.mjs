@@ -141,14 +141,18 @@ test('攻略组：搜“丰硕”只到丰硕章，搜“奇异”到奇异章�
   expect(await titles()).toEqual(['奇异', LAYOUTER].sort());
   await box(page).fill('果王培育');
   expect(await titles()).toEqual(['果王培育']);
-  // 不是章名的关键词
+  // 每个关键词：攻略组正好是标题或关键词含这个词的那几篇，加上名字含这个词的章和布局器（它认“布局器”“奇异”“布局”）
+  const want = (k) => [
+    ...guides.filter((x) => [x.title, ...x.keywords].some((s) => s.includes(k))).map((x) => x.title),
+    ...CHAPTERS.filter((c) => c.includes(k)),
+    ...([LAYOUTER, '布局器', '奇异', '布局'].some((s) => s.includes(k)) ? [LAYOUTER] : []),
+  ].sort();
   for (const g of guides) {
     expect(g.keywords.length, `${g.title} 有关键词`).toBeGreaterThan(0);
-    for (const k of g.keywords.filter((k) => !CHAPTERS.includes(k))) {
+    for (const k of g.keywords) {
       await box(page).fill(k);
-      const a = hit(page, '攻略', g.title);
-      await expect(a, `${g.title}：${k}`).toHaveCount(1);
-      await expect(a).toHaveAttribute('href', `${g.page}.html`);
+      await expect(hit(page, '攻略', g.title), `${g.title}：${k}`).toHaveAttribute('href', `${g.page}.html`);
+      expect(await titles(), k).toEqual(want(k));
     }
   }
   expect(GUIDE.keywords).toContain('退化');

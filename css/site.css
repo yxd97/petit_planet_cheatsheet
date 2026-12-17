@@ -68,7 +68,8 @@ img{display:block;max-width:100%}
 /* 当前页：文字压马克笔。在攻略页上，“攻略”按钮和菜单里的那一项都压 */
 .site-nav a[aria-current="page"] .t,.nav-btn[aria-current="true"] .t{background:var(--hl);padding:0 4px;margin:0 -4px;font-weight:700}
 .nav-g{position:relative}
-.nav-menu{position:absolute;top:100%;left:-12px;z-index:20;display:flex;flex-direction:column;min-width:max-content;padding:8px 16px;
+/* 靠按钮右边对齐：按钮是导航最后一项，往左展开才不会伸出屏幕；层级高过搜索下拉，悬停打开时不被它盖住 */
+.nav-menu{position:absolute;top:100%;right:-12px;z-index:30;display:flex;flex-direction:column;min-width:max-content;padding:8px 16px;
   background:var(--white);border:1.5px solid var(--ink);border-radius:12px}
 .nav-menu a{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500;white-space:nowrap}
 @media (hover:hover){.nav-menu a:hover .t{background:var(--hl)}}
@@ -89,7 +90,7 @@ img{display:block;max-width:100%}
     padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:var(--paper);border-top:1.5px solid var(--ink)}
   .site-nav > a,.nav-btn{flex-direction:column;justify-content:center;gap:0;width:100%;min-height:56px;font-size:14px}
   .nav-btn > .ic:last-child{display:none}
-  .nav-menu{top:auto;bottom:calc(100% + 8px);left:auto;right:0}
+  .nav-menu{top:auto;bottom:calc(100% + 8px);right:0}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .page{padding-top:32px;gap:48px}
 }
