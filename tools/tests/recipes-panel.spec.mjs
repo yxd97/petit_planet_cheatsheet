@@ -292,11 +292,11 @@ const SHOTS = [
   ['暂无资料', { mat: '蘑菇', qual: '紫' }],
 ];
 test.describe('截图', () => {
+  test.skip(!DIR, '没有设 SHOTS_DIR');
   // 减少动态效果：展开面板时箭头不转动画，截图不会截到转了一半的箭头
   test.use({ deviceScaleFactor: DIR ? 2 : 1, reducedMotion: 'reduce' });
   for (const [label, p] of SHOTS) {
     test(`截图 筛选-${label}`, async ({ page }, info) => {
-      test.skip(!DIR, '没有设 SHOTS_DIR');
       test.skip(!['手机竖屏', '电脑横屏'].includes(info.project.name), '只截手机竖屏和电脑横屏');
       await page.goto(url(p));
       await expect(page.locator('details.rcp').first()).toBeAttached();

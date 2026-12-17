@@ -5,6 +5,7 @@ import { test } from '@playwright/test';
 import path from 'node:path';
 
 const DIR = process.env.SHOTS_DIR;
+test.skip(!DIR, '没有设 SHOTS_DIR'); // 写在文件开头：跳过时不开页面（写在用例里，每个跳过的用例都要先开一个页面）
 test.use({ deviceScaleFactor: 2 });
 
 const expand = (item) => async (page) => {
@@ -47,7 +48,6 @@ const SHOTS = [
 
 for (const [label, url, act] of SHOTS) {
   test(`截图 染发 ${label}`, async ({ page }, info) => {
-    test.skip(!DIR, '没有设 SHOTS_DIR');
     test.skip(label.includes('360x800') && info.project.name !== '手机竖屏', '360 宽的手机只在手机竖屏的模拟里截');
     await page.goto(url);
     await page.locator('h1').first().waitFor();

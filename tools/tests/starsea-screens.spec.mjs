@@ -5,6 +5,7 @@ import { test } from '@playwright/test';
 import path from 'node:path';
 
 const DIR = process.env.SHOTS_DIR;
+test.skip(!DIR, '没有设 SHOTS_DIR'); // 写在文件开头：跳过时不开页面（写在用例里，每个跳过的用例都要先开一个页面）
 test.use({ deviceScaleFactor: 2 });
 
 const SHOTS = [
@@ -34,7 +35,6 @@ const SHOTS = [
 
 for (const [label, url, act] of SHOTS) {
   test(`截图 星海 ${label}`, async ({ page }, info) => {
-    test.skip(!DIR, '没有设 SHOTS_DIR');
     await page.goto(url);
     await page.locator('.ss-tabs a[aria-current]').waitFor();
     if (act) await act(page);

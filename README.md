@@ -59,7 +59,8 @@ SHOTS_DIR=<目录> npx playwright test screens   # 截图：<视口>-<页面>.pn
 
 - 浏览器用系统装的 Edge（`playwright.config.mjs` 里的 `channel: 'msedge'`），不另下载内核。
 - 四种视口：手机竖屏 390×844、手机横屏 844×390、平板竖屏 768×1024、电脑横屏 1280×800。
-- 单个测试超时 30 秒，整轮超时 10 分钟。本地服务器由 Playwright 启动，跑完自动关掉。
+- 单个测试超时 30 秒，整轮超时 20 分钟（平时约 7 分钟）。本地服务器由 Playwright 启动，跑完自动关掉。
+- 测试默认在后台跑，可以同时玩游戏：两个工作进程；`tools/quiet.mjs` 把 Node 和 Edge 固定在“空闲”优先级（只在 Windows 上起作用）；Edge 带 `--disable-gpu`，不占显卡。
 - 端口默认 4173。被占用时设环境变量 `PORT` 换一个，如 `PORT=4300 npx playwright test`（配置和服务器都读它）。
 - 测试对着正式数据 `data/*.json` 跑。测试里的物品、菜名都是正式数据里有的。
 - 测试文件在 `tools/tests/`：

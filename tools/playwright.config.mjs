@@ -10,14 +10,16 @@ export default defineConfig({
   testDir: './tests',
   outputDir: './test-results',
   timeout: 30_000, // 单个测试
-  globalTimeout: 10 * 60_000, // 整轮
+  globalTimeout: 20 * 60_000, // 整轮。平时约 7 分钟；后台优先级下，前台程序忙时会更慢
   expect: { timeout: 5_000 },
   fullyParallel: true,
-  workers: 4,
+  workers: 2, // 一个工作进程连同它的 Edge 约占 2 个核
+  globalSetup: './quiet.mjs', // 放到后台优先级，不让前台的游戏卡顿
   reporter: [['list']],
   use: {
     baseURL: BASE,
     channel: 'msedge',
+    launchOptions: { args: ['--disable-gpu'] }, // 用 CPU 画页面，不占显卡
     actionTimeout: 10_000,
     navigationTimeout: 15_000,
   },

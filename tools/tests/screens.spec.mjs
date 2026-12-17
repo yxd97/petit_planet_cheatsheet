@@ -8,6 +8,7 @@ import path from 'node:path';
 import { PAGES } from './helpers.mjs';
 
 const DIR = process.env.SHOTS_DIR;
+test.skip(!DIR, '没有设 SHOTS_DIR'); // 写在文件开头：跳过时不开页面（写在用例里，每个跳过的用例都要先开一个页面）
 test.use({ deviceScaleFactor: 2 });
 const card = (id, page = 'index.html') => `${page}#item=${encodeURIComponent(id)}`;
 const SHOTS = [
@@ -33,7 +34,6 @@ const SCROLLED = ['蔬菜', '石块', '小麦'];
 
 for (const [label, url] of SHOTS) {
   test(`截图 ${label}`, async ({ page }, info) => {
-    test.skip(!DIR, '没有设 SHOTS_DIR');
     await page.goto(url);
     await page.waitForLoadState('networkidle');
     const isCard = url.includes('#item=');
@@ -48,7 +48,6 @@ for (const [label, url] of SHOTS) {
 
 // 首页搜“紫罗兰”：看同名的结果（花色、花卉品种）分不分得清
 test('截图 首页搜索结果', async ({ page }, info) => {
-  test.skip(!DIR, '没有设 SHOTS_DIR');
   await page.goto('index.html');
   await page.getByRole('combobox', { name: '全站搜索' }).fill('紫罗兰');
   await page.locator('.home-search .res').first().waitFor();
@@ -56,7 +55,6 @@ test('截图 首页搜索结果', async ({ page }, info) => {
 });
 
 test('截图 声明页第一屏', async ({ page }, info) => {
-  test.skip(!DIR, '没有设 SHOTS_DIR');
   await page.goto('about.html');
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: path.resolve(DIR, `${info.project.name}-声明页第一屏.png`) });

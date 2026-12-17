@@ -6,6 +6,7 @@ import path from 'node:path';
 import { brokenImages } from './helpers.mjs';
 
 const DIR = process.env.SHOTS_DIR;
+test.skip(!DIR, '没有设 SHOTS_DIR'); // 写在文件开头：跳过时不开页面（写在用例里，每个跳过的用例都要先开一个页面）
 test.use({ deviceScaleFactor: 2 });
 const q = (p) => `flowers.html?${new URLSearchParams(p)}`;
 
@@ -31,7 +32,6 @@ const SHOTS = [
 
 for (const [label, url, sel, act] of SHOTS) {
   test(`截图 花卉-${label}`, async ({ page }, info) => {
-    test.skip(!DIR, '没有设 SHOTS_DIR');
     await page.goto(url);
     // 花卉页等系谱图和“用途”表画出来，攻略页等规则画出来
     await page.locator(url.startsWith('flowers') ? '#fl-body > *' : '#rules ul.check > li').first().waitFor({ state: 'attached' });
@@ -54,7 +54,6 @@ for (const [label, url, sel, act] of SHOTS) {
 // 整页长图：全部品种的系谱图（最长的一页）、一个花色
 for (const [label, url] of [['全页', 'flowers.html'], ['全页-花色', q({ species: '月季', color: '黑绒' })]]) {
   test(`截图 花卉-${label}`, async ({ page }, info) => {
-    test.skip(!DIR, '没有设 SHOTS_DIR');
     test.skip(info.project.name !== '手机竖屏' && info.project.name !== '电脑横屏', '长图只截两种');
     await page.goto(url);
     await page.locator('#uses table').waitFor({ state: 'attached' });
