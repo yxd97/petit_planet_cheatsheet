@@ -60,47 +60,45 @@ img{display:block;max-width:100%}
 .site-head{position:sticky;top:0;z-index:10;background:var(--paper)}
 .head-in{position:relative;max-width:1200px;margin:0 auto;padding:12px var(--gutter);display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
 .brand{display:inline-flex;align-items:center;min-height:44px;font-size:18px;font-weight:700;white-space:nowrap}
+/* 导航 5 项：4 个数据库页的链接，加“攻略”按钮（.nav-btn，点开 .nav-menu） */
 .site-nav{display:flex;gap:0 8px}
-.site-nav a{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;font-weight:500;white-space:nowrap}
-.site-nav a.g{margin-left:16px}
-.site-nav a[aria-current="page"] span:last-child{background:var(--hl);padding:0 4px;margin:0 -4px;font-weight:700}
+.site-nav > a,.nav-btn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;font-weight:500;white-space:nowrap}
+.nav-btn > .ic:last-child{margin-left:-4px;transition:transform .15s}
+.nav-btn[aria-expanded="true"] > .ic:last-child{transform:rotate(180deg)}
+/* 当前页：文字压马克笔。在攻略页上，“攻略”按钮和菜单里的那一项都压 */
+.site-nav a[aria-current="page"] .t,.nav-btn[aria-current="true"] .t{background:var(--hl);padding:0 4px;margin:0 -4px;font-weight:700}
+.nav-g{position:relative}
+.nav-menu{position:absolute;top:100%;left:-12px;z-index:20;display:flex;flex-direction:column;min-width:max-content;padding:8px 16px;
+  background:var(--white);border:1.5px solid var(--ink);border-radius:12px}
+.nav-menu a{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500;white-space:nowrap}
+@media (hover:hover){.nav-menu a:hover .t{background:var(--hl)}}
 .site-search{position:relative;flex:1 1 240px;min-width:0;max-width:400px;margin-left:auto}
 /* 平板竖屏：一行放不下，搜索框单独占第二行 */
 @media (min-width:600px) and (max-width:839px){
   .site-search{flex-basis:100%;max-width:none}
 }
-/* 导航有 7 项。窄一些的屏幕上收紧间距，让站名和导航（横屏手机上还有搜索框）仍排在一行 */
-@media (min-width:600px) and (max-width:1023px){
-  .head-in{column-gap:16px}
-  .site-nav{gap:0 4px}
-  .site-nav a.g{margin-left:8px}
-}
 @media (min-width:840px) and (max-width:1023px){
   .site-search{flex-basis:160px}
 }
-/* 图标在左、文字在右时 7 项导航太宽的两段：
-   - 840～1023（横屏手机）：站名、导航、搜索框要排一行；
-   - 600～699（窄的横屏手机，如 640×360；窄平板）：站名和导航要排一行，搜索框在第二行。
-   导航的图标放到文字上面（和手机竖屏的底部导航一样），每项窄下来，顶栏不多占一行 */
-@media (min-width:600px) and (max-width:699px),(min-width:840px) and (max-width:1023px){
-  .site-nav a{flex-direction:column;justify-content:center;gap:0;min-width:44px;font-size:14px;line-height:20px}
-}
 
-/* 手机竖屏：导航挪到屏幕底部，顶栏只留站名和搜索框 */
+/* 手机竖屏：导航挪到屏幕底部排 5 列，顶栏只留站名和搜索框；“攻略”菜单从导航上方展开，靠右 */
 @media (max-width:599px){
   .head-in{flex-wrap:nowrap;gap:16px;padding:8px var(--gutter)}
   .site-search{position:static;max-width:none}
-  .site-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(7,1fr);gap:0;
+  .site-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);gap:0;
     padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:var(--paper);border-top:1.5px solid var(--ink)}
-  .site-nav a{flex-direction:column;justify-content:center;gap:0;min-height:56px;font-size:14px}
-  .site-nav a.g{margin-left:0}
+  .site-nav > a,.nav-btn{flex-direction:column;justify-content:center;gap:0;width:100%;min-height:56px;font-size:14px}
+  .nav-btn > .ic:last-child{display:none}
+  .nav-menu{top:auto;bottom:calc(100% + 8px);left:auto;right:0}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .page{padding-top:32px;gap:48px}
 }
-/* 很窄的手机（宽不到 360px）：底部导航去掉左右内边距，7 项每项仍有 44px 宽 */
-@media (max-width:359px){
-  .site-nav{padding-left:0;padding-right:0}
-}
+@media (prefers-reduced-motion:reduce){.nav-btn > .ic:last-child{transition:none}}
+
+/* ---------- 页脚：“关于” ---------- */
+.site-foot{max-width:1200px;margin:0 auto;padding:0 var(--gutter) 24px;color:var(--sub)}
+@media (hover:hover){.site-foot a:hover{color:var(--ink)}}
+.site-foot a[aria-current="page"]{color:var(--ink)}
 
 /* ---------- 搜索框 ---------- */
 .search-box{position:relative}
